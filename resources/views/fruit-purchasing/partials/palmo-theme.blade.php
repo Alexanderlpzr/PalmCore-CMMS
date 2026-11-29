@@ -10,6 +10,9 @@
 {{-- Letras autohospedadas (vite.config.js): la CSP no deja cargar Google Fonts. --}}
 @fonts(['atkinson-hyperlegible', 'baloo-2'])
 <style>
+    {!! \App\Domain\FruitPurchasing\Support\PalmoDigitsFont::fontFaces() !!}
+</style>
+<style>
     .palmo {
         /* Hoja: positivo, «listo», ganancias. El 500 lleva texto blanco: 4,6:1. */
         --color-brand-50: #F1F8F3;
@@ -30,7 +33,8 @@
         --color-petrol-900: #10291F;
 
         background-color: #FBF6EC;
-        font-family: var(--font-atkinson-hyperlegible, 'Atkinson Hyperlegible'), ui-sans-serif, system-ui, sans-serif;
+        /* Los números salen de «Palmo Cifras» (Figtree): Atkinson raya el cero. */
+        font-family: 'Palmo Cifras', var(--font-atkinson-hyperlegible, 'Atkinson Hyperlegible'), ui-sans-serif, system-ui, sans-serif;
     }
 
     .palmo h1,

@@ -123,6 +123,11 @@ it('trae las letras de Palmo del propio servidor, porque la CSP bloquea Google F
         ->assertSee("var(--font-baloo-2, 'Baloo 2')", false);
 });
 
+it('pone los números con otra letra, porque Atkinson raya el cero', function () {
+    $this->get(route('r100.calculator'))
+        ->assertSee("font-family: 'Palmo Cifras', var(--font-atkinson-hyperlegible", false);
+});
+
 it('sigue pidiendo inicio de sesión para el resto de la aplicación', function () {
     $this->get('/admin')->assertRedirect();
 });

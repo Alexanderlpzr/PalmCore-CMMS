@@ -45,6 +45,12 @@ export default defineConfig({
                     weights: [600, 700, 800],
                     preload: false,
                 }),
+                // Solo para los números de Palmo: Atkinson raya el cero (0 → Ø).
+                // PalmoDigitsFont la limita a los dígitos con unicode-range.
+                bunny('Figtree', {
+                    weights: [400, 600, 700, 800],
+                    preload: false,
+                }),
             ],
         }),
         tailwindcss(),
