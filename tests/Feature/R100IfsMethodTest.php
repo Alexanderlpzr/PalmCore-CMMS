@@ -69,7 +69,7 @@ it('marca el método activo y deja los dos a la vista para cambiar con un toque'
         ->assertDontSee('Está calculando con');
 
     expect(substr_count($component->html(), 'aria-checked="true"'))->toBe(1)
-        ->and(substr_count($component->html(), 'bg-[#103126]'))->toBe(1);
+        ->and(substr_count($component->html(), 'border-petrol-900 bg-petrol-900'))->toBe(1);
 
     $component->call('chooseMethod', 'r100')
         ->assertSet('method', 'r100')

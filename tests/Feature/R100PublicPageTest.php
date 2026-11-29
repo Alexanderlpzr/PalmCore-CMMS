@@ -128,6 +128,16 @@ it('pone los números con otra letra, porque Atkinson raya el cero', function ()
         ->assertSee("font-family: 'Palmo Cifras', var(--font-atkinson-hyperlegible", false);
 });
 
+it('usa el verde oscuro #103126 en toda la página', function () {
+    $this->get(route('r100.calculator'))
+        ->assertSee('--color-petrol-800: #103126;', false)
+        ->assertSee('--color-petrol-900: #103126;', false)
+        ->assertSee('--color-brand-900: #103126;', false)
+        ->assertDontSee('10291F', false);
+
+    expect(file_get_contents(public_path('images/palmo/icono.svg')))->toContain('#103126')->not->toContain('10291F');
+});
+
 it('sigue pidiendo inicio de sesión para el resto de la aplicación', function () {
     $this->get('/admin')->assertRedirect();
 });

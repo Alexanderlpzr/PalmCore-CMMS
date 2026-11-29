@@ -4,7 +4,7 @@
     Tailwind dentro de .palmo, así las clases brand-* y petrol-* que ya usa la
     página toman la paleta de Palmo sin reescribir el HTML.
 
-    Fruto #E8622C · Racimo #5A1F1B · Hoja #2F8F4E · Aceite #F4B740 · Noche #10291F · Crema #FBF6EC
+    Fruto #E8622C · Racimo #5A1F1B · Hoja #2F8F4E · Aceite #F4B740 · Noche #103126 · Crema #FBF6EC
 --}}
 <link rel="icon" type="image/svg+xml" href="{{ asset('images/palmo/icono.svg') }}">
 {{-- Letras autohospedadas (vite.config.js): la CSP no deja cargar Google Fonts. --}}
@@ -24,13 +24,13 @@
         --color-brand-600: #2F8F4E;
         --color-brand-700: #1E6B3A;
         --color-brand-800: #17532D;
-        --color-brand-900: #10291F;
+        --color-brand-900: #103126;
         /* Noche y crema: textos, fondos oscuros y bordes. */
         --color-petrol-50: #FBF6EC;
         --color-petrol-100: #E6DCC8;
         --color-petrol-500: #5C6B63;
-        --color-petrol-800: #10291F;
-        --color-petrol-900: #10291F;
+        --color-petrol-800: #103126;
+        --color-petrol-900: #103126;
 
         background-color: #FBF6EC;
         /* Los números salen de «Palmo Cifras» (Figtree): Atkinson raya el cero. */
@@ -44,10 +44,10 @@
         font-family: var(--font-baloo-2, 'Baloo 2'), ui-sans-serif, system-ui, sans-serif;
     }
 
-    /* Botón principal: Fruto con letra Noche (5,5:1). */
+    /* Botón principal: Fruto con letra Noche (4,2:1: solo con letra grande y negrita). */
     .palmo .palmo-cta {
         background-color: #E8622C;
-        color: #10291F;
+        color: #103126;
     }
 
     .palmo .palmo-cta:hover {

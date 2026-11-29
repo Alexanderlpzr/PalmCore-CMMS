@@ -106,7 +106,7 @@
 
     {{--
         Método: un selector de dos opciones siempre a la vista. El activo va en
-        verde oscuro #103126 con «Activo»; el otro, claro. Mientras no haya método,
+        verde oscuro de la marca (#103126) con «Activo»; el otro, claro. Mientras no haya método,
         ninguno está activo y la calculadora espera a que se elija uno.
     --}}
     <section class="mb-8" data-method-selector data-active-method="{{ $method ?? '' }}">
@@ -118,7 +118,7 @@
                         wire:click="chooseMethod('{{ $choice }}')" data-method="{{ $choice }}"
                         @class([
                             'relative flex flex-col items-start gap-2 rounded-2xl border-2 p-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/30 sm:flex-row sm:items-center sm:gap-4 sm:p-4',
-                            'border-[#103126] bg-[#103126] text-white shadow-md' => $isActive,
+                            'border-petrol-900 bg-petrol-900 text-white shadow-md' => $isActive,
                             'border-gray-200 bg-white text-petrol-900 hover:border-brand-300 hover:bg-brand-50' => ! $isActive,
                         ])>
                     <span @class([
