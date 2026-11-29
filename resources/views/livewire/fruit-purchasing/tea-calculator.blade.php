@@ -47,7 +47,7 @@
             'icon' => '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
         ],
         'ifs' => [
-            'text' => 'TEA de pago con IFS (Índice de Fruta Suelta)',
+            'text' => 'Cálculo mediante porcentajes',
             'icon' => '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
         ],
     ];
@@ -86,6 +86,9 @@
                     <x-palmo.symbol class="ml-0.5 h-[3.1rem] w-[3.1rem] translate-y-[0.06em] sm:h-[5.6rem] sm:w-[5.6rem]" />
                 </h1>
                 <p class="palmo-display mt-3 text-3xl font-bold leading-tight text-petrol-900 sm:mt-5 sm:text-4xl">TEA de pago</p>
+                @if ($method && isset(\App\Livewire\FruitPurchasing\TeaCalculator::METHOD_SUBTITLES[$method]))
+                    <p class="mt-1 text-xl font-semibold leading-snug text-brand-700 sm:text-2xl" data-method-subtitle>{{ \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_SUBTITLES[$method] }}</p>
+                @endif
             </div>
             <div class="flex items-center gap-3 rounded-2xl bg-white/70 px-4 py-3">
                 <img src="{{ asset('images/logo.png') }}" alt="Extractora El Pajuil" width="512" height="512" class="h-14 w-14 shrink-0 sm:h-16 sm:w-16">

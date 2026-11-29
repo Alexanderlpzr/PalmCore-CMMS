@@ -48,7 +48,8 @@ it('abre con el selector de los dos métodos, ninguno activo todavía', function
         ->assertSee('Método R-100')
         ->assertSee('Racimo por racimo')
         ->assertSee('Método de la Cuerda')
-        ->assertSee('TEA de pago con IFS (Índice de Fruta Suelta)')
+        ->assertSee('Cálculo mediante porcentajes')
+        ->assertDontSee('Índice de Fruta Suelta')
         ->assertSee('data-active-method=""', false)
         ->assertDontSee('aria-checked="true"', false)
         ->assertSee('Toque uno de los dos para empezar.')
@@ -63,19 +64,23 @@ it('marca el método activo y deja los dos a la vista para cambiar con un toque'
         ->assertSet('method', 'ifs')
         ->assertSee('data-active-method="ifs"', false)
         ->assertSee('Activo')
+        ->assertSee('data-method-subtitle', false)
+        ->assertSee('TEA de pago con IFS (Índice de Fruta Suelta)')
         ->assertSee('data-method="r100"', false)
         ->assertSee('¿Qué porcentaje del viaje fue fruta suelta?')
         ->assertDontSee('Toque uno de los dos para empezar.')
         ->assertDontSee('Está calculando con');
 
     expect(substr_count($component->html(), 'aria-checked="true"'))->toBe(1)
-        ->and(substr_count($component->html(), 'border-petrol-900 bg-petrol-900'))->toBe(1);
+        ->and(substr_count($component->html(), 'border-petrol-900 bg-petrol-900'))->toBe(1)
+        ->and(substr_count($component->html(), 'Índice de Fruta Suelta'))->toBe(1);
 
     $component->call('chooseMethod', 'r100')
         ->assertSet('method', 'r100')
         ->assertSee('data-active-method="r100"', false)
         ->assertSee('¿Cuántos kilos de fruta suelta?')
-        ->assertDontSee('¿Qué porcentaje del viaje fue fruta suelta?');
+        ->assertDontSee('¿Qué porcentaje del viaje fue fruta suelta?')
+        ->assertDontSee('Índice de Fruta Suelta');
 });
 
 it('recuerda el método en la dirección: /r100?metodo=ifs', function () {

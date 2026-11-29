@@ -51,6 +51,11 @@ class TeaCalculator extends Component
         self::METHOD_IFS => 'Método de la Cuerda',
     ];
 
+    /** Lo que va debajo de «TEA de pago» mientras se calcula con ese método. */
+    public const METHOD_SUBTITLES = [
+        self::METHOD_IFS => 'TEA de pago con IFS (Índice de Fruta Suelta)',
+    ];
+
     /** Vacío mientras el proveedor no elija; la dirección lo recuerda: /r100?metodo=ifs. */
     #[Url(as: 'metodo', history: true, except: '')]
     public string $method = '';
