@@ -18,13 +18,21 @@ function publishOilPrice(float $pricePerTon = 4_000_000): void
 }
 
 /**
+ * La calculadora con el Método R-100 ya elegido, como al abrir /r100?metodo=r100.
+ */
+function r100Calculator(): Testable
+{
+    return Livewire::withQueryParams(['metodo' => 'r100'])->test(TeaCalculator::class);
+}
+
+/**
  * Ejemplo 3 de la presentación R-100: viaje neto de 20.000 kg con 2.000 kg de
  * fruta suelta limpia → TPR 18.000 kg. Con el FACIND definitivo de 4,1 % la TEA
  * es 20,84 % y, a $4.000.000 la tonelada de aceite, vale $16.669.556.
  */
 function exampleThreeTrip(): Testable
 {
-    return Livewire::test(TeaCalculator::class)
+    return r100Calculator()
         ->set('netWeight', '20000')
         ->set('looseFruitKilos', '2000')
         ->set('impurityPercent', '0')
@@ -34,7 +42,7 @@ function exampleThreeTrip(): Testable
 }
 
 it('abre la calculadora R-100 sin iniciar sesión', function () {
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertOk()
         ->assertSee('<title>Palmo — ¿Cuánto vale su fruta?</title>', false)
         ->assertSee('<span class="sr-only">Palmo</span>', false)
@@ -56,7 +64,7 @@ it('abre la calculadora R-100 sin iniciar sesión', function () {
 });
 
 it('pone los ejemplos debajo de las casillas y no dentro, para que no parezcan llenas', function () {
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertSee('Ejemplo: 20.000 kg')
         ->assertSee('Ejemplo: 1.600 kg. Si no trajo, déjelo vacío.')
         ->assertSee('Ejemplo: 5 %')
@@ -64,7 +72,7 @@ it('pone los ejemplos debajo de las casillas y no dentro, para que no parezcan l
 });
 
 it('muestra cada tipo de racimo en una fila con su foto para ver en grande', function () {
-    $response = $this->get(route('r100.calculator'));
+    $response = $this->get(route('r100.calculator', ['metodo' => 'r100']));
 
     foreach (['ripe', 'overripe', 'unripe', 'abnormal', 'rotten'] as $bunch) {
         $response->assertSee('data-bunch-row="'.$bunch.'"', false);
@@ -75,7 +83,7 @@ it('muestra cada tipo de racimo en una fila con su foto para ver en grande', fun
 });
 
 it('marca en verde cada paso que ya está listo', function () {
-    $component = Livewire::test(TeaCalculator::class)
+    $component = r100Calculator()
         ->assertDontSee('Paso 1 listo');
 
     expect($component->instance()->completedSteps)->toBe([1 => false, 2 => false, 3 => false]);
@@ -94,7 +102,7 @@ it('marca en verde cada paso que ya está listo', function () {
 });
 
 it('trae la vista previa para cuando el enlace se comparte por WhatsApp', function () {
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertSee('<meta property="og:title" content="Palmo · Método R-100 · Extractora El Pajuil">', false)
         ->assertSee('<meta property="og:site_name" content="Palmo">', false)
         ->assertSee('<meta property="og:image" content="'.asset('images/palmo/compartir.jpg').'">', false)
@@ -112,7 +120,7 @@ it('trae el precio publicado ya escrito en la casilla, con su fecha', function (
     $this->travelTo('2026-10-25 09:00');
     publishOilPrice(4_250_000);
 
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertOk()
         ->assertSee('id="oilPricePerTon"', false)
         ->assertSee('Precio publicado por la extractora el 25/10/2026')
@@ -120,7 +128,7 @@ it('trae el precio publicado ya escrito en la casilla, con su fecha', function (
         ->assertSee('Ejemplo: 4.000.000')
         ->assertSee('Precio de compra de la tonelada de aceite (CPO)');
 
-    Livewire::test(TeaCalculator::class)->assertSet('oilPricePerTon', '4.250.000');
+    r100Calculator()->assertSet('oilPricePerTon', '4.250.000');
 });
 
 it('deja que el proveedor escriba su propio precio del aceite', function () {
@@ -141,19 +149,19 @@ it('avisa sin bloquear cuando el precio parece ser el del kilo', function () {
 });
 
 it('arranca con la casilla del precio vacía si nadie lo ha publicado', function () {
-    Livewire::test(TeaCalculator::class)->assertSet('oilPricePerTon', '');
+    r100Calculator()->assertSet('oilPricePerTon', '');
 });
 
 it('usa el precio de la configuración mientras nadie publique uno', function () {
     config(['palmcore.r100.oil_price_per_ton' => 4000000]);
 
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->assertSet('oilPricePerTon', '4.000.000')
         ->assertSee('Escriba cuánto pesó su viaje neto.');
 });
 
 it('saca el peso de racimos y el % de fruta suelta del neto y los kilos de fruta suelta', function () {
-    $component = Livewire::test(TeaCalculator::class)
+    $component = r100Calculator()
         ->set('netWeight', '20.000')
         ->set('looseFruitKilos', '2.000')
         ->assertSee('18.000 kg')
@@ -180,7 +188,7 @@ it('descuenta la impureza de la fruta suelta que dan en tolva', function () {
     // Ejemplo 2 de la presentación: 20.380 kg netos, 1.686 kg de fruta suelta con
     // 5 % de impureza → CFS 95 %. TEA 18,83 % con FACIND 4,7 %; 19,43 % con 4,1 %.
     // La calificación no cambia con el FACIND: sigue en «Puede mejorar».
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '20.380')
         ->set('looseFruitKilos', '1.686')
         ->set('impurityPercent', '5')
@@ -195,7 +203,7 @@ it('descuenta la impureza de la fruta suelta que dan en tolva', function () {
 });
 
 it('califica como buena la fruta del ejemplo 2 con terapia (20,20 % con FACIND 4,1 %)', function () {
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '19.950')
         ->set('looseFruitKilos', '1.794')
         ->set('impurityPercent', '5')
@@ -208,7 +216,7 @@ it('califica como buena la fruta del ejemplo 2 con terapia (20,20 % con FACIND 4
 it('entiende los puntos de mil y la coma decimal', function () {
     publishOilPrice();
 
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '20.000')
         ->set('looseFruitKilos', '2.000')
         ->set('ripe', '17.890')
@@ -228,11 +236,11 @@ it('no muestra el FACIND y el desglose sigue cuadrando con la TEA', function () 
 });
 
 it('no deja que el proveedor cambie el FACIND', function () {
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertDontSee('id="industrialFactorPercent"', false)
         ->assertDontSee('Datos de la planta');
 
-    expect(fn () => Livewire::test(TeaCalculator::class)->set('industrialFactorPercent', '0'))
+    expect(fn () => r100Calculator()->set('industrialFactorPercent', '0'))
         ->toThrow(Exception::class);
 });
 
@@ -245,7 +253,7 @@ it('muestra solo la TEA mientras no haya precio en la casilla', function () {
 });
 
 it('pone como maduro los kilos de racimo que faltan por repartir', function () {
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '20.000')
         ->set('looseFruitKilos', '2.000')
         ->set('overripe', '30')
@@ -259,7 +267,7 @@ it('pone como maduro los kilos de racimo que faltan por repartir', function () {
 it('no da resultado mientras los tipos de racimo no cuadren con el peso', function () {
     publishOilPrice();
 
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18000')
         ->set('ripe', '17000')
         ->assertSee('Faltan 1.000 kg')
@@ -274,7 +282,7 @@ it('calcula cuánto ganaría con aguaterapia a los racimos verdes', function () 
     // 0,0055556 × $4.000.000 × 18 t = $400.000.
     publishOilPrice();
 
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18000')
         ->set('ripe', '17000')
         ->set('unripe', '1000')
@@ -285,7 +293,7 @@ it('calcula cuánto ganaría con aguaterapia a los racimos verdes', function () 
 
 it('aconseja paloterapia y cortar el tallo cuando hay podrido y pedúnculo largo', function () {
     // Sin precio, una ganancia que redondea a 0,00 puntos no se muestra.
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18000')
         ->set('ripe', '17600')
         ->set('rotten', '400')
@@ -298,7 +306,7 @@ it('aconseja paloterapia y cortar el tallo cuando hay podrido y pedúnculo largo
     // 0,00001 × $4.000.000 × 18 t = $720.
     publishOilPrice();
 
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18000')
         ->set('ripe', '17600')
         ->set('rotten', '400')
@@ -309,7 +317,7 @@ it('aconseja paloterapia y cortar el tallo cuando hay podrido y pedúnculo largo
 it('calcula cuánto pierde por no hacer paloterapia, con la fórmula del ingeniero', function () {
     // Sobremaduro: 400 × 4.000 × (50 % × 70 % × 40 % − 12,5 %) = $24.000.
     // Podrido:     300 × 4.000 × (50 % × 70 % × 40 % − 1,5 %)  = $150.000.
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('oilPricePerTon', '4.000.000')
         ->set('netWeight', '18.400')
         ->set('ripe', '17.000')
@@ -324,7 +332,7 @@ it('calcula cuánto pierde por no hacer paloterapia, con la fórmula del ingenie
 
 it('sin precio muestra la pérdida por no hacer paloterapia en puntos de TEA', function () {
     // (400 × 1,5 % + 300 × 12,5 %) / 18.400 kg = 0,24 puntos.
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18.400')
         ->set('ripe', '17.000')
         ->set('overripe', '400')
@@ -381,7 +389,7 @@ it('dice fruta y no pepa', function () {
 });
 
 it('no calcula con datos fuera de rango', function () {
-    Livewire::test(TeaCalculator::class)
+    r100Calculator()
         ->set('netWeight', '18000')
         ->set('ripe', '18000')
         ->set('looseFruitKilos', '18000')

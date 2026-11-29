@@ -11,22 +11,49 @@ use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
  * Calculadora pública R-100: cualquier proveedor digita lo que le dieron en
  * báscula y tolva y ve la TEA a pagar, lo que recibiría y cómo ganar más.
  *
- * La báscula da el peso neto del viaje y el de la fruta suelta; el peso de
- * racimos (TPR) es la diferencia. La tolva da el % de impureza de la fruta
- * suelta; su calidad (CFS) es 100 % menos esa impureza. El precio de la
- * tonelada de aceite lo escribe el proveedor; arranca con el que publica un
- * super admin en /r100/admin, si hay uno. No guarda nada.
+ * Tiene dos métodos, que el proveedor elige al entrar y puede cambiar:
+ *
+ * - Método R-100: la báscula da el peso neto del viaje y el de la fruta
+ *   suelta; el peso de racimos (TPR) es la diferencia, y el proveedor reparte
+ *   esos kilos entre los cinco tipos de racimo.
+ * - Cálculo con IFS (archivo del director): solo el peso del viaje y el % de
+ *   fruta suelta; los racimos van en % del TPR, según la última evaluación
+ *   R-100 de su fruta. Los kilos salen de esos porcentajes y la fórmula es la
+ *   misma, así que da lo mismo que el R-100 con esos kilos.
+ *
+ * En los dos, la tolva da el % de impureza de la fruta suelta; su calidad
+ * (CFS) es 100 % menos esa impureza. El precio de la tonelada de aceite lo
+ * escribe el proveedor; arranca con el que publica un super admin en
+ * /r100/admin, si hay uno. No guarda nada.
  */
 class TeaCalculator extends Component
 {
     /** Los cinco tipos de racimo, en el orden en que se muestran. */
     public const BUNCH_FIELDS = ['ripe', 'overripe', 'unripe', 'abnormal', 'rotten'];
+
+    public const METHOD_R100 = 'r100';
+
+    public const METHOD_IFS = 'ifs';
+
+    /** Con IFS, cuánto se pueden alejar de 100 % los porcentajes por redondeo. */
+    public const PERCENT_TOLERANCE = 0.05;
+
+    /** Nombre de cada método, como se le muestra al proveedor. */
+    public const METHOD_NAMES = [
+        self::METHOD_R100 => 'Método R-100',
+        self::METHOD_IFS => 'Cálculo con IFS',
+    ];
+
+    /** Vacío mientras el proveedor no elija; la dirección lo recuerda: /r100?metodo=ifs. */
+    #[Url(as: 'metodo', history: true, except: '')]
+    public string $method = '';
 
     public string $oilPricePerTon = '';
 
@@ -48,17 +75,59 @@ class TeaCalculator extends Component
 
     public string $longStalkCount = '';
 
+    /** Cálculo con IFS: % del viaje que llegó como fruta suelta (FS). */
+    public string $looseFruitPercent = '';
+
+    /** Cálculo con IFS: % del peso de racimos (TPR) de cada tipo. */
+    public string $ripePercent = '';
+
+    public string $overripePercent = '';
+
+    public string $unripePercent = '';
+
+    public string $abnormalPercent = '';
+
+    public string $rottenPercent = '';
+
     /** Este viaje ya se contó como cálculo; se vuelve a contar tras «Calcular otro viaje». */
     #[Locked]
     public bool $calculationCounted = false;
 
     public function mount(): void
     {
+        if (! array_key_exists($this->method, self::METHOD_NAMES)) {
+            $this->method = '';
+        }
+
         $published = $this->oilPrice;
         $this->oilPricePerTon = $published !== null ? ColombianNumber::format($published['price']) : '';
 
         // mount solo corre al abrir la página, no en cada número que se escribe.
         app(R100UsageCounter::class)->recordVisit(request()->userAgent());
+    }
+
+    /**
+     * Abre la calculadora del método elegido. El precio y lo que ya escribió del
+     * viaje (peso, impureza, tallos) se conservan al cambiar de método.
+     */
+    public function chooseMethod(string $method): void
+    {
+        if (! array_key_exists($method, self::METHOD_NAMES) || $method === $this->method) {
+            return;
+        }
+
+        $this->method = $method;
+        $this->calculationCounted = false;
+        $this->countCalculationOnce();
+    }
+
+    /**
+     * El método elegido, o null mientras no haya uno (o venga uno que no existe).
+     */
+    #[Computed]
+    public function activeMethod(): ?string
+    {
+        return array_key_exists($this->method, self::METHOD_NAMES) ? $this->method : null;
     }
 
     /**
@@ -77,7 +146,8 @@ class TeaCalculator extends Component
         }
 
         // Lo que se calculó antes del cambio no sirve: se vuelve a calcular.
-        unset($this->problems, $this->result, $this->weightsBalanced, $this->bunchWeight, $this->looseFruitShare);
+        unset($this->activeMethod, $this->problems, $this->result, $this->weightsBalanced, $this->bunchWeight, $this->looseFruitShare,
+            $this->distributedPercent, $this->remainingPercent, $this->percentagesAddUp);
 
         if ($this->result !== null && $this->weightsBalanced) {
             app(R100UsageCounter::class)->recordCalculation();
@@ -121,30 +191,29 @@ class TeaCalculator extends Component
     }
 
     /**
-     * Los kilos que faltan por repartir se cuentan como racimo maduro, que es lo
-     * que trae la mayoría del viaje.
+     * Lo que falta por repartir se cuenta como racimo maduro, que es lo que trae
+     * la mayoría del viaje: los kilos en el R-100, el % con IFS.
      */
     public function fillRipeWithRemainder(): void
     {
-        if ($this->bunchWeight === null || $this->bunchWeight <= 0) {
+        if ($this->activeMethod === self::METHOD_IFS) {
+            $this->ripePercent = ColombianNumber::format(round(max(0.0, 100 - $this->otherBunchesTotal('Percent')), 2));
+        } elseif ($this->bunchWeight !== null && $this->bunchWeight > 0) {
+            $this->ripe = ColombianNumber::format(max(0.0, $this->bunchWeight - $this->otherBunchesTotal()));
+        } else {
             return;
         }
-
-        $others = collect(self::BUNCH_FIELDS)
-            ->reject(fn (string $field): bool => $field === 'ripe')
-            ->sum(fn (string $field): float => max(0.0, $this->number($this->{$field}) ?? 0.0));
-
-        $this->ripe = ColombianNumber::format(max(0.0, $this->bunchWeight - $others));
 
         $this->countCalculationOnce();
     }
 
     /**
-     * Borra el viaje y deja el FACIND, que no cambia entre viajes.
+     * Borra el viaje y deja el precio y el método. Con IFS deja también el % de
+     * cada tipo de racimo: sale de la evaluación R-100 de su fruta, no del viaje.
      */
     public function startOver(): void
     {
-        $this->reset(['netWeight', 'looseFruitKilos', 'impurityPercent', ...self::BUNCH_FIELDS, 'longStalkCount', 'calculationCounted']);
+        $this->reset(['netWeight', 'looseFruitKilos', 'impurityPercent', ...self::BUNCH_FIELDS, 'longStalkCount', 'looseFruitPercent', 'calculationCounted']);
     }
 
     /**
@@ -171,7 +240,7 @@ class TeaCalculator extends Component
             return null;
         }
 
-        $bunchWeight = $netWeight - max(0.0, $this->number($this->looseFruitKilos) ?? 0.0);
+        $bunchWeight = $netWeight - max(0.0, $this->tripKilos()['looseFruit']);
 
         return $bunchWeight > 0 ? $bunchWeight : null;
     }
@@ -185,8 +254,17 @@ class TeaCalculator extends Component
         $netWeight = $this->number($this->netWeight);
 
         return $netWeight !== null && $netWeight > 0
-            ? max(0.0, $this->number($this->looseFruitKilos) ?? 0.0) / $netWeight
+            ? max(0.0, $this->tripKilos()['looseFruit']) / $netWeight
             : null;
+    }
+
+    /**
+     * Kilos de fruta suelta del viaje (TFS). Con IFS salen del %: TF × FS.
+     */
+    #[Computed]
+    public function looseFruitWeight(): float
+    {
+        return max(0.0, $this->tripKilos()['looseFruit']);
     }
 
     /**
@@ -202,10 +280,9 @@ class TeaCalculator extends Component
         $netWeight = $this->number($this->netWeight);
         $netWeightReady = $netWeight !== null && $netWeight > 0;
 
-        $looseFruit = $this->number($this->looseFruitKilos) ?? 0.0;
         $impurity = $this->number($this->impurityPercent) ?? 0.0;
         $looseFruitReady = $netWeightReady
-            && $looseFruit >= 0 && $looseFruit < $netWeight
+            && $this->looseFruitProblem() === null
             && $impurity >= 0 && $impurity <= 100;
 
         return [
@@ -218,7 +295,28 @@ class TeaCalculator extends Component
     #[Computed]
     public function distributedKilos(): float
     {
-        return collect(self::BUNCH_FIELDS)->sum(fn (string $field): float => max(0.0, $this->number($this->{$field}) ?? 0.0));
+        $kilos = $this->tripKilos();
+
+        return collect(self::BUNCH_FIELDS)->sum(fn (string $field): float => max(0.0, $kilos[$field]));
+    }
+
+    /**
+     * Cálculo con IFS: cuánto suman los porcentajes de los tipos de racimo.
+     */
+    #[Computed]
+    public function distributedPercent(): float
+    {
+        return $this->otherBunchesTotal('Percent') + max(0.0, $this->number($this->ripePercent) ?? 0.0);
+    }
+
+    /**
+     * Cálculo con IFS: lo que les falta a los porcentajes para llegar a 100 %
+     * (negativo si se pasan).
+     */
+    #[Computed]
+    public function remainingPercent(): float
+    {
+        return 100 - $this->distributedPercent;
     }
 
     /**
@@ -238,6 +336,10 @@ class TeaCalculator extends Component
     #[Computed]
     public function problems(): array
     {
+        if ($this->activeMethod === null) {
+            return ['Elija arriba cómo quiere calcular.'];
+        }
+
         $problems = [];
 
         $netWeight = $this->number($this->netWeight);
@@ -245,11 +347,8 @@ class TeaCalculator extends Component
             $problems[] = 'Escriba cuánto pesó su viaje neto.';
         }
 
-        $looseFruit = $this->number($this->looseFruitKilos) ?? 0.0;
-        if ($looseFruit < 0) {
-            $problems[] = 'Los kilos de fruta suelta no pueden ser negativos.';
-        } elseif ($netWeight !== null && $netWeight > 0 && $looseFruit >= $netWeight) {
-            $problems[] = 'La fruta suelta no puede pesar lo mismo o más que todo el viaje.';
+        if (($looseFruitProblem = $this->looseFruitProblem()) !== null) {
+            $problems[] = $looseFruitProblem;
         }
 
         $impurity = $this->number($this->impurityPercent) ?? 0.0;
@@ -257,9 +356,10 @@ class TeaCalculator extends Component
             $problems[] = 'El porcentaje de impureza debe estar entre 0 y 100.';
         }
 
+        $usesIfs = $this->activeMethod === self::METHOD_IFS;
         foreach (self::BUNCH_FIELDS as $field) {
-            if (($this->number($this->{$field}) ?? 0.0) < 0) {
-                $problems[] = 'Los kilos no pueden ser negativos.';
+            if (($this->number($this->{$usesIfs ? $field.'Percent' : $field}) ?? 0.0) < 0) {
+                $problems[] = $usesIfs ? 'Los porcentajes no pueden ser negativos.' : 'Los kilos no pueden ser negativos.';
                 break;
             }
         }
@@ -309,7 +409,23 @@ class TeaCalculator extends Component
     #[Computed]
     public function weightsBalanced(): bool
     {
-        return $this->result !== null && $this->result->weightsAreBalanced($this->bunchWeight);
+        if ($this->result === null) {
+            return false;
+        }
+
+        return $this->activeMethod === self::METHOD_IFS
+            ? $this->percentagesAddUp
+            : $this->result->weightsAreBalanced($this->bunchWeight);
+    }
+
+    /**
+     * Cálculo con IFS: los porcentajes suman 100 %. Se pide exacto (salvo
+     * redondeo, como 33,33 × 3): un 99 % es un tipo que se quedó sin escribir.
+     */
+    #[Computed]
+    public function percentagesAddUp(): bool
+    {
+        return abs($this->remainingPercent) <= self::PERCENT_TOLERANCE;
     }
 
     /**
@@ -326,15 +442,16 @@ class TeaCalculator extends Component
         }
 
         $tips = [];
-        $unripe = $this->number($this->unripe) ?? 0.0;
-        $overripeAndRotten = ($this->number($this->overripe) ?? 0.0) + ($this->number($this->rotten) ?? 0.0);
+        $kilos = $this->tripKilos();
+        $unripe = $kilos['unripe'];
+        $overripeAndRotten = $kilos['overripe'] + $kilos['rotten'];
         $looseFruitPercent = $this->looseFruitShare * 100;
         $impurity = $this->number($this->impurityPercent) ?? 0.0;
         $longStalks = $this->number($this->longStalkCount) ?? 0.0;
 
         if ($unripe > 0) {
             $tips[] = $this->tip('water', 'Aguaterapia a los racimos verdes masudos (RVM)', 'Solo para los verdes masudos (RVM), los que tienen color de maduro pero no han soltado ningún fruto. Moje con agua esos racimos unos minutos y déjelos uno o dos días hasta que suelten fruto. Llegan como maduros y valen más.',
-                ['ripe' => ($this->number($this->ripe) ?? 0.0) + $unripe, 'unripe' => 0.0]);
+                ['ripe' => $kilos['ripe'] + $unripe, 'unripe' => 0.0]);
         }
 
         if ($overripeAndRotten > 0) {
@@ -367,7 +484,7 @@ class TeaCalculator extends Component
         }
 
         $lines = [
-            '*Palmo* · Método R-100 de la Extractora El Pajuil',
+            '*Palmo* · '.self::METHOD_NAMES[$this->activeMethod].' de la Extractora El Pajuil',
             'Peso neto del viaje: '.number_format($this->number($this->netWeight), 0, ',', '.').' kg',
             'Rendimiento (TEA): '.number_format($this->result->tea * 100, 2, ',', '.').' %'.($this->quality ? ' — '.$this->quality['label'] : ''),
         ];
@@ -437,9 +554,11 @@ class TeaCalculator extends Component
 
         $lostOilKilos = 0.0;
         $details = [];
+        $tripKilos = $this->tripKilos();
+        $usesIfs = $this->activeMethod === self::METHOD_IFS;
 
         foreach (['overripe' => 'Sobremaduros', 'rotten' => 'Podridos'] as $field => $label) {
-            $kilos = $this->number($this->{$field}) ?? 0.0;
+            $kilos = $tripKilos[$field];
             $perKilo = $recoveredValue - $this->bunchValues[$field];
 
             if ($kilos <= 0 || $perKilo <= 0) {
@@ -449,7 +568,11 @@ class TeaCalculator extends Component
             $lostOilKilos += $kilos * $perKilo;
 
             if ($oilPricePerKilo !== null) {
-                $details[] = $label.' ('.ColombianNumber::format($kilos).' kg): $ '.number_format($kilos * $perKilo * $oilPricePerKilo, 0, ',', '.');
+                // Con IFS se muestra el % que escribió: los kilos saldrían con decimales.
+                $amount = $usesIfs
+                    ? ColombianNumber::format($this->number($this->{$field.'Percent'})).' %'
+                    : ColombianNumber::format($kilos).' kg';
+                $details[] = $label.' ('.$amount.'): $ '.number_format($kilos * $perKilo * $oilPricePerKilo, 0, ',', '.');
             }
         }
 
@@ -470,13 +593,15 @@ class TeaCalculator extends Component
      */
     private function calculatorArguments(): array
     {
+        $kilos = $this->tripKilos();
+
         return [
             'bunchWeight' => $this->bunchWeight,
-            'ripe' => $this->number($this->ripe) ?? 0.0,
-            'overripe' => $this->number($this->overripe) ?? 0.0,
-            'unripe' => $this->number($this->unripe) ?? 0.0,
-            'abnormal' => $this->number($this->abnormal) ?? 0.0,
-            'rotten' => $this->number($this->rotten) ?? 0.0,
+            'ripe' => $kilos['ripe'],
+            'overripe' => $kilos['overripe'],
+            'unripe' => $kilos['unripe'],
+            'abnormal' => $kilos['abnormal'],
+            'rotten' => $kilos['rotten'],
             'looseFruitShare' => $this->looseFruitShare,
             'looseFruitQuality' => (100 - ($this->number($this->impurityPercent) ?? 0.0)) / 100,
             // El FACIND es de la planta: sale solo de la configuración, el proveedor no lo ve ni lo cambia.
@@ -484,6 +609,71 @@ class TeaCalculator extends Component
             'longStalkCount' => (int) ($this->number($this->longStalkCount) ?? 0),
             'oilPricePerTon' => $this->number($this->oilPricePerTon),
         ];
+    }
+
+    /**
+     * El viaje en kilos, sin importar cómo se digitó. En el R-100 los kilos se
+     * escriben tal cual. Con IFS salen de los porcentajes, como en el archivo del
+     * director: fruta suelta (TFS) = TF × FS y cada tipo de racimo = su % × TPR.
+     *
+     * @return array{looseFruit: float, ripe: float, overripe: float, unripe: float, abnormal: float, rotten: float}
+     */
+    private function tripKilos(): array
+    {
+        if ($this->activeMethod !== self::METHOD_IFS) {
+            $kilos = ['looseFruit' => $this->number($this->looseFruitKilos) ?? 0.0];
+
+            foreach (self::BUNCH_FIELDS as $field) {
+                $kilos[$field] = $this->number($this->{$field}) ?? 0.0;
+            }
+
+            return $kilos;
+        }
+
+        $netWeight = max(0.0, $this->number($this->netWeight) ?? 0.0);
+        $kilos = ['looseFruit' => $netWeight * ($this->number($this->looseFruitPercent) ?? 0.0) / 100];
+        $bunchWeight = max(0.0, $netWeight - max(0.0, $kilos['looseFruit']));
+
+        foreach (self::BUNCH_FIELDS as $field) {
+            $kilos[$field] = $bunchWeight * ($this->number($this->{$field.'Percent'}) ?? 0.0) / 100;
+        }
+
+        return $kilos;
+    }
+
+    /**
+     * Qué está mal en la fruta suelta del método elegido, o null si nada.
+     */
+    private function looseFruitProblem(): ?string
+    {
+        if ($this->activeMethod === self::METHOD_IFS) {
+            $percent = $this->number($this->looseFruitPercent) ?? 0.0;
+
+            return match (true) {
+                $percent < 0 => 'El porcentaje de fruta suelta no puede ser negativo.',
+                $percent >= 100 => 'La fruta suelta tiene que ser menos del 100 % del viaje.',
+                default => null,
+            };
+        }
+
+        $netWeight = $this->number($this->netWeight);
+        $looseFruit = $this->number($this->looseFruitKilos) ?? 0.0;
+
+        return match (true) {
+            $looseFruit < 0 => 'Los kilos de fruta suelta no pueden ser negativos.',
+            $netWeight !== null && $netWeight > 0 && $looseFruit >= $netWeight => 'La fruta suelta no puede pesar lo mismo o más que todo el viaje.',
+            default => null,
+        };
+    }
+
+    /**
+     * Lo que suman los tipos de racimo que no son maduro: kilos, o % con el sufijo «Percent».
+     */
+    private function otherBunchesTotal(string $suffix = ''): float
+    {
+        return collect(self::BUNCH_FIELDS)
+            ->reject(fn (string $field): bool => $field === 'ripe')
+            ->sum(fn (string $field): float => max(0.0, $this->number($this->{$field.$suffix}) ?? 0.0));
     }
 
     private function number(string $value): ?float

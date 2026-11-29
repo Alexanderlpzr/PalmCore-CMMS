@@ -37,13 +37,25 @@
         ? '<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white" data-step-done="'.$step.'"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only">Paso '.$step.' listo</span></span>'
         : '<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-petrol-800 text-xl text-white">'.$step.'</span>');
 
+    $method = $this->activeMethod;
+    $methodNames = \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_NAMES;
+    $usesIfs = $method === \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_IFS;
+    $otherMethod = $usesIfs ? \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_R100 : \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_IFS;
+    $methodChoices = [
+        'r100' => ['icon' => '⚖️', 'text' => 'Racimo por racimo: escriba los kilos de cada tipo.'],
+        'ifs' => ['icon' => '📊', 'text' => 'Solo el peso del viaje y el % de fruta suelta, con el % de cada tipo de racimo.'],
+    ];
+
     $oilPrice = $this->oilPrice;
     $result = $this->result;
     $quality = $this->quality;
     $bunchWeight = $this->bunchWeight;
     $remaining = $this->remainingKilos;
     $progress = $bunchWeight ? min(100, max(0, $this->distributedKilos / $bunchWeight * 100)) : 0;
+    $remainingPercent = $this->remainingPercent;
+    $percentProgress = min(100, max(0, $this->distributedPercent));
     $balanced = $this->weightsBalanced;
+    $percentText = fn (float $value): string => \App\Domain\FruitPurchasing\Support\ColombianNumber::format(round($value, 2)).' %';
 @endphp
 
 <div class="mx-auto max-w-6xl px-4 pb-8 pt-6 text-lg text-gray-800 sm:pt-10 lg:pb-12">
@@ -73,9 +85,46 @@
                 </div>
             </div>
         </div>
-        <p class="mt-5 max-w-2xl text-xl text-gray-700">Llene los pasos con lo que le dieron en la báscula. El resultado aparece solo, sin oprimir ningún botón.</p>
+        <p class="mt-5 max-w-2xl text-xl text-gray-700">
+            @if ($method)
+                Llene los pasos con lo que le dieron en la báscula. El resultado aparece solo, sin oprimir ningún botón.
+            @else
+                Elija cómo quiere calcular. El resultado aparece solo, sin oprimir ningún botón.
+            @endif
+        </p>
     </header>
 
+    {{-- Método: al entrar se elige; después queda a la vista para cambiarlo. --}}
+    @if (! $method)
+        <section class="rounded-3xl border-2 border-brand-200 bg-white p-5 shadow-sm sm:p-7" data-method-chooser>
+            <h2 class="text-3xl font-bold text-petrol-900">¿Cómo quiere calcular?</h2>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                @foreach ($methodChoices as $choice => $card)
+                    <button type="button" wire:click="chooseMethod('{{ $choice }}')" data-method="{{ $choice }}"
+                            class="flex items-start gap-4 rounded-2xl border-2 border-brand-600 bg-brand-50 p-5 text-left hover:bg-brand-100 focus:outline-none focus:ring-4 focus:ring-brand-600/30 sm:p-6">
+                        <span class="text-5xl leading-none" aria-hidden="true">{{ $card['icon'] }}</span>
+                        <span>
+                            <span class="block text-2xl font-extrabold text-petrol-900">{{ $methodNames[$choice] }}</span>
+                            <span class="mt-1 block text-lg leading-snug text-gray-700">{{ $card['text'] }}</span>
+                        </span>
+                    </button>
+                @endforeach
+            </div>
+        </section>
+    @else
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-petrol-900 px-5 py-4 text-white" data-method-bar>
+            <p class="flex items-center gap-3 text-xl">
+                <span class="text-3xl leading-none" aria-hidden="true">{{ $methodChoices[$method]['icon'] }}</span>
+                <span>Está calculando con <strong>{{ $methodNames[$method] }}</strong></span>
+            </p>
+            <button type="button" wire:click="chooseMethod('{{ $otherMethod }}')" data-method="{{ $otherMethod }}"
+                    class="w-full rounded-xl border-2 border-white/40 bg-white/10 px-4 py-3 text-lg font-bold hover:bg-white/20 sm:w-auto">
+                Cambiar a {{ $methodNames[$otherMethod] }} ⇄
+            </button>
+        </div>
+    @endif
+
+    @if ($method)
     <div class="grid gap-8 lg:grid-cols-[1fr_25rem]">
 
         {{-- ═══ Pasos ═══ --}}
@@ -130,16 +179,29 @@
                 <div class="mt-4 grid gap-5 sm:grid-cols-[12rem_1fr] sm:items-start">
                     <img src="{{ asset('images/r100/fruta-suelta.jpg') }}" alt="Fruta suelta" loading="lazy" class="h-32 w-full rounded-2xl object-cover sm:h-44">
                     <div class="space-y-5">
-                        <div>
-                            <label for="looseFruitKilos" class="block text-xl font-bold text-petrol-900">¿Cuántos kilos de fruta suelta?</label>
-                            <p class="text-base text-gray-600">La fruta que llega suelta, sin racimo. Se lo dan en la báscula.</p>
-                            <div class="relative mt-3 max-w-xs">
-                                <input id="looseFruitKilos" type="text" inputmode="decimal" autocomplete="off" aria-describedby="looseFruitKilos-example"
-                                       wire:model.live.debounce.500ms="looseFruitKilos" {!! $format !!} class="{{ $field }} pr-14">
-                                <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl font-semibold text-gray-500">kg</span>
+                        @if ($usesIfs)
+                            <div wire:key="loose-fruit-percent">
+                                <label for="looseFruitPercent" class="block text-xl font-bold text-petrol-900">¿Qué porcentaje del viaje fue fruta suelta?</label>
+                                <p class="text-base text-gray-600">La fruta que llega suelta, sin racimo. <span class="text-gray-500">(% de Fruta Suelta, FS)</span></p>
+                                <div class="relative mt-3 max-w-[12rem]">
+                                    <input id="looseFruitPercent" type="text" inputmode="decimal" autocomplete="off" aria-describedby="looseFruitPercent-example"
+                                           wire:model.live.debounce.500ms="looseFruitPercent" {!! $format !!} class="{{ $field }} pr-12">
+                                    <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl font-semibold text-gray-500">%</span>
+                                </div>
+                                <p id="looseFruitPercent-example" class="{{ $example }}">Ejemplo: 7 %. Si no trajo, déjelo vacío.</p>
                             </div>
-                            <p id="looseFruitKilos-example" class="{{ $example }}">Ejemplo: 1.600 kg. Si no trajo, déjelo vacío.</p>
-                        </div>
+                        @else
+                            <div wire:key="loose-fruit-kilos">
+                                <label for="looseFruitKilos" class="block text-xl font-bold text-petrol-900">¿Cuántos kilos de fruta suelta?</label>
+                                <p class="text-base text-gray-600">La fruta que llega suelta, sin racimo. Se lo dan en la báscula.</p>
+                                <div class="relative mt-3 max-w-xs">
+                                    <input id="looseFruitKilos" type="text" inputmode="decimal" autocomplete="off" aria-describedby="looseFruitKilos-example"
+                                           wire:model.live.debounce.500ms="looseFruitKilos" {!! $format !!} class="{{ $field }} pr-14">
+                                    <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xl font-semibold text-gray-500">kg</span>
+                                </div>
+                                <p id="looseFruitKilos-example" class="{{ $example }}">Ejemplo: 1.600 kg. Si no trajo, déjelo vacío.</p>
+                            </div>
+                        @endif
                         <div>
                             <label for="impurityPercent" class="block text-xl font-bold text-petrol-900">Escriba el porcentaje de impureza</label>
                             <p class="text-base text-gray-600">Hojas, palos o tierra en la fruta suelta. Se lo dan en la tolva.</p>
@@ -156,7 +218,11 @@
                 @if ($bunchWeight !== null && $this->looseFruitShare !== null)
                     <div class="mt-6 grid gap-3 rounded-2xl bg-gray-50 p-4 text-lg sm:grid-cols-2 sm:p-5" aria-live="polite">
                         <p>Peso de los racimos <span class="text-gray-500">(TPR)</span>: <strong class="tabular-nums">{{ $kilos($bunchWeight) }}</strong></p>
-                        <p>La fruta suelta es el <strong class="tabular-nums">{{ $pct($this->looseFruitShare, 1) }}</strong> del viaje <span class="text-gray-500">(FS)</span></p>
+                        @if ($usesIfs)
+                            <p>Fruta suelta: <strong class="tabular-nums">{{ $kilos($this->looseFruitWeight) }}</strong> <span class="text-gray-500">(TFS)</span></p>
+                        @else
+                            <p>La fruta suelta es el <strong class="tabular-nums">{{ $pct($this->looseFruitShare, 1) }}</strong> del viaje <span class="text-gray-500">(FS)</span></p>
+                        @endif
                     </div>
                 @endif
             </section>
@@ -167,7 +233,12 @@
                     {{ $stepBadge(3) }}
                     ¿Cómo venían los racimos?
                 </h2>
-                <p class="mt-2 text-lg text-gray-600">Escriba cuántos kilos había de cada tipo. Si no trajo de alguno, déjelo vacío. Toque la foto para verla grande.</p>
+                @if ($usesIfs)
+                    <p class="mt-2 text-lg text-gray-600">Escriba el porcentaje de cada tipo, según la última evaluación R-100 de su fruta. Deben sumar 100 %. Si no trajo de alguno, déjelo vacío. Toque la foto para verla grande.</p>
+                    <p class="{{ $example }}" data-testid="ifs-example">Ejemplo: 94 / 4 / 1 / 0 / 1 (maduro, sobremaduro, verde masudo, verde anormal, podrido)</p>
+                @else
+                    <p class="mt-2 text-lg text-gray-600">Escriba cuántos kilos había de cada tipo. Si no trajo de alguno, déjelo vacío. Toque la foto para verla grande.</p>
+                @endif
 
                 <div class="mt-6 space-y-3">
                     @foreach ($bunchCards as $model => $card)
@@ -183,15 +254,22 @@
                                 </span>
                             </button>
                             <div class="min-w-0">
-                                <label for="{{ $model }}" class="text-xl font-bold text-petrol-900">{{ $card['name'] }} <span class="text-base font-normal text-gray-500">({{ $card['code'] }})</span></label>
+                                <label for="{{ $model }}{{ $usesIfs ? 'Percent' : '' }}" class="text-xl font-bold text-petrol-900">{{ $card['name'] }} <span class="text-base font-normal text-gray-500">({{ $card['code'] }})</span></label>
                                 <span class="ml-1 inline-block rounded-full px-2.5 py-0.5 align-middle text-sm font-bold {{ $toneBadge[$card['tone']] }}">Paga {{ str_replace(',0 %', ' %', $pct($this->bunchValues[$model], 1)) }}</span>
                                 <p class="mt-1 text-base leading-snug text-gray-600">{{ $card['hint'] }}</p>
                             </div>
                             <div class="relative col-span-2 sm:col-span-1">
-                                <input id="{{ $model }}" type="text" inputmode="decimal" autocomplete="off"
-                                       aria-label="Peso Racimo {{ $card['name'] }} ({{ $card['code'] }}) en kilos"
-                                       wire:model.live.debounce.500ms="{{ $model }}" {!! $format !!} class="{{ $field }} pr-14">
-                                <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg font-semibold text-gray-500">kg</span>
+                                @if ($usesIfs)
+                                    <input id="{{ $model }}Percent" wire:key="input-{{ $model }}-percent" type="text" inputmode="decimal" autocomplete="off"
+                                           aria-label="Porcentaje de Racimo {{ $card['name'] }} ({{ $card['code'] }})"
+                                           wire:model.live.debounce.500ms="{{ $model }}Percent" {!! $format !!} class="{{ $field }} pr-12">
+                                    <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg font-semibold text-gray-500">%</span>
+                                @else
+                                    <input id="{{ $model }}" wire:key="input-{{ $model }}-kilos" type="text" inputmode="decimal" autocomplete="off"
+                                           aria-label="Peso Racimo {{ $card['name'] }} ({{ $card['code'] }}) en kilos"
+                                           wire:model.live.debounce.500ms="{{ $model }}" {!! $format !!} class="{{ $field }} pr-14">
+                                    <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg font-semibold text-gray-500">kg</span>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -208,7 +286,31 @@
                 </div>
 
                 {{-- Cuánto falta por repartir --}}
-                @if ($remaining !== null)
+                @if ($usesIfs)
+                    <div class="mt-6 rounded-2xl bg-gray-50 p-4 sm:p-5" aria-live="polite">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 text-lg">
+                            <span>Los tipos suman <strong class="tabular-nums" data-testid="percent-sum">{{ $percentText($this->distributedPercent) }}</strong> de 100 %</span>
+                            @if ($this->percentagesAddUp)
+                                <span class="font-bold text-brand-700">✔ Todo cuadra</span>
+                            @elseif ($remainingPercent > 0)
+                                <span class="font-bold text-amber-700">Faltan {{ $percentText($remainingPercent) }}</span>
+                            @else
+                                <span class="font-bold text-red-700">Sobran {{ $percentText(abs($remainingPercent)) }}</span>
+                            @endif
+                        </div>
+                        <div class="mt-3 h-4 overflow-hidden rounded-full bg-gray-200">
+                            <div class="h-full rounded-full transition-all duration-500 {{ $this->percentagesAddUp ? 'bg-brand-500' : ($remainingPercent < 0 ? 'bg-red-500' : 'bg-amber-400') }}" style="width: {{ $percentProgress }}%"></div>
+                        </div>
+                        @if (! $this->percentagesAddUp && $remainingPercent > 0)
+                            <button type="button" wire:click="fillRipeWithRemainder"
+                                    class="mt-4 w-full rounded-xl border-2 border-brand-600 bg-white px-4 py-3 text-lg font-bold text-brand-700 hover:bg-brand-50 sm:w-auto">
+                                Poner el {{ $percentText($remainingPercent) }} que falta como maduro
+                            </button>
+                        @elseif (! $this->percentagesAddUp && $remainingPercent < 0)
+                            <p class="mt-3 text-base text-red-700">Los tipos suman más de 100 %. Revise el porcentaje de cada tipo.</p>
+                        @endif
+                    </div>
+                @elseif ($remaining !== null)
                     <div class="mt-6 rounded-2xl bg-gray-50 p-4 sm:p-5" aria-live="polite">
                         <div class="flex flex-wrap items-baseline justify-between gap-2 text-lg">
                             <span>Ha repartido <strong class="tabular-nums">{{ $kilos($this->distributedKilos) }}</strong> de <strong class="tabular-nums">{{ $kilos($bunchWeight) }}</strong> de racimos</span>
@@ -309,7 +411,7 @@
                         <p class="mt-3 text-2xl font-bold">Aquí verá cuánto vale su fruta</p>
                         <p class="mt-2 text-lg text-white/75" data-testid="tea">
                             @if ($result && ! $balanced)
-                                Primero haga cuadrar los kilos de los racimos en el paso 3.
+                                {{ $usesIfs ? 'Primero haga que los porcentajes de los racimos sumen 100 % en el paso 3.' : 'Primero haga cuadrar los kilos de los racimos en el paso 3.' }}
                             @elseif ($this->problems !== [])
                                 {{ $this->problems[0] }}
                             @endif
@@ -368,4 +470,5 @@
             <span class="text-2xl" aria-hidden="true">↓</span>
         @endif
     </a>
+    @endif
 </div>

@@ -83,7 +83,7 @@ it('publica el precio escrito con puntos de mil y guarda quién y cuándo', func
         ->and($setting->updated_by)->toBe($this->superAdmin->id);
 
     // La calculadora pública ya lo usa.
-    $this->get(route('r100.calculator'))->assertSee('$ 4.250.000');
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))->assertSee('$ 4.250.000');
 });
 
 it('actualiza la fecha aunque se vuelva a publicar el mismo precio', function () {

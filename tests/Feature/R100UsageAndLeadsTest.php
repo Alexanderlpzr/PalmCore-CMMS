@@ -45,7 +45,7 @@ it('no guarda nada de la persona al contar', function () {
 });
 
 it('cuenta un viaje calculado una sola vez, aunque siga cambiando números', function () {
-    $component = Livewire::test(TeaCalculator::class)
+    $component = Livewire::withQueryParams(['metodo' => 'r100'])->test(TeaCalculator::class)
         ->set('netWeight', '18.000')
         ->set('ripe', '17.000');
 
@@ -63,7 +63,7 @@ it('cuenta un viaje calculado una sola vez, aunque siga cambiando números', fun
 });
 
 it('cuenta el viaje cuando se completa con el botón de poner lo que falta como maduro', function () {
-    Livewire::test(TeaCalculator::class)
+    Livewire::withQueryParams(['metodo' => 'r100'])->test(TeaCalculator::class)
         ->set('netWeight', '18.000')
         ->set('rotten', '200')
         ->call('fillRipeWithRemainder');
@@ -77,7 +77,7 @@ it('no deja que el navegador reinicie el contador del viaje', function () {
 });
 
 it('oculta la fórmula y deja solo el aviso de que es un estimado', function () {
-    $this->get(route('r100.calculator'))
+    $this->get(route('r100.calculator', ['metodo' => 'r100']))
         ->assertDontSee('Fórmula R-100')
         ->assertDontSee('RM·21%')
         ->assertSee('Es un estimado; el pago final sale de la calificación en planta y está sujeto a retenciones de parafiscales palmeros (Cesión, Fondo de Fomento).');
