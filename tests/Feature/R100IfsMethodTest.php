@@ -38,46 +38,58 @@ function publishIfsOilPrice(float $pricePerTon = 4_000_000): void
     app(OilPriceService::class)->publish($pricePerTon, $superAdmin);
 }
 
-it('abre preguntando con cuál de los dos métodos quiere calcular', function () {
+it('abre con el selector de los dos métodos, ninguno activo todavía', function () {
     $this->get(route('r100.calculator'))
         ->assertOk()
         ->assertSee('¿Cómo quiere calcular?')
+        ->assertSee('role="radiogroup"', false)
         ->assertSee('data-method="r100"', false)
         ->assertSee('data-method="ifs"', false)
         ->assertSee('Método R-100')
+        ->assertSee('Racimo por racimo')
         ->assertSee('Cálculo con IFS')
-        ->assertSee('Solo el peso del viaje y el % de fruta suelta')
+        ->assertSee('Cálculo mediante porcentajes')
+        ->assertSee('data-active-method=""', false)
+        ->assertDontSee('aria-checked="true"', false)
+        ->assertSee('Toque uno de los dos para empezar.')
         ->assertDontSee('¿Cuánto pesó su viaje NETO?')
         ->assertDontSee('¿Cuánto cuesta la tonelada de aceite (CPO) a precio (FEP)?');
 });
 
-it('abre la calculadora elegida y deja cambiar a la otra', function () {
-    Livewire::test(TeaCalculator::class)
+it('marca el método activo y deja los dos a la vista para cambiar con un toque', function () {
+    $component = Livewire::test(TeaCalculator::class)
         ->assertSet('method', '')
         ->call('chooseMethod', 'ifs')
         ->assertSet('method', 'ifs')
-        ->assertSee('Está calculando con')
+        ->assertSee('data-active-method="ifs"', false)
+        ->assertSee('Activo')
+        ->assertSee('data-method="r100"', false)
         ->assertSee('¿Qué porcentaje del viaje fue fruta suelta?')
-        ->assertSee('Cambiar a Método R-100')
-        ->assertDontSee('¿Cómo quiere calcular?')
-        ->call('chooseMethod', 'r100')
+        ->assertDontSee('Toque uno de los dos para empezar.')
+        ->assertDontSee('Está calculando con');
+
+    expect(substr_count($component->html(), 'aria-checked="true"'))->toBe(1);
+
+    $component->call('chooseMethod', 'r100')
         ->assertSet('method', 'r100')
+        ->assertSee('data-active-method="r100"', false)
         ->assertSee('¿Cuántos kilos de fruta suelta?')
-        ->assertSee('Cambiar a Cálculo con IFS');
+        ->assertDontSee('¿Qué porcentaje del viaje fue fruta suelta?');
 });
 
 it('recuerda el método en la dirección: /r100?metodo=ifs', function () {
     $this->get(route('r100.calculator', ['metodo' => 'ifs']))
         ->assertOk()
+        ->assertSee('data-active-method="ifs"', false)
         ->assertSee('¿Qué porcentaje del viaje fue fruta suelta?')
         ->assertSee('Ejemplo: 94 / 4 / 1 / 0 / 1')
-        ->assertDontSee('¿Cómo quiere calcular?');
+        ->assertDontSee('Toque uno de los dos para empezar.');
 });
 
 it('no abre un método que no existe', function () {
     Livewire::withQueryParams(['metodo' => 'otro'])->test(TeaCalculator::class)
         ->assertSet('method', '')
-        ->assertSee('¿Cómo quiere calcular?')
+        ->assertSee('Toque uno de los dos para empezar.')
         ->call('chooseMethod', 'otro')
         ->assertSet('method', '')
         ->assertDontSee('Usted recibiría');

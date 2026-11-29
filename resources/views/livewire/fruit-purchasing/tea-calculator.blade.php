@@ -40,10 +40,16 @@
     $method = $this->activeMethod;
     $methodNames = \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_NAMES;
     $usesIfs = $method === \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_IFS;
-    $otherMethod = $usesIfs ? \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_R100 : \App\Livewire\FruitPurchasing\TeaCalculator::METHOD_IFS;
+    // Íconos de trazo (balanza y barras): toman el color del botón, activo o no.
     $methodChoices = [
-        'r100' => ['icon' => '⚖️', 'text' => 'Racimo por racimo: escriba los kilos de cada tipo.'],
-        'ifs' => ['icon' => '📊', 'text' => 'Solo el peso del viaje y el % de fruta suelta, con el % de cada tipo de racimo.'],
+        'r100' => [
+            'text' => 'Racimo por racimo',
+            'icon' => '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+        ],
+        'ifs' => [
+            'text' => 'Cálculo mediante porcentajes',
+            'icon' => '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+        ],
     ];
 
     $oilPrice = $this->oilPrice;
@@ -62,6 +68,10 @@
     <style>
         @keyframes r100-pop { 0% { transform: scale(.96); opacity: .4 } 60% { transform: scale(1.03) } 100% { transform: scale(1); opacity: 1 } }
         .r100-pop { animation: r100-pop .35s ease-out }
+        /* Al cambiar de método la calculadora entra suave, sin saltos. */
+        @keyframes r100-fade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        .r100-fade { animation: r100-fade .3s ease-out }
+        @media (prefers-reduced-motion: reduce) { .r100-pop, .r100-fade { animation: none } }
         [x-cloak] { display: none !important }
     </style>
 
@@ -94,38 +104,49 @@
         </p>
     </header>
 
-    {{-- Método: al entrar se elige; después queda a la vista para cambiarlo. --}}
-    @if (! $method)
-        <section class="rounded-3xl border-2 border-brand-200 bg-white p-5 shadow-sm sm:p-7" data-method-chooser>
-            <h2 class="text-3xl font-bold text-petrol-900">¿Cómo quiere calcular?</h2>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                @foreach ($methodChoices as $choice => $card)
-                    <button type="button" wire:click="chooseMethod('{{ $choice }}')" data-method="{{ $choice }}"
-                            class="flex items-start gap-4 rounded-2xl border-2 border-brand-600 bg-brand-50 p-5 text-left hover:bg-brand-100 focus:outline-none focus:ring-4 focus:ring-brand-600/30 sm:p-6">
-                        <span class="text-5xl leading-none" aria-hidden="true">{{ $card['icon'] }}</span>
-                        <span>
-                            <span class="block text-2xl font-extrabold text-petrol-900">{{ $methodNames[$choice] }}</span>
-                            <span class="mt-1 block text-lg leading-snug text-gray-700">{{ $card['text'] }}</span>
-                        </span>
-                    </button>
-                @endforeach
-            </div>
-        </section>
-    @else
-        <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-petrol-900 px-5 py-4 text-white" data-method-bar>
-            <p class="flex items-center gap-3 text-xl">
-                <span class="text-3xl leading-none" aria-hidden="true">{{ $methodChoices[$method]['icon'] }}</span>
-                <span>Está calculando con <strong>{{ $methodNames[$method] }}</strong></span>
-            </p>
-            <button type="button" wire:click="chooseMethod('{{ $otherMethod }}')" data-method="{{ $otherMethod }}"
-                    class="w-full rounded-xl border-2 border-white/40 bg-white/10 px-4 py-3 text-lg font-bold hover:bg-white/20 sm:w-auto">
-                Cambiar a {{ $methodNames[$otherMethod] }} ⇄
-            </button>
+    {{--
+        Método: un selector de dos opciones siempre a la vista. El activo va en
+        verde oscuro con «Activo»; el otro, claro. Mientras no haya método,
+        ninguno está activo y la calculadora espera a que se elija uno.
+    --}}
+    <section class="mb-8" data-method-selector data-active-method="{{ $method ?? '' }}">
+        <h2 id="method-label" class="mb-3 text-2xl font-bold text-petrol-900">¿Cómo quiere calcular?</h2>
+        <div role="radiogroup" aria-labelledby="method-label" class="grid grid-cols-2 gap-2 rounded-3xl border-2 border-petrol-100 bg-white p-2 shadow-sm sm:gap-3">
+            @foreach ($methodChoices as $choice => $card)
+                @php $isActive = $method === $choice; @endphp
+                <button type="button" role="radio" aria-checked="{{ $isActive ? 'true' : 'false' }}"
+                        wire:click="chooseMethod('{{ $choice }}')" data-method="{{ $choice }}"
+                        @class([
+                            'relative flex flex-col items-start gap-2 rounded-2xl border-2 p-3 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/30 sm:flex-row sm:items-center sm:gap-4 sm:p-4',
+                            'border-petrol-900 bg-petrol-900 text-white shadow-md' => $isActive,
+                            'border-gray-200 bg-white text-petrol-900 hover:border-brand-300 hover:bg-brand-50' => ! $isActive,
+                        ])>
+                    <span @class([
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 sm:h-12 sm:w-12',
+                        'bg-white/10 text-brand-300' => $isActive,
+                        'bg-brand-50 text-brand-700' => ! $isActive,
+                    ]) aria-hidden="true">
+                        <svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $card['icon'] !!}</svg>
+                    </span>
+                    <span class="min-w-0 sm:pr-16">
+                        <span class="block text-lg font-extrabold leading-tight sm:text-xl">{{ $methodNames[$choice] }}</span>
+                        <span @class(['mt-0.5 block text-sm leading-snug sm:text-base', 'text-white/80' => $isActive, 'text-gray-600' => ! $isActive])>{{ $card['text'] }}</span>
+                    </span>
+                    @if ($isActive)
+                        <span class="absolute right-2 top-2 rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white sm:right-3 sm:top-3">Activo</span>
+                    @endif
+                </button>
+            @endforeach
         </div>
-    @endif
+        @unless ($method)
+            <p class="mt-3 text-lg text-gray-600" data-method-hint>Toque uno de los dos para empezar. Puede cambiar cuando quiera.</p>
+        @endunless
+    </section>
 
     @if ($method)
-    <div class="grid gap-8 lg:grid-cols-[1fr_25rem]">
+    {{-- La llave cambia con el método: la calculadora se arma de nuevo y entra con un fundido. --}}
+    <div wire:key="calculator-{{ $method }}" wire:loading.class="opacity-60" wire:target="chooseMethod"
+         class="r100-fade grid gap-8 transition-opacity duration-200 lg:grid-cols-[1fr_25rem]">
 
         {{-- ═══ Pasos ═══ --}}
         <div class="space-y-8 lg:col-start-1">
