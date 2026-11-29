@@ -23,7 +23,7 @@ use Livewire\Component;
  * - Método R-100: la báscula da el peso neto del viaje y el de la fruta
  *   suelta; el peso de racimos (TPR) es la diferencia, y el proveedor reparte
  *   esos kilos entre los cinco tipos de racimo.
- * - Cálculo con IFS (archivo del director): solo el peso del viaje y el % de
+ * - Método de la Cuerda (archivo del director): solo el peso del viaje y el % de
  *   fruta suelta; los racimos van en % del TPR, según la última evaluación
  *   R-100 de su fruta. Los kilos salen de esos porcentajes y la fórmula es la
  *   misma, así que da lo mismo que el R-100 con esos kilos.
@@ -48,7 +48,7 @@ class TeaCalculator extends Component
     /** Nombre de cada método, como se le muestra al proveedor. */
     public const METHOD_NAMES = [
         self::METHOD_R100 => 'Método R-100',
-        self::METHOD_IFS => 'Cálculo con IFS',
+        self::METHOD_IFS => 'Método de la Cuerda',
     ];
 
     /** Vacío mientras el proveedor no elija; la dirección lo recuerda: /r100?metodo=ifs. */
@@ -75,10 +75,10 @@ class TeaCalculator extends Component
 
     public string $longStalkCount = '';
 
-    /** Cálculo con IFS: % del viaje que llegó como fruta suelta (FS). */
+    /** Método de la Cuerda: % del viaje que llegó como fruta suelta (FS). */
     public string $looseFruitPercent = '';
 
-    /** Cálculo con IFS: % del peso de racimos (TPR) de cada tipo. */
+    /** Método de la Cuerda: % del peso de racimos (TPR) de cada tipo. */
     public string $ripePercent = '';
 
     public string $overripePercent = '';
@@ -301,7 +301,7 @@ class TeaCalculator extends Component
     }
 
     /**
-     * Cálculo con IFS: cuánto suman los porcentajes de los tipos de racimo.
+     * Método de la Cuerda: cuánto suman los porcentajes de los tipos de racimo.
      */
     #[Computed]
     public function distributedPercent(): float
@@ -310,7 +310,7 @@ class TeaCalculator extends Component
     }
 
     /**
-     * Cálculo con IFS: lo que les falta a los porcentajes para llegar a 100 %
+     * Método de la Cuerda: lo que les falta a los porcentajes para llegar a 100 %
      * (negativo si se pasan).
      */
     #[Computed]
@@ -419,7 +419,7 @@ class TeaCalculator extends Component
     }
 
     /**
-     * Cálculo con IFS: los porcentajes suman 100 %. Se pide exacto (salvo
+     * Método de la Cuerda: los porcentajes suman 100 %. Se pide exacto (salvo
      * redondeo, como 33,33 × 3): un 99 % es un tipo que se quedó sin escribir.
      */
     #[Computed]

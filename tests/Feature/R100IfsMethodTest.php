@@ -8,7 +8,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 /**
- * Cálculo con IFS: el archivo «CALCULO DE TASA DE PAGO CON IFS» del director.
+ * Método de la Cuerda: el archivo «CALCULO DE TASA DE PAGO CON IFS» del director.
  * Solo se escribe el peso del viaje y el % de fruta suelta; los racimos van en
  * % del peso de racimos, según la evaluación R-100 de la fruta del proveedor.
  */
@@ -47,8 +47,8 @@ it('abre con el selector de los dos métodos, ninguno activo todavía', function
         ->assertSee('data-method="ifs"', false)
         ->assertSee('Método R-100')
         ->assertSee('Racimo por racimo')
-        ->assertSee('Cálculo con IFS')
-        ->assertSee('Cálculo mediante porcentajes')
+        ->assertSee('Método de la Cuerda')
+        ->assertSee('TEA de pago con IFS (Índice de Fruta Suelta)')
         ->assertSee('data-active-method=""', false)
         ->assertDontSee('aria-checked="true"', false)
         ->assertSee('Toque uno de los dos para empezar.')
@@ -227,7 +227,7 @@ it('dice en el mensaje de WhatsApp que se calculó con IFS', function () {
         ->set('impurityPercent', '2'))->instance()->whatsappUrl;
 
     expect(rawurldecode($url))
-        ->toContain('*Palmo* · Cálculo con IFS de la Extractora El Pajuil')
+        ->toContain('*Palmo* · Método de la Cuerda de la Extractora El Pajuil')
         ->toContain('Rendimiento (TEA): 19,01 %')
         ->not->toContain('Método R-100');
 });

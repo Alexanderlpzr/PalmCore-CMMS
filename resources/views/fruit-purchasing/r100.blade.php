@@ -5,7 +5,7 @@
 {{-- Marca Palmo y vista previa cuando el enlace se comparte por WhatsApp o Facebook. --}}
 @push('head')
     @include('fruit-purchasing.partials.palmo-theme')
-    <meta name="description" content="Palmo: calcule la TEA y el valor de su viaje de fruta de palma con el Método R-100 o con el Cálculo con IFS de la Extractora El Pajuil.">
+    <meta name="description" content="Palmo: calcule la TEA y el valor de su viaje de fruta de palma con el Método R-100 o con el Método de la Cuerda de la Extractora El Pajuil.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_CO">
     <meta property="og:site_name" content="Palmo">
