@@ -7,9 +7,8 @@
     Fruto #E8622C · Racimo #5A1F1B · Hoja #2F8F4E · Aceite #F4B740 · Noche #10291F · Crema #FBF6EC
 --}}
 <link rel="icon" type="image/svg+xml" href="{{ asset('images/palmo/icono.svg') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+{{-- Letras autohospedadas (vite.config.js): la CSP no deja cargar Google Fonts. --}}
+@fonts(['atkinson-hyperlegible', 'baloo-2'])
 <style>
     .palmo {
         /* Hoja: positivo, «listo», ganancias. El 500 lleva texto blanco: 4,6:1. */
@@ -31,14 +30,14 @@
         --color-petrol-900: #10291F;
 
         background-color: #FBF6EC;
-        font-family: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+        font-family: var(--font-atkinson-hyperlegible, 'Atkinson Hyperlegible'), ui-sans-serif, system-ui, sans-serif;
     }
 
     .palmo h1,
     .palmo h2,
     .palmo h3,
     .palmo .palmo-display {
-        font-family: 'Baloo 2', ui-sans-serif, system-ui, sans-serif;
+        font-family: var(--font-baloo-2, 'Baloo 2'), ui-sans-serif, system-ui, sans-serif;
     }
 
     /* Botón principal: Fruto con letra Noche (5,5:1). */

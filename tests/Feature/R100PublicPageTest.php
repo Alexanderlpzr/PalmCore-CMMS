@@ -112,6 +112,17 @@ it('trae la vista previa para cuando el enlace se comparte por WhatsApp', functi
         ->and(public_path('images/palmo/icono.svg'))->toBeFile();
 });
 
+it('trae las letras de Palmo del propio servidor, porque la CSP bloquea Google Fonts', function () {
+    $response = $this->get(route('r100.calculator'));
+
+    expect($response->headers->get('Content-Security-Policy'))->not->toContain('fonts.googleapis.com');
+
+    $response->assertDontSee('fonts.googleapis.com')
+        ->assertDontSee('fonts.gstatic.com')
+        ->assertSee("var(--font-atkinson-hyperlegible, 'Atkinson Hyperlegible')", false)
+        ->assertSee("var(--font-baloo-2, 'Baloo 2')", false);
+});
+
 it('sigue pidiendo inicio de sesión para el resto de la aplicación', function () {
     $this->get('/admin')->assertRedirect();
 });

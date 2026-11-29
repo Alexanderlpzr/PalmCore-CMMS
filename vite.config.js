@@ -34,6 +34,17 @@ export default defineConfig({
                 bunny('Fraunces', {
                     weights: [500],
                 }),
+                // Letras de la marca Palmo (/r100), autohospedadas por lo mismo.
+                // Sin preload: el @fonts general de las demás páginas no debe
+                // descargarlas; la página de Palmo las pide con @fonts([...]).
+                bunny('Atkinson Hyperlegible', {
+                    weights: [400, 700],
+                    preload: false,
+                }),
+                bunny('Baloo 2', {
+                    weights: [600, 700, 800],
+                    preload: false,
+                }),
             ],
         }),
         tailwindcss(),
