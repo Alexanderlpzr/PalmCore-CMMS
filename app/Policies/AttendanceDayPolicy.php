@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Domain\HumanResources\Enums\AttendanceDayStatus;
 use App\Models\AttendanceDay;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Ver las horas y firmarlas son dos facultades distintas.
@@ -17,6 +18,10 @@ use App\Models\User;
  */
 class AttendanceDayPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('attendance.view');

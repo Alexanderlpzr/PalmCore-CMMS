@@ -76,7 +76,7 @@
             :tone="match ($tonoMezcla) { 'danger' => 'danger', 'warning' => 'warning', 'success' => 'ok', default => 'neutral' }"
             :percent="$mezcla['year']['real_share'] === null ? null : $mezcla['year']['real_share'] * 100"
             :color="match ($tonoMezcla) { 'danger' => '#dc2626', 'warning' => '#d97706', default => '#1A7E42' }"
-            :detail="'Del aceite despachado en el año · el plan dice '.$pct($mezcla['year']['plan_share']).' · rojo con 50 % o menos'"
+            :detail="'Del aceite despachado en el año · el plan dice '.$pct($mezcla['year']['plan_share']).' · rojo con '.\App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost').' o menos'"
             role="button" tabindex="0" class="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" x-on:click="$dispatch('fronda-ver', 'mezcla')" />
         <x-fronda.kpi label="Pendiente por despachar" :value="$tn(max($proyectadoCpo - $despachadoCpo - $transitoCpo, 0)).' tn'" icon="heroicon-o-truck"
             :detail="($transitoCpo > 0 ? $tn($transitoCpo).' tn van en camino' : 'Nada en camino').($porConcretarCpo > 0 ? ' · '.$tn($porConcretarCpo).' tn más por concretar' : '')" :href="$despachosUrl.'?tab=cargado'" />
@@ -93,7 +93,7 @@
     <x-fronda.pestanas :pestanas="['mezcla' => 'Nacional y exportación', 'clientes' => 'Por cliente', 'mes' => 'Mes a mes', 'cartera' => 'Cartera', 'fruta' => 'Fruta']">
     <x-fronda.pestana nombre="mezcla">
     {{-- Nacional contra exportación, con el semáforo de la Directora: lo nacional debe ser
-         más de la mitad; con 50 % o menos, rojo; desde 70 %, verde. --}}
+         más de la mitad; con el tope de «Ajustes comerciales» o menos, rojo. --}}
     @php
         $semaforo = fn (?float $s): string => match (\App\Domain\Commercial\Enums\Market::nationalShareTone($s)) {
             'danger' => 'bg-danger-100 text-danger-700 dark:bg-danger-500/20 dark:text-danger-300',
@@ -113,9 +113,9 @@
     <x-filament::section>
         <x-slot name="heading">Aceite nacional y de exportación</x-slot>
         <x-slot name="description">
-            Semáforo de la parte nacional: <span class="font-semibold text-danger-600 dark:text-danger-400">rojo</span> con 50 % o menos,
-            <span class="font-semibold text-warning-600 dark:text-warning-400">ámbar</span> entre 50 % y 70 %,
-            <span class="font-semibold text-success-600 dark:text-success-400">verde</span> desde 70 %. Lo proyectado va por el destino de cada cliente; lo despachado, por el de cada cargue. «Por concretar» no entra: aún no tiene destino.
+            Semáforo de la parte nacional: <span class="font-semibold text-danger-600 dark:text-danger-400">rojo</span> con {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} o menos,
+            <span class="font-semibold text-warning-600 dark:text-warning-400">ámbar</span> entre {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} y {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }},
+            <span class="font-semibold text-success-600 dark:text-success-400">verde</span> desde {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }}. Lo proyectado va por el destino de cada cliente; lo despachado, por el de cada cargue. «Por concretar» no entra: aún no tiene destino.
         </x-slot>
         <div class="overflow-x-auto -mx-2 px-2">
             <table class="w-full text-sm border-separate border-spacing-0">

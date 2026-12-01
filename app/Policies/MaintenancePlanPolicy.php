@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\MaintenancePlan;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class MaintenancePlanPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'maintenance-plans.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('maintenance-plans.view');

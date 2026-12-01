@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\EmployeeNovelty;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class EmployeeNoveltyPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'employee-novelties.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('employee-novelties.view');

@@ -34,6 +34,7 @@ class ListPayrollParameters extends ListRecords
                 ->label('Cargar valores iniciales')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
+                ->authorize(fn (): bool => PayrollParameterResource::canCreate())
                 ->visible(fn (): bool => $this->missingParameterCount() > 0)
                 ->requiresConfirmation()
                 ->modalHeading('Cargar los valores del libro actual')

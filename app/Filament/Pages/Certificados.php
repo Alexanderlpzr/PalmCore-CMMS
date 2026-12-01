@@ -73,7 +73,13 @@ class Certificados extends Page
 
         return ($user?->can('viewAny', Employee::class) ?? false)
             && ($user?->can('viewAnySalary', Employee::class) ?? false)
-            && ($user?->can('create', EmployeeDocument::class) ?? false);
+            && ($user?->can('viewAny', EmployeeDocument::class) ?? false);
+    }
+
+    /** Expedir y cambiar quién firma. Quien solo consulta ve los ya expedidos. */
+    public static function canIssue(): bool
+    {
+        return static::canAccess() && (auth()->user()?->can('create', EmployeeDocument::class) ?? false);
     }
 
     public function mount(): void
@@ -90,6 +96,10 @@ class Certificados extends Page
 
     public function getSubheading(): ?string
     {
+        if (! static::canIssue()) {
+            return 'Los certificados que ha expedido Talento Humano.';
+        }
+
         return 'Certificación laboral y documentos del egreso, firmados por quien expide y guardados en la carpeta del trabajador.';
     }
 
@@ -227,6 +237,7 @@ class Certificados extends Page
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
                 ->livewireSubmitHandler('expedir')
+                ->visible(fn (): bool => static::canIssue())
                 ->footer([
                     Actions::make([
                         Action::make('expedir')
@@ -243,6 +254,8 @@ class Certificados extends Page
     /** Expide el certificado, lo guarda en la carpeta del trabajador y lo descarga. */
     public function expedir(): ?StreamedResponse
     {
+        abort_unless(static::canIssue(), 403);
+
         $state = $this->form->getState();
         $employee = $this->employee($state['employee_id'] ?? null);
         $type = CertificateType::tryFrom((string) ($state['type'] ?? ''));
@@ -283,6 +296,7 @@ class Certificados extends Page
                 ->label('Quién expide')
                 ->icon(Heroicon::OutlinedPencil)
                 ->color('gray')
+                ->authorize(fn (): bool => static::canIssue())
                 ->modalHeading('Quién expide los certificados')
                 ->modalDescription('Firma todos los certificados que se expidan desde ahora. Los ya expedidos se quedan como salieron.')
                 ->fillForm(fn (): array => $this->tenant()->certificateSettings())

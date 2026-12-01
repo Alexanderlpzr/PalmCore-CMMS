@@ -26,7 +26,7 @@ final class DispatchActions
             ->label('Registrar descargue')
             ->icon(Heroicon::OutlinedInboxArrowDown)
             ->color('info')
-            ->visible(fn (SalesDispatch $record): bool => $record->status === DispatchStatus::Cargado && SalesDispatchResource::canEdit($record))
+            ->visible(fn (SalesDispatch $record): bool => ! $record->trashed() && $record->status === DispatchStatus::Cargado && SalesDispatchResource::canEdit($record))
             ->modalHeading(fn (SalesDispatch $record): string => "Descargue de {$record->label()}")
             ->modalDescription(fn (SalesDispatch $record): string => 'Salió con '.number_format((float) $record->departure_weight_tons, 2, ',', '.').' tn. Lo que el cliente recibió es lo que cuenta contra la oferta.')
             ->schema([
@@ -59,7 +59,7 @@ final class DispatchActions
             ->label('Registrar factura')
             ->icon(Heroicon::OutlinedDocumentText)
             ->color('primary')
-            ->visible(fn (SalesDispatch $record): bool => $record->status === DispatchStatus::Descargado && SalesDispatchResource::canEdit($record))
+            ->visible(fn (SalesDispatch $record): bool => ! $record->trashed() && $record->status === DispatchStatus::Descargado && SalesDispatchResource::canEdit($record))
             ->modalHeading(fn (SalesDispatch $record): string => "Factura de {$record->label()}")
             ->fillForm(fn (SalesDispatch $record): array => [
                 'invoiced_on' => SalesDispatch::today(),
@@ -89,7 +89,7 @@ final class DispatchActions
             ->label('Registrar pago')
             ->icon(Heroicon::OutlinedBanknotes)
             ->color('success')
-            ->visible(fn (SalesDispatch $record): bool => $record->status === DispatchStatus::Facturado && (auth()->user()?->can('manageInvoice', $record) ?? false))
+            ->visible(fn (SalesDispatch $record): bool => ! $record->trashed() && $record->status === DispatchStatus::Facturado && (auth()->user()?->can('manageInvoice', $record) ?? false))
             ->modalHeading(fn (SalesDispatch $record): string => "Pago de la factura {$record->invoice_number}")
             ->modalDescription(fn (SalesDispatch $record): string => 'Factura por $'.number_format((float) $record->invoice_amount, 0, ',', '.').' a '.$record->customer?->name.'.')
             ->schema([
@@ -115,7 +115,7 @@ final class DispatchActions
             ->icon(Heroicon::OutlinedPencilSquare)
             ->color('primary')
             ->authorize(fn (SalesDispatch $record): bool => auth()->user()?->can('manageInvoice', $record) ?? false)
-            ->visible(fn (SalesDispatch $record): bool => $record->status !== DispatchStatus::Cargado
+            ->visible(fn (SalesDispatch $record): bool => ! $record->trashed() && $record->status !== DispatchStatus::Cargado
                 && ! ($record->status === DispatchStatus::Descargado && SalesDispatchResource::canEdit($record)))
             ->modalHeading(fn (SalesDispatch $record): string => "Factura de {$record->label()}")
             ->fillForm(fn (SalesDispatch $record): array => [

@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Employee;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Ver al empleado y ver su sueldo son dos facultades distintas.
@@ -14,6 +15,10 @@ use App\Models\User;
  */
 class EmployeePolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'employees.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('employees.view');
@@ -22,6 +27,15 @@ class EmployeePolicy
     public function view(User $user, Employee $employee): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('employees.view');
+    }
+
+    /**
+     * Abrir la ficha completa, aunque sea sin poder tocarla. No basta `employees.view`, que
+     * también lo tiene portería para saber a quién escaneó.
+     */
+    public function viewFile(User $user, Employee $employee): bool
+    {
+        return $user->is_super_admin || $user->hasPermissionTo('employees.update') || $user->checkPermissionTo('human-resources.view');
     }
 
     public function create(User $user): bool
@@ -75,11 +89,18 @@ class EmployeePolicy
      *
      * Va con `employees.update` y no con `employees.view` porque portería ve al
      * trabajador para saber a quién escaneó, y eso no le da por qué abrir su examen de
-     * ingreso. Quien puede editar la ficha es quien lleva la carpeta.
+     * ingreso. Quien puede editar la ficha es quien lleva la carpeta; la Directora
+     * Administrativa la consulta (`human-resources.view`), sin cambiarla.
      */
     public function viewDocuments(User $user, Employee $employee): bool
     {
-        return $user->is_super_admin || $user->hasPermissionTo('employees.update');
+        return $this->viewFile($user, $employee);
+    }
+
+    /** Ver si tiene carné y su historial, sin el código: con él se marca en la puerta. */
+    public function viewQrCode(User $user, Employee $employee): bool
+    {
+        return $this->manageQrCode($user, $employee) || $user->checkPermissionTo('human-resources.view');
     }
 
     public function manageQrCode(User $user, Employee $employee): bool

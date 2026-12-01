@@ -3,6 +3,7 @@
 namespace App\Domain\Commercial\Services;
 
 use App\Domain\Commercial\Enums\CommercialProduct;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Models\OilTank;
 use App\Models\OilTankReading;
 use App\Models\SalesDispatch;
@@ -26,12 +27,6 @@ use Illuminate\Support\Facades\DB;
  */
 class OilTankService
 {
-    /** Acidez por encima de esto se marca: el límite de calidad del Excel. */
-    public const ACIDITY_LIMIT = 5.0;
-
-    /** Una medición de más días que esto ya no sirve para decir cuánto hay para vender. */
-    public const STALE_AFTER_DAYS = 2;
-
     /**
      * Guarda las mediciones de un día. Sin nivel, la del tanque se borra.
      *
@@ -153,7 +148,7 @@ class OilTankService
             'age_days' => $age,
             // Con la medición vieja, restarle todo lo despachado desde entonces da un
             // disponible sin sentido (el Excel llegó a mostrar −1.016 tn): hay que medir.
-            'stale' => $age > self::STALE_AFTER_DAYS,
+            'stale' => $age > CommercialSettings::for($tenantId)->staleTankAfterDays,
         ];
     }
 

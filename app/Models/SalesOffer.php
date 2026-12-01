@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Commercial\Enums\CommercialProduct;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Domain\Shared\Models\BaseModel;
 use Database\Factories\SalesOfferFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,9 +33,6 @@ class SalesOffer extends BaseModel
     /** @use HasFactory<SalesOfferFactory> */
     use HasFactory;
 
-    /** Lo que puede quedar sin despachar y aun así darse por cumplida (tn). */
-    public const CLOSING_TOLERANCE_TONS = 1.0;
-
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
@@ -63,14 +61,14 @@ class SalesOffer extends BaseModel
     }
 
     /** Todavía le queda más de la tolerancia por despachar. */
-    public function scopeOpen(Builder $query): Builder
+    public function scopeOpen(Builder $query, ?float $tolerance = null): Builder
     {
-        return $query->whereRaw('contracted_tons - '.self::deliveredSql().' > ?', [self::CLOSING_TOLERANCE_TONS]);
+        return $query->whereRaw('contracted_tons - '.self::deliveredSql().' > ?', [$tolerance ?? CommercialSettings::current()->closingToleranceTons]);
     }
 
-    public function scopeClosed(Builder $query): Builder
+    public function scopeClosed(Builder $query, ?float $tolerance = null): Builder
     {
-        return $query->whereRaw('contracted_tons - '.self::deliveredSql().' <= ?', [self::CLOSING_TOLERANCE_TONS]);
+        return $query->whereRaw('contracted_tons - '.self::deliveredSql().' <= ?', [$tolerance ?? CommercialSettings::current()->closingToleranceTons]);
     }
 
     private static function deliveredSql(): string
@@ -100,7 +98,13 @@ class SalesOffer extends BaseModel
 
     public function isClosed(): bool
     {
-        return $this->remainingTons() <= self::CLOSING_TOLERANCE_TONS;
+        return $this->remainingTons() <= CommercialSettings::for($this->tenant_id)->closingToleranceTons;
+    }
+
+    /** Se despachó más de lo ofertado, sin contar la tolerancia. */
+    public function isOverDelivered(): bool
+    {
+        return $this->remainingTons() < -CommercialSettings::for($this->tenant_id)->closingToleranceTons;
     }
 
     /** «4800016484 · Acepalma · saldo 120 tn», para escogerla en el despacho. */

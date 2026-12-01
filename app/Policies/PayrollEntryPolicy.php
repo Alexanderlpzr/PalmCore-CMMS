@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\PayrollEntry;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * El renglón no se escribe a mano.
@@ -15,6 +16,10 @@ use App\Models\User;
  */
 class PayrollEntryPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('payroll-runs.view');

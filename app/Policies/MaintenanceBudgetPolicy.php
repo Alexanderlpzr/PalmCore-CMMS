@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\MaintenanceBudget;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Fijar el presupuesto es decidir contra qué se mide el gasto de todo el mes.
@@ -11,6 +12,10 @@ use App\Models\User;
  */
 class MaintenanceBudgetPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'maintenance-budgets.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('maintenance-budgets.view');

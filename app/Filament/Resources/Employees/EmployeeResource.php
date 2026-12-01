@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Employees;
 use App\Filament\Resources\Employees\Pages\CreateEmployee;
 use App\Filament\Resources\Employees\Pages\EditEmployee;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
+use App\Filament\Resources\Employees\Pages\ViewEmployee;
 use App\Filament\Resources\Employees\RelationManagers\BonusesRelationManager;
 use App\Filament\Resources\Employees\RelationManagers\DeductionsRelationManager;
 use App\Filament\Resources\Employees\RelationManagers\DocumentsRelationManager;
@@ -22,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
@@ -91,8 +93,29 @@ class EmployeeResource extends Resource
         return [
             'index' => ListEmployees::route('/'),
             'create' => CreateEmployee::route('/create'),
+            'view' => ViewEmployee::route('/{record}'),
             'edit' => EditEmployee::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * La ficha, como le toca a quien mira: para editarla, para consultarla, o null si solo
+     * ve el nombre en la lista (portería).
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function fileUrl(Employee $employee, array $parameters = []): ?string
+    {
+        return match (true) {
+            static::canEdit($employee) => static::getUrl('edit', ['record' => $employee, ...$parameters]),
+            static::can('viewFile', $employee) => static::getUrl('view', ['record' => $employee, ...$parameters]),
+            default => null,
+        };
+    }
+
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        return $record instanceof Employee ? static::fileUrl($record) : null;
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

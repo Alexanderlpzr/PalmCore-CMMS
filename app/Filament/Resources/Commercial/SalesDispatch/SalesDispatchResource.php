@@ -19,7 +19,9 @@ use App\Models\SalesDispatch;
 use App\Models\SalesOffer;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -36,6 +38,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -318,6 +321,7 @@ class SalesDispatchResource extends Resource
                 SelectFilter::make('market')->label('Destino')->options(Market::options()),
                 SelectFilter::make('carrier_id')->label('Transportadora')->relationship('carrier', 'name')->preload(),
                 Filter::make('overdue')->label('Solo facturas vencidas')->query(fn (Builder $query): Builder => $query->overdue()),
+                TrashedFilter::make()->label('Borrados')->visible(fn (): bool => self::canDeleteAny()),
             ])
             ->recordActions([
                 ActionGroup::make([
@@ -326,7 +330,9 @@ class SalesDispatchResource extends Resource
                     DispatchActions::pay(),
                     DispatchActions::editInvoice(),
                     ViewAction::make(),
-                    EditAction::make(),
+                    EditAction::make()->hidden(fn (SalesDispatch $record): bool => $record->trashed()),
+                    DeleteAction::make(),
+                    RestoreAction::make(),
                 ]),
             ])
             ->recordUrl(fn (SalesDispatch $record): string => self::getUrl('view', ['record' => $record]))

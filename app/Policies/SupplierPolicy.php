@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\Supplier;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class SupplierPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'suppliers.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('suppliers.view');

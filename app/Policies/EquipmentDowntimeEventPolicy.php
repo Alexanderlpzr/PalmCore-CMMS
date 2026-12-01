@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\EquipmentDowntimeEvent;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Un paro es un hecho histórico: se registra, se clasifica y se firma. No se borra.
@@ -13,6 +14,10 @@ use App\Models\User;
  */
 class EquipmentDowntimeEventPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('downtime-events.view');

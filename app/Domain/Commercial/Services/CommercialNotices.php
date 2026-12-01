@@ -3,6 +3,7 @@
 namespace App\Domain\Commercial\Services;
 
 use App\Domain\Commercial\Enums\DispatchStatus;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Domain\Notifications\InboxNotification;
 use App\Domain\Notifications\NotificationKind;
 use App\Domain\Notifications\Recipients;
@@ -24,19 +25,14 @@ use Throwable;
  * en un solo aviso que junta todo lo nuevo —no uno por factura— y nada se avisa dos veces:
  *
  *  - Facturas que se vencieron sin pagarse (a la Directora Administrativa).
- *  - Cargues que el cliente recibió hace más de {@see self::UNINVOICED_AFTER_DAYS} días y
+ *  - Cargues que el cliente recibió hace más de tres días (ajustable) y
  *    siguen sin factura (a la Directora).
  *  - Ofertas a las que les queda una tractomula o menos (a la Directora).
- *  - Tanques sin medir hace más de {@see OilTankService::STALE_AFTER_DAYS} días, y acidez
+ *  - Tanques sin medir hace más de dos días (ajustable), y acidez
  *    por encima del límite (a producción y a la Directora).
  */
 class CommercialNotices
 {
-    public const UNINVOICED_AFTER_DAYS = 3;
-
-    /** Una tractomula: a una oferta con este saldo o menos le queda un cargue. */
-    public const LAST_TRUCK_TONS = 34.0;
-
     private const DIRECTOR = ['direccion-administrativa'];
 
     /** Las facturas las lleva también la auxiliar de la Directora. */
@@ -67,7 +63,7 @@ class CommercialNotices
         $invoices = SalesDispatch::withoutGlobalScopes()
             ->where('sales_dispatches.tenant_id', $tenant->id)
             ->whereNull('sales_dispatches.deleted_at')
-            ->overdue($today->toDateString())
+            ->overdue($today->toDateString(), CommercialSettings::for($tenant->id)->paymentTermsDays)
             ->whereNull('overdue_notified_at')
             ->with(['customer' => fn ($query) => $query->withoutGlobalScopes()])
             ->get();
@@ -94,7 +90,8 @@ class CommercialNotices
 
     private function uninvoicedLoads(Tenant $tenant, CarbonImmutable $today): int
     {
-        $limit = $today->subDays(self::UNINVOICED_AFTER_DAYS)->toDateString();
+        $afterDays = CommercialSettings::for($tenant->id)->uninvoicedAfterDays;
+        $limit = $today->subDays($afterDays)->toDateString();
 
         $loads = SalesDispatch::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
@@ -114,7 +111,7 @@ class CommercialNotices
 
         $this->notify($tenant, self::INVOICING,
             ($count === 1 ? 'Un cargue recibido' : "{$count} cargues recibidos").' sin facturar',
-            'El cliente los recibió hace más de '.self::UNINVOICED_AFTER_DAYS.' días ('.number_format($tons, 2, ',', '.').' tn): '.self::byCustomer($loads).'.',
+            'El cliente los recibió hace más de '.$afterDays.' días ('.number_format($tons, 2, ',', '.').' tn): '.self::byCustomer($loads).'.',
             'warning',
             fn (): string => SalesDispatchResource::getUrl('index', ['tab' => DispatchStatus::Descargado->value], panel: 'admin', tenant: $tenant),
             'Ver cargues',
@@ -127,15 +124,16 @@ class CommercialNotices
 
     private function offersNearlyDone(Tenant $tenant): int
     {
+        $settings = CommercialSettings::for($tenant->id);
         $offers = SalesOffer::withoutGlobalScopes()
             ->where('tenant_id', $tenant->id)
             ->whereNull('deleted_at')
             ->whereNull('nearly_closed_notified_at')
-            ->open()
+            ->open($settings->closingToleranceTons)
             ->withExecution()
             ->with(['customer' => fn ($query) => $query->withoutGlobalScopes()])
             ->get()
-            ->filter(fn (SalesOffer $offer): bool => $offer->dispatches_count > 0 && $offer->remainingTons() <= self::LAST_TRUCK_TONS);
+            ->filter(fn (SalesOffer $offer): bool => $offer->dispatches_count > 0 && $offer->remainingTons() <= $settings->lastTruckTons);
 
         if ($offers->isEmpty()) {
             return 0;
@@ -182,14 +180,15 @@ class CommercialNotices
             return $sent;
         }
 
-        $high = collect($latest['tanks'])->filter(fn (array $tank): bool => $tank['acidity'] !== null && $tank['acidity'] > OilTankService::ACIDITY_LIMIT);
+        $acidityLimit = CommercialSettings::for($tenant->id)->acidityLimit;
+        $high = collect($latest['tanks'])->filter(fn (array $tank): bool => $tank['acidity'] !== null && $tank['acidity'] > $acidityLimit);
 
         if ($high->isNotEmpty() && Cache::add("comercial:acidez-alta:{$tenant->id}:{$measuredOn}", true, now()->addDays(60))) {
             $names = OilTank::withoutGlobalScopes()->whereIn('id', $high->keys())->pluck('name', 'id');
             $this->notify($tenant, self::PLANT,
                 'Acidez alta en los tanques',
                 $high->map(fn (array $tank, string $id): string => ($names[$id] ?? 'Tanque').' '.number_format($tank['acidity'], 2, ',', '.').' %')->implode(', ')
-                    .' el '.$latest['date']->format('d/m/Y').' (límite '.number_format(OilTankService::ACIDITY_LIMIT, 0).' %).',
+                    .' el '.$latest['date']->format('d/m/Y').' (límite '.number_format($acidityLimit, fmod($acidityLimit, 1.0) === 0.0 ? 0 : 1, ',', '.').' %).',
                 'danger', $url, 'Ver tanques',
             );
             $sent++;

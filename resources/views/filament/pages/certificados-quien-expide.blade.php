@@ -21,7 +21,10 @@
         @endif
     @else
         <p class="text-sm text-warning-700 dark:text-warning-300">
-            Todavía nadie expide los certificados. Elíjalo en <strong>«Quién expide»</strong>, arriba a la derecha, y suba su firma.
+            Todavía nadie expide los certificados.
+            @if ($this::canIssue())
+                Elíjalo en <strong>«Quién expide»</strong>, arriba a la derecha, y suba su firma.
+            @endif
         </p>
     @endif
 </div>

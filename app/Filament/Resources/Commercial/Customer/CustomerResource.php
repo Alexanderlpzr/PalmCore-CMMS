@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Commercial\Customer;
 
 use App\Domain\Commercial\Enums\Market;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Filament\Resources\Commercial\Customer\Pages\ManageCustomers;
 use App\Models\Customer;
 use BackedEnum;
@@ -74,7 +75,7 @@ class CustomerResource extends Resource
                 ->integer()
                 ->minValue(0)
                 ->maxValue(365)
-                ->default(30)
+                ->default(fn (): int => CommercialSettings::current()->paymentTermsDays)
                 ->suffix('días')
                 ->helperText('La factura vence en su fecha más este plazo.')
                 ->required(),

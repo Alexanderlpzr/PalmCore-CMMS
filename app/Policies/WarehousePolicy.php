@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class WarehousePolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'warehouses.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('warehouses.view');

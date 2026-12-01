@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\EquipmentMeterReading;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Una lectura de horómetro no se edita ni se borra: es lo que el dial decía ese día.
@@ -14,6 +15,10 @@ use App\Models\User;
  */
 class EquipmentMeterReadingPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('equipment-meter-readings.view');

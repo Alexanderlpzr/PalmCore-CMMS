@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\EquipmentQrCode;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class EquipmentQrCodePolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('equipment-qr.view');

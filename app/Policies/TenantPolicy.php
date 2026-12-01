@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class TenantPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'tenants.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('tenants.view');

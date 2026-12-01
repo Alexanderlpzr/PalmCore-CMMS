@@ -32,7 +32,7 @@ class QrCodesRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return auth()->user()?->can('manageQrCode', $ownerRecord) ?? false;
+        return auth()->user()?->can('viewQrCode', $ownerRecord) ?? false;
     }
 
     public function isReadOnly(): bool
@@ -55,6 +55,8 @@ class QrCodesRelationManager extends RelationManager
                 ImageColumn::make('qr')
                     ->label('QR')
                     ->getStateUsing(fn (EmployeeQrCode $record): ?string => $record->trashed() ? null : $record->imageUrl())
+                    // Con el código se marca en la puerta: solo quien maneja carnés.
+                    ->visible(fn (): bool => auth()->user()?->can('manageQrCode', $this->employee()) ?? false)
                     ->square()
                     ->imageSize(72),
                 TextColumn::make('estado')

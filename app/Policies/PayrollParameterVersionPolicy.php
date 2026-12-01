@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\PayrollParameterVersion;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Un tramo de vigencia cerrado es historia y no se toca.
@@ -13,6 +14,10 @@ use App\Models\User;
  */
 class PayrollParameterVersionPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'payroll-parameters.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('payroll-parameters.view');

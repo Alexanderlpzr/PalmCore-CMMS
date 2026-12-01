@@ -7,9 +7,11 @@ use App\Domain\HumanResources\Exceptions\PayrollRunException;
 use App\Domain\HumanResources\Services\PayrollRunService;
 use App\Domain\Reports\Excel\TableExcelExport;
 use App\Filament\Filters\PayrollPeriodFilter;
+use App\Filament\Resources\PayrollRuns\PayrollRunResource;
 use App\Models\PayrollRun;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -23,6 +25,7 @@ class PayrollRunsTable
     {
         return $table
             ->defaultSort('period_start', 'desc')
+            ->recordUrl(fn (PayrollRun $record): string => PayrollRunResource::getUrl(PayrollRunResource::canEdit($record) ? 'edit' : 'view', ['record' => $record]))
             ->columns([
                 TextColumn::make('name')->label('Período')->searchable()->sortable(),
 
@@ -138,6 +141,8 @@ class PayrollRunsTable
                         Notification::make()->title('Nómina reabierta')->success()->send();
                     }),
 
+                // La cerrada, o la de quien solo consulta, se abre sin poder tocarla.
+                ViewAction::make()->hidden(fn (PayrollRun $record): bool => PayrollRunResource::canEdit($record)),
                 EditAction::make(),
             ]);
     }

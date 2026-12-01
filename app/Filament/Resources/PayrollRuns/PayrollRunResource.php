@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PayrollRuns;
 use App\Filament\Resources\PayrollRuns\Pages\CreatePayrollRun;
 use App\Filament\Resources\PayrollRuns\Pages\EditPayrollRun;
 use App\Filament\Resources\PayrollRuns\Pages\ListPayrollRuns;
+use App\Filament\Resources\PayrollRuns\Pages\ViewPayrollRun;
 use App\Filament\Resources\PayrollRuns\RelationManagers\EntriesRelationManager;
 use App\Filament\Resources\PayrollRuns\Schemas\PayrollRunForm;
 use App\Filament\Resources\PayrollRuns\Tables\PayrollRunsTable;
@@ -68,6 +69,7 @@ class PayrollRunResource extends Resource
         return [
             'index' => ListPayrollRuns::route('/'),
             'create' => CreatePayrollRun::route('/create'),
+            'view' => ViewPayrollRun::route('/{record}'),
             'edit' => EditPayrollRun::route('/{record}/edit'),
         ];
     }

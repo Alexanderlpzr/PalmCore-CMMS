@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\Plant;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class PlantPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'plants.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('plants.view');

@@ -3,10 +3,15 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 use App\Services\SuperAdminGuard;
 
 class UserPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'users.delete';
+
     public function __construct(private readonly SuperAdminGuard $guard) {}
 
     public function viewAny(User $user): bool

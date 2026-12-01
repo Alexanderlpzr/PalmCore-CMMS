@@ -40,6 +40,14 @@
         @endif
     </div>
 
+    @if ($correccion = $this->correction())
+        <div class="rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-500/40 dark:bg-warning-500/10 dark:text-warning-300">
+            <strong>Está corrigiendo el plan original.</strong> Motivo: {{ rtrim($correccion->reason, ". ") }}.
+            {{ $correccion->mirrors_reprojection ? 'Cada cambio va también a la reproyección donde conserve la misma cifra.' : 'La reproyección no se toca.' }}
+            Al terminar, pulse «Terminar corrección».
+        </div>
+    @endif
+
     @if (! $plan)
         <x-fronda.empty-state icon="heroicon-o-calendar-days" :heading="'Todavía no hay plan para '.$this->year">
             Créelo con «Crear plan {{ $this->year }}» y llene la fruta, la planta y las ventas, o tráigalo de su Excel con «Importar del Excel».
@@ -52,7 +60,7 @@
         @endphp
 
         <x-filament::tabs>
-            @foreach (['resumen' => ['Resumen', 'heroicon-m-presentation-chart-line'], 'fruta' => ['Fruta', 'heroicon-m-sun'], 'ventas' => ['Ventas', 'heroicon-m-truck'], 'planta' => ['Planta', 'heroicon-m-cog-6-tooth']] as $hoja => [$nombre, $icono])
+            @foreach (['resumen' => ['Resumen', 'heroicon-m-presentation-chart-line'], 'fruta' => ['Fruta', 'heroicon-m-sun'], 'ventas' => ['Ventas', 'heroicon-m-truck'], 'planta' => ['Planta', 'heroicon-m-cog-6-tooth'], 'cambios' => ['Cambios', 'heroicon-m-clock']] as $hoja => [$nombre, $icono])
                 <x-filament::tabs.item :active="$this->tab === $hoja" wire:click="$set('tab', '{{ $hoja }}')" :icon="$icono">
                     {{ $nombre }}
                 </x-filament::tabs.item>
@@ -156,7 +164,7 @@
                 <x-filament::section>
                     <x-slot name="heading">Ventas planeadas · {{ $producto->label() }} (tn)</x-slot>
                     @if ($producto->value === 'cpo')
-                        <x-slot name="description">Una tractomula son unas 34 tn. «Por concretar» es lo que se espera vender sin comprador todavía.</x-slot>
+                        <x-slot name="description">Una tractomula son unas {{ number_format(\App\Domain\Commercial\Support\CommercialSettings::current()->lastTruckTons, 0, ',', '.') }} tn. «Por concretar» es lo que se espera vender sin comprador todavía.</x-slot>
                     @endif
                     @include('filament.pages.partials.grilla-mensual', ['clave' => 'ventas-'.$producto->value, 'editable' => $editable, 'encabezado' => 'Cliente', 'filas' => $filas])
 
@@ -175,6 +183,45 @@
                     @endif
                 </x-filament::section>
             @endforeach
+        @endif
+
+        @if ($this->tab === 'cambios')
+            @php
+                $cambios = $this->changes();
+                $zona = filament()->getTenant()->plantTimezone();
+            @endphp
+            <x-filament::section heading="Cambios de este plan" description="Cada cifra que se corrigió o se ajustó: quién, cuándo y qué decía antes.">
+                @if ($cambios->isEmpty())
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Todavía no se ha cambiado ninguna cifra.</p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-gray-600 dark:text-gray-300">
+                                    <th class="px-2 py-2 font-semibold">Fecha</th>
+                                    <th class="px-2 py-2 font-semibold">Quién</th>
+                                    <th class="px-2 py-2 font-semibold">Qué</th>
+                                    <th class="px-2 py-2 text-right font-semibold">Antes</th>
+                                    <th class="px-2 py-2 text-right font-semibold">Ahora</th>
+                                    <th class="px-2 py-2 font-semibold">Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+                                @foreach ($cambios as $cambio)
+                                    <tr wire:key="cambio-{{ $cambio->id }}">
+                                        <td class="whitespace-nowrap px-2 py-1.5">{{ $cambio->created_at->setTimezone($zona)->format('d/m/Y H:i') }}</td>
+                                        <td class="whitespace-nowrap px-2 py-1.5">{{ $cambio->user?->name ?? 'Sistema' }}</td>
+                                        <td class="px-2 py-1.5">{{ $cambio->label }}{{ $cambio->month ? ' · '.$this::MONTHS[$cambio->month] : '' }}</td>
+                                        <td class="px-2 py-1.5 text-right tabular-nums">{{ $tn($cambio->old_value) }}</td>
+                                        <td class="px-2 py-1.5 text-right font-semibold tabular-nums">{{ $tn($cambio->new_value) }}</td>
+                                        <td class="px-2 py-1.5 text-gray-600 dark:text-gray-400">{{ $cambio->correction?->reason ?? 'Ajuste de la reproyección' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </x-filament::section>
         @endif
 
         @if ($this->tab === 'planta')

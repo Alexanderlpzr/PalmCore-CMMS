@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Domain\Commercial\Enums\CommercialProduct;
 use App\Domain\Commercial\Enums\DispatchStatus;
 use App\Domain\Commercial\Enums\Market;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Domain\Shared\Models\BaseModel;
 use Carbon\CarbonImmutable;
 use Database\Factories\SalesDispatchFactory;
@@ -57,12 +58,6 @@ class SalesDispatch extends BaseModel
 {
     /** @use HasFactory<SalesDispatchFactory> */
     use HasFactory;
-
-    /** Acidez por encima de esto se marca en rojo, como en la hoja de tanques. */
-    public const ACIDITY_LIMIT = 5.0;
-
-    /** El plazo de pago si el cliente no tiene uno. */
-    public const DEFAULT_PAYMENT_TERMS_DAYS = 30;
 
     protected static function booted(): void
     {
@@ -183,7 +178,7 @@ class SalesDispatch extends BaseModel
 
     public function hasHighAcidity(): bool
     {
-        return (float) ($this->arrival_acidity ?? $this->departure_acidity ?? 0) > self::ACIDITY_LIMIT;
+        return (float) ($this->arrival_acidity ?? $this->departure_acidity ?? 0) > CommercialSettings::for($this->tenant_id)->acidityLimit;
     }
 
     // ── Cartera ───────────────────────────────────────────────────────────────
@@ -193,7 +188,7 @@ class SalesDispatch extends BaseModel
     {
         return $this->invoiced_on === null
             ? null
-            : CarbonImmutable::instance($this->invoiced_on)->addDays($this->customer?->payment_terms_days ?? self::DEFAULT_PAYMENT_TERMS_DAYS);
+            : CarbonImmutable::instance($this->invoiced_on)->addDays($this->customer?->payment_terms_days ?? CommercialSettings::for($this->tenant_id)->paymentTermsDays);
     }
 
     /** Días de atraso de una factura por cobrar; 0 si todavía no vence o ya se pagó. */
@@ -209,13 +204,13 @@ class SalesDispatch extends BaseModel
     }
 
     /** Facturadas, sin pagar y con el plazo cumplido. */
-    public function scopeOverdue(Builder $query, ?string $today = null): Builder
+    public function scopeOverdue(Builder $query, ?string $today = null, ?int $defaultTermsDays = null): Builder
     {
         return $query
             ->where('sales_dispatches.status', DispatchStatus::Facturado->value)
             ->whereRaw(
                 'sales_dispatches.invoiced_on + (select coalesce(c.payment_terms_days, ?) from customers c where c.id = sales_dispatches.customer_id) < ?::date',
-                [self::DEFAULT_PAYMENT_TERMS_DAYS, $today ?? self::today()],
+                [$defaultTermsDays ?? CommercialSettings::current()->paymentTermsDays, $today ?? self::today()],
             );
     }
 

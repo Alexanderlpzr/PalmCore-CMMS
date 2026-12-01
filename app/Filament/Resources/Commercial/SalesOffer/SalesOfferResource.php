@@ -13,7 +13,9 @@ use App\Filament\Resources\Commercial\SalesOffer\RelationManagers\DispatchesRela
 use App\Models\Customer;
 use App\Models\SalesOffer;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -27,6 +29,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -126,8 +129,8 @@ class SalesOfferResource extends Resource
                         ->state(fn (SalesOffer $record): string => self::tons($record->deliveredTons())),
                     TextEntry::make('remaining')->label('Saldo')
                         ->state(fn (SalesOffer $record): string => self::tons($record->remainingTons()))
-                        ->color(fn (SalesOffer $record): ?string => $record->remainingTons() < -SalesOffer::CLOSING_TOLERANCE_TONS ? 'danger' : null)
-                        ->helperText(fn (SalesOffer $record): ?string => $record->remainingTons() < -SalesOffer::CLOSING_TOLERANCE_TONS ? 'Se despachó más de lo ofertado: ¿hubo una ampliación sin registrar?' : null),
+                        ->color(fn (SalesOffer $record): ?string => $record->isOverDelivered() ? 'danger' : null)
+                        ->helperText(fn (SalesOffer $record): ?string => $record->isOverDelivered() ? 'Se despachó más de lo ofertado: ¿hubo una ampliación sin registrar?' : null),
                     TextEntry::make('executed')->label('% ejecutado')
                         ->state(fn (SalesOffer $record): string => self::percent($record->executedRatio())),
                     TextEntry::make('status')->label('Estado')->badge()
@@ -160,7 +163,7 @@ class SalesOfferResource extends Resource
                 TextColumn::make('remaining')->label('Saldo (tn)')
                     ->state(fn (SalesOffer $record): float => $record->remainingTons())
                     ->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')
-                    ->color(fn (SalesOffer $record): ?string => $record->remainingTons() < -SalesOffer::CLOSING_TOLERANCE_TONS ? 'danger' : null)
+                    ->color(fn (SalesOffer $record): ?string => $record->isOverDelivered() ? 'danger' : null)
                     ->alignEnd(),
                 TextColumn::make('executed')->label('% ejecutado')
                     ->state(fn (SalesOffer $record): string => self::percent($record->executedRatio()))
@@ -180,8 +183,14 @@ class SalesOfferResource extends Resource
                 PeriodFilter::make('signed_on', 'Fecha de la oferta'),
                 SelectFilter::make('customer_id')->label('Cliente')->relationship('customer', 'name')->searchable()->preload(),
                 SelectFilter::make('product')->label('Producto')->options(CommercialProduct::options()),
+                TrashedFilter::make()->label('Borradas'),
             ])
-            ->recordActions([ViewAction::make(), EditAction::make()])
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make()->hidden(fn (SalesOffer $record): bool => $record->trashed()),
+                DeleteAction::make(),
+                RestoreAction::make(),
+            ])
             ->defaultSort('signed_on', 'desc')
             ->emptyStateHeading('No hay ofertas aquí')
             ->emptyStateDescription('Registre la oferta con su cliente, su número y las toneladas: cada despacho que la lleve descontará su saldo.');

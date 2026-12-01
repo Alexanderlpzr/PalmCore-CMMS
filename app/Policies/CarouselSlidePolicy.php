@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\CarouselSlide;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class CarouselSlidePolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'carousel-slides.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('carousel-slides.view');

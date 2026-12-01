@@ -44,7 +44,8 @@ class TableroTalentoHumano extends Page
     protected string $view = 'filament.pages.tablero-talento-humano';
 
     /**
-     * Para quien administra el personal y corrige sus horas. La portería también ve
+     * Para quien administra el personal y corrige sus horas, y para quien lo consulta todo
+     * sin tocarlo (la Directora Administrativa). La portería también ve
      * personal y marcas, pero su pantalla es la puerta: el tablero no es para ella.
      */
     public static function canAccess(): bool
@@ -52,7 +53,7 @@ class TableroTalentoHumano extends Page
         $user = auth()->user();
 
         return ($user?->can('viewAny', Employee::class) ?? false)
-            && ($user?->can('correct', AttendanceScan::class) ?? false);
+            && (($user?->can('correct', AttendanceScan::class) ?? false) || ($user?->checkPermissionTo('human-resources.view') ?? false));
     }
 
     public function getSubheading(): ?string
@@ -144,7 +145,7 @@ class TableroTalentoHumano extends Page
         ]));
 
         $shortcuts = array_values(array_filter([
-            $canSeeHours ? ['label' => 'Agregar marca', 'icon' => 'heroicon-o-plus-circle', 'url' => AttendanceScanResource::getUrl('index')] : null,
+            ($user?->can('correct', AttendanceScan::class) ?? false) ? ['label' => 'Agregar marca', 'icon' => 'heroicon-o-plus-circle', 'url' => AttendanceScanResource::getUrl('index')] : null,
             $canSeeHours ? ['label' => 'Revisar semana', 'icon' => 'heroicon-o-calendar-days', 'url' => RevisarHoras::getUrl()] : null,
             HorasConfirmadas::canAccess() ? ['label' => 'Horas confirmadas', 'icon' => 'heroicon-o-calendar-days', 'url' => HorasConfirmadas::getUrl()] : null,
             HorasExtras::canAccess() ? ['label' => 'Horas extras', 'icon' => 'heroicon-o-clock', 'url' => HorasExtras::getUrl()] : null,

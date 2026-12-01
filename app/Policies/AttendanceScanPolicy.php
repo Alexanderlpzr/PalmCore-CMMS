@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\AttendanceScan;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Las marcas de portería no se editan ni se borran.
@@ -21,6 +22,10 @@ use App\Models\User;
  */
 class AttendanceScanPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('attendance.view');

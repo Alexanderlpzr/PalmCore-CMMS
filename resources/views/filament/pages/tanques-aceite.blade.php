@@ -3,7 +3,7 @@
     $tanques = $this->tanks();
     $nombres = $this->tankNames();
     $ultimo = $datos['latest'];
-    $limite = \App\Domain\Commercial\Services\OilTankService::ACIDITY_LIMIT;
+    $limite = \App\Domain\Commercial\Support\CommercialSettings::current()->acidityLimit;
     $tn = fn (?float $v): string => $v === null ? '—' : number_format($v, 2, ',', '.');
     $acidez = fn (?float $v): string => $v === null ? '—' : number_format($v, 2, ',', '.').' %';
     $columnas = collect($datos['days'])->flatMap(fn ($d) => array_keys($d['tanks']))->unique()->values();

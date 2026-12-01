@@ -171,6 +171,11 @@ class TenantRolesSeeder extends Seeder
         // cartera. Solo ella: el administrador general no ve las ventas. Pedido 2026-11-17.
         'direccion-administrativa' => [
             'commercial.view', 'commercial.manage', 'oil-tanks.record',
+            // Y consulta todo Talento Humano, salarios y carpetas incluidos, sin poder cambiar
+            // nada (2026-12-01).
+            'human-resources.view', 'employees.view', 'employee-salaries.view', 'employee-qr.view',
+            'attendance.view', 'payroll-runs.view', 'employee-novelties.view',
+            'payroll-parameters.view', 'payroll-concepts.view', 'holidays.view',
         ],
 
         // El gerente o la junta: solo el tablero de Dirección, con los totales de todas las

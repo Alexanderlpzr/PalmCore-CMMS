@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Los conteos son ajustes de inventario: verlos pide inventory.view; abrirlos, contar,
@@ -10,6 +11,10 @@ use App\Models\User;
  */
 class InventoryCountPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('inventory.view');

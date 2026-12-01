@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\EmployeeBonus;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Se gobierna con el mismo permiso que las novedades: son los valores que talento humano
@@ -12,6 +13,10 @@ use App\Models\User;
  */
 class EmployeeBonusPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'employee-novelties.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('employee-novelties.view');

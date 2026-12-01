@@ -10,17 +10,22 @@ use App\Domain\Commercial\Services\OilTankService;
 use App\Domain\Commercial\Services\PlanWorkbookImporter;
 use App\Domain\Commercial\Services\ProductionWorkbookImporter;
 use App\Models\AnnualPlan;
+use App\Models\AnnualPlanChange;
+use App\Models\AnnualPlanCorrection;
 use App\Models\Customer;
 use App\Models\FruitSupplier;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use UnitEnum;
 
@@ -65,6 +70,10 @@ class PlanAnual extends Page
 
     public ?string $pkoCustomerToAdd = null;
 
+    /** La corrección del original que está abierta en esta pantalla. */
+    #[Locked]
+    public ?string $correctionId = null;
+
     public static function canAccess(): bool
     {
         return auth()->user()?->can('viewAny', AnnualPlan::class) ?? false;
@@ -79,7 +88,7 @@ class PlanAnual extends Page
             $this->version = $this->service()->current($this->tenantId(), $this->year)?->version->value ?? PlanVersion::Original->value;
         }
 
-        if (! in_array($this->tab, ['resumen', 'fruta', 'ventas', 'planta'], true)) {
+        if (! in_array($this->tab, ['resumen', 'fruta', 'ventas', 'planta', 'cambios'], true)) {
             $this->tab = 'resumen';
         }
     }
@@ -89,6 +98,13 @@ class PlanAnual extends Page
         $this->year = max(2020, min(2100, (int) $this->year));
         $this->version = $this->service()->current($this->tenantId(), $this->year)?->version->value ?? PlanVersion::Original->value;
         $this->extraPkoCustomers = [];
+        $this->terminarCorreccion();
+    }
+
+    /** Al pasar a la reproyección, el original vuelve a quedar cerrado. */
+    public function updatedVersion(): void
+    {
+        $this->terminarCorreccion();
     }
 
     protected function getHeaderActions(): array
@@ -159,29 +175,118 @@ class PlanAnual extends Page
 
                     Notification::make()->title('Plan aprobado: los ajustes van en la reproyección')->success()->send();
                 }),
+            Action::make('corregir')
+                ->label('Corregir plan original')
+                ->icon(Heroicon::OutlinedLockOpen)
+                ->color('warning')
+                ->authorize(fn (): bool => $this->canManage())
+                ->visible(fn (): bool => $this->canCorrect() && $this->correction() === null)
+                ->modalHeading(fn (): string => "Corregir el plan original {$this->year}")
+                ->modalDescription('Para lo que quedó mal al aprobarlo. Cada cifra que cambie queda en «Cambios», con su motivo. Al terminar vuelve a quedar cerrado.')
+                ->schema([
+                    Textarea::make('reason')
+                        ->label('¿Por qué se corrige?')
+                        ->placeholder('Por ejemplo: en marzo se digitó 340 y eran 34 tn.')
+                        ->rows(3)
+                        ->minLength(5)
+                        ->maxLength(1000)
+                        ->required(),
+                    Toggle::make('mirrors')
+                        ->label('Corregir también la reproyección')
+                        ->helperText('Solo donde conserve la misma cifra del original. Lo que ya se ajustó durante el año no se toca.')
+                        ->default(true),
+                ])
+                ->modalSubmitActionLabel('Abrir para corregir')
+                ->action(function (array $data): void {
+                    $this->correctionId = $this->service()->openCorrection($this->plan(), $data['reason'], (bool) $data['mirrors'], $this->user())->id;
+
+                    if (in_array($this->tab, ['resumen', 'cambios'], true)) {
+                        $this->tab = 'ventas';
+                    }
+
+                    Notification::make()->title('El plan original está abierto: corrija y pulse «Terminar corrección»')->warning()->send();
+                }),
+            Action::make('terminar')
+                ->label('Terminar corrección')
+                ->icon(Heroicon::OutlinedLockClosed)
+                ->color('success')
+                ->visible(fn (): bool => $this->correction() !== null)
+                ->action(function (): void {
+                    $changes = $this->correction()->changes()->count();
+                    $this->terminarCorreccion();
+                    $this->tab = 'cambios';
+
+                    Notification::make()->title($changes === 0 ? 'Corrección terminada, sin cambios' : 'Corrección terminada: el original quedó cerrado')->success()->send();
+                }),
         ];
+    }
+
+    /** La corrección abierta, si todavía vale para este plan y esta persona. */
+    public function correction(): ?AnnualPlanCorrection
+    {
+        if ($this->correctionId === null || ! $this->canManage() || ($plan = $this->plan()) === null) {
+            return null;
+        }
+
+        $correction = AnnualPlanCorrection::query()->find($this->correctionId);
+
+        return $correction?->allows($plan, $this->user()) ? $correction : null;
+    }
+
+    private function canCorrect(): bool
+    {
+        $plan = $this->plan();
+
+        return $this->canManage() && $plan !== null && $plan->version === PlanVersion::Original && $plan->approved_at !== null;
+    }
+
+    private function terminarCorreccion(): void
+    {
+        if ($this->correctionId !== null) {
+            $correction = AnnualPlanCorrection::query()->where('user_id', $this->user()?->id)->find($this->correctionId);
+
+            if ($correction !== null) {
+                $this->service()->closeCorrection($correction);
+            }
+
+            $this->correctionId = null;
+        }
+    }
+
+    /** @return Collection<int, AnnualPlanChange> lo que se ha cambiado en esta versión, lo último primero */
+    public function changes(): Collection
+    {
+        $plan = $this->plan();
+
+        return $plan === null ? collect() : AnnualPlanChange::query()
+            ->where('annual_plan_id', $plan->id)
+            ->with(['user:id,name', 'correction:id,reason'])
+            ->latest()
+            ->latest('id')
+            ->limit(300)
+            ->get();
     }
 
     // ── Celdas ────────────────────────────────────────────────────────────────
 
     public function guardarFruta(string $supplierId, int $month, ?string $value): void
     {
-        $this->save(fn (AnnualPlan $plan) => $this->service()->setFruit($plan, $supplierId, $month, $value));
+        $this->save(fn (AnnualPlan $plan) => $this->service()->setFruit($plan, $supplierId, $month, $value, $this->user(), $this->correction()));
     }
 
     public function guardarVenta(string $customerId, string $product, int $month, ?string $value): void
     {
-        $this->save(fn (AnnualPlan $plan) => $this->service()->setSale($plan, $customerId, CommercialProduct::from($product), $month, $value));
+        $this->save(fn (AnnualPlan $plan) => $this->service()->setSale($plan, $customerId, CommercialProduct::from($product), $month, $value, $this->user(), $this->correction()));
     }
 
     public function guardarParametro(string $field, int $month, ?string $value): void
     {
-        $this->save(fn (AnnualPlan $plan) => $this->service()->setMonthParameter($plan, $month, $field, $value));
+        $this->save(fn (AnnualPlan $plan) => $this->service()->setMonthParameter($plan, $month, $field, $value, $this->user(), $this->correction()));
     }
 
     public function guardarInventarioInicial(?string $value): void
     {
-        $this->save(fn (AnnualPlan $plan) => $this->service()->setOpeningOil($plan, $value));
+        $this->save(fn (AnnualPlan $plan) => $this->service()->setOpeningOil($plan, $value, $this->user(), $this->correction()));
     }
 
     public function agregarClientePalmiste(): void
@@ -219,7 +324,7 @@ class PlanAnual extends Page
 
     public function editable(): bool
     {
-        return $this->canManage() && ($this->plan()?->isEditable() ?? false);
+        return $this->canManage() && (($this->plan()?->isEditable() ?? false) || $this->correction() !== null);
     }
 
     /** @return array<string, string> las versiones que existen para el año */

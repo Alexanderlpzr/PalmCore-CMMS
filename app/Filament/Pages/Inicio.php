@@ -89,7 +89,7 @@ class Inicio extends Page
         // que hacer aquí: el portal abre con lo que requiere atención en la planta, que
         // son equipos y órdenes. Se le lleva a su tablero siempre, no solo al entrar,
         // porque Inicio es la raíz del panel y a ella vuelve cada vez que pulsa el logo.
-        if ($user !== null && ! self::isForMaintenance() && TableroTalentoHumano::canAccess()) {
+        if ($user !== null && ! self::isForMaintenance() && ! CuadroCruce::canAccess() && TableroTalentoHumano::canAccess()) {
             $this->redirect(TableroTalentoHumano::getUrl());
 
             return;

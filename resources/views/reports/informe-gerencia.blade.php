@@ -181,7 +181,7 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="note">La parte nacional debe ser más de la mitad: rojo con 50 % o menos, ámbar entre 50 % y 70 %, verde desde 70 %.</p>
+        <p class="note">La parte nacional: rojo con {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} o menos, ámbar entre {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} y {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }}, verde desde {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }}.</p>
         @if ($pko['rows'] !== [])
             <p class="note">Palmiste (PKO): {{ $tn($pko['month_dispatched']) }} tn en {{ $monthName }} y {{ $tn($pko['ytd_dispatched']) }} tn en el año, de {{ $tn($pko['ytd_projected']) }} tn proyectadas.</p>
         @endif

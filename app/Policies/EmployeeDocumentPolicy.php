@@ -4,21 +4,27 @@ namespace App\Policies;
 
 use App\Models\EmployeeDocument;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
- * La carpeta del trabajador la lleva quien puede editar su ficha: ver
+ * La carpeta del trabajador la lleva quien puede editar su ficha y la consulta quien tiene
+ * `human-resources.view`: ver
  * {@see EmployeePolicy::viewDocuments()} para por qué no basta con `employees.view`.
  */
 class EmployeeDocumentPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'employees.update';
+
     public function viewAny(User $user): bool
     {
-        return $this->managesFolders($user);
+        return $this->managesFolders($user) || $user->checkPermissionTo('human-resources.view');
     }
 
     public function view(User $user, EmployeeDocument $record): bool
     {
-        return $this->managesFolders($user);
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool

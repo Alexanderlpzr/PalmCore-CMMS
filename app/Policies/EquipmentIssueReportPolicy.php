@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\EquipmentIssueReport;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class EquipmentIssueReportPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'issue-reports.archive';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('issue-reports.view');

@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\SparePart;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class SparePartPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'spare-parts.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('spare-parts.view');

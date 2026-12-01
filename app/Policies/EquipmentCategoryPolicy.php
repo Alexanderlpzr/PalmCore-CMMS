@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\EquipmentCategory;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class EquipmentCategoryPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'equipment-categories.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('equipment-categories.view');

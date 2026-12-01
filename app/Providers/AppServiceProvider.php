@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Assets\Services\ReferenceDataService;
+use App\Domain\Commercial\Support\CommercialSettingsStore;
 use App\Domain\HumanResources\Services\PayrollParameterService;
 use App\Domain\Shared\Enums\SubscriptionStatus;
 use App\Filament\Resources\Equipment\Pages\ListEquipment;
@@ -51,6 +52,10 @@ use App\Observers\WorkOrderObserver;
 use App\Observers\WorkOrderPartObserver;
 use App\Security\SsrfValidator;
 use Carbon\CarbonImmutable;
+use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as FilamentLoginResponse;
 use Filament\Facades\Filament;
 use Filament\Support\Assets\Js;
@@ -87,6 +92,9 @@ class AppServiceProvider extends ServiceProvider
          * jornada 48 veces, y sin instancia compartida serían 48 consultas idénticas.
          */
         $this->app->singleton(PayrollParameterService::class);
+
+        // Los topes del módulo comercial, leídos una vez por petición.
+        $this->app->scoped(CommercialSettingsStore::class);
 
         // El superadministrador entra a la plataforma, no a la primera empresa.
         $this->app->bind(FilamentLoginResponse::class, LoginResponse::class);
@@ -175,6 +183,13 @@ class AppServiceProvider extends ServiceProvider
                 ->emptyStateHeading('Nada que mostrar')
                 ->emptyStateDescription('Si esperabas ver registros aquí, revisa los filtros y la búsqueda que tengas activos.');
         });
+
+        // Lo que se marca en una lista se autoriza registro por registro, además del permiso
+        // general de la política (ver AuthorizesBulkActions): sin esto una nómina cerrada,
+        // que no se puede borrar sola, sí se borraba marcándola.
+        foreach ([DeleteBulkAction::class, RestoreBulkAction::class, ForceDeleteBulkAction::class] as $bulkAction) {
+            $bulkAction::configureUsing(fn (BulkAction $action) => $action->authorizeIndividualRecords());
+        }
 
         /*
          * `->limit()` recorta el texto y no deja forma de leer el resto: ni

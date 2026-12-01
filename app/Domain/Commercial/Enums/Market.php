@@ -2,6 +2,8 @@
 
 namespace App\Domain\Commercial\Enums;
 
+use App\Domain\Commercial\Support\CommercialSettings;
+
 /** El destino de una venta: lo que el Excel llamaba «Indicador» o «Destino». */
 enum Market: string
 {
@@ -19,19 +21,19 @@ enum Market: string
     /**
      * El semáforo de la parte nacional de las ventas, como lo pidió la Directora
      * Administrativa (2026-11-18): lo nacional debe ser más de la mitad, y entre más mejor.
-     * Con la mitad o menos, rojo; desde el 70 %, verde; en medio, ámbar.
+     * Con la mitad o menos, rojo; desde el 70 %, verde; en medio, ámbar. Los dos topes se
+     * cambian en «Ajustes comerciales».
+     *
+     * 'danger', 'warning' o 'success' según la parte nacional (0–1); null sin ventas.
      */
-    public const NATIONAL_RED_AT_MOST = 0.5;
-
-    public const NATIONAL_GREEN_FROM = 0.7;
-
-    /** 'danger', 'warning' o 'success' según la parte nacional (0–1); null sin ventas. */
     public static function nationalShareTone(?float $share): ?string
     {
+        $settings = CommercialSettings::current();
+
         return match (true) {
             $share === null => null,
-            $share <= self::NATIONAL_RED_AT_MOST => 'danger',
-            $share < self::NATIONAL_GREEN_FROM => 'warning',
+            $share <= $settings->nationalRedAtMost / 100 => 'danger',
+            $share < $settings->nationalGreenFrom / 100 => 'warning',
             default => 'success',
         };
     }

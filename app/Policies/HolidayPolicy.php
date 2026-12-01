@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\Holiday;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class HolidayPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'holidays.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('holidays.view');

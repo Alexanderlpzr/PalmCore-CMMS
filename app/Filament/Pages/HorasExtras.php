@@ -200,7 +200,8 @@ class HorasExtras extends Page implements HasTable
                     ->label('Ver')
                     ->icon(Heroicon::OutlinedEye)
                     ->tooltip('El formato en la ficha del trabajador')
-                    ->url(fn (Employee $record): string => EmployeeResource::getUrl('edit', ['record' => $record, 'relation' => 1])),
+                    ->visible(fn (Employee $record): bool => EmployeeResource::fileUrl($record) !== null)
+                    ->url(fn (Employee $record): ?string => EmployeeResource::fileUrl($record, ['relation' => 1])),
                 // Todas sus horas del período, para volver a cargarlas (a mano o con el libro).
                 Action::make('borrarHoras')
                     ->label('Borrar horas')

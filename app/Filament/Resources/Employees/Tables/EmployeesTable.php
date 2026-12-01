@@ -6,6 +6,7 @@ use App\Domain\HumanResources\Enums\EmployeeDocumentType;
 use App\Domain\HumanResources\Enums\EmploymentStatus;
 use App\Domain\HumanResources\Support\EmployeeProfileOptions as Options;
 use App\Filament\Resources\Employees\EmployeeQrActions;
+use App\Filament\Resources\Employees\EmployeeResource;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use Carbon\CarbonInterface;
@@ -13,6 +14,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -29,6 +31,7 @@ class EmployeesTable
     {
         return $table
             ->defaultSort('last_name')
+            ->recordUrl(fn (Employee $record): ?string => EmployeeResource::fileUrl($record))
             // Cómo quedó ordenada, filtrada y buscada la tabla se recuerda para la
             // próxima visita: quien organiza el personal por antigüedad lo hace todos
             // los días, y volver a ordenarlo en cada entrada es trabajo repetido.
@@ -160,7 +163,7 @@ class EmployeesTable
                     ->tooltip(fn (Employee $record): ?string => ($missing = $record->missingRequiredDocuments())
                         ? 'Faltan: '.collect($missing)->map->shortLabel()->implode(', ')
                         : null)
-                    ->visible(fn (): bool => auth()->user()?->can('create', EmployeeDocument::class) ?? false)
+                    ->visible(fn (): bool => auth()->user()?->can('viewAny', EmployeeDocument::class) ?? false)
                     ->toggleable(),
 
                 IconColumn::make('qrCode')
@@ -236,6 +239,7 @@ class EmployeesTable
                     ->query(fn (Builder $query): Builder => $query->whereMonth('birth_date', now()->month)),
             ])
             ->recordActions([
+                ViewAction::make()->visible(fn (Employee $record): bool => ! EmployeeResource::canEdit($record) && EmployeeResource::can('viewFile', $record)),
                 EditAction::make(),
 
                 // La imagen del QR, para pegarla en el carné que ya usa la empresa.

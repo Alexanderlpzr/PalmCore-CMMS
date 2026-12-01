@@ -9,6 +9,7 @@ use App\Models\KernelInventoryCount;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -17,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
@@ -57,7 +59,8 @@ class KernelInventoryCountResource extends Resource
                 ->label('Fecha del corte')
                 ->default(now()->toDateString())
                 ->maxDate(now()->toDateString())
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('tenant_id', filament()->getTenant()?->getKey())->whereNull('deleted_at'))
+                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('tenant_id', filament()->getTenant()?->getKey()))
+                ->validationMessages(['unique' => 'Ya hay un corte de esa fecha. Si lo borró, recupérelo con el filtro «Borrados».'])
                 ->required(),
             TextInput::make('pko_tons')->label('Palmiste (PKO)')->numeric()->minValue(0)->suffix('tn')
                 ->requiredWithout('cake_tons'),
@@ -83,8 +86,8 @@ class KernelInventoryCountResource extends Resource
             ])
             ->headerActions([TableExcelExport::action('Inventario de palmiste y torta')])
             ->filtersLayout(FiltersLayout::AboveContent)
-            ->filters([PeriodFilter::make('counted_on', 'Fecha del corte')])
-            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->filters([PeriodFilter::make('counted_on', 'Fecha del corte'), TrashedFilter::make()->label('Borrados')])
+            ->recordActions([EditAction::make(), DeleteAction::make(), RestoreAction::make()])
             ->defaultSort('counted_on', 'desc')
             ->emptyStateHeading('No hay cortes de inventario')
             ->emptyStateDescription('Registre cuánto palmiste y cuánta torta hay en bodega.');

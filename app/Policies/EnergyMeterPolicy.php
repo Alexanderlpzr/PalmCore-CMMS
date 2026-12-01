@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\EnergyMeter;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Quién lee y quién escribe el consumo de energía.
@@ -13,6 +14,10 @@ use App\Models\User;
  */
 class EnergyMeterPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'energy.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('energy.view');

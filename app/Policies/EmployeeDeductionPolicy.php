@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\EmployeeDeduction;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Mismo permiso que las novedades y las bonificaciones: los tres son los valores que
@@ -11,6 +12,10 @@ use App\Models\User;
  */
 class EmployeeDeductionPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'employee-novelties.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('employee-novelties.view');

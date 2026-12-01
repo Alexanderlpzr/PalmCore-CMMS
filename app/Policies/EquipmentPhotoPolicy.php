@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\EquipmentPhoto;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class EquipmentPhotoPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'equipment-photos.delete';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('equipment-photos.view');

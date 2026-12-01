@@ -12,7 +12,7 @@ enum SubscriptionStatus: string
     case Suspended = 'suspended';
 
     /** Abilities blocked for tenants that cannot mutate data. */
-    public const BLOCKED_ABILITIES = ['create', 'update', 'delete', 'restore', 'forceDelete'];
+    public const BLOCKED_ABILITIES = ['create', 'update', 'delete', 'deleteAny', 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'];
 
     public function label(): string
     {

@@ -198,6 +198,8 @@ class PermissionSeeder extends Seeder
         // tamaño el administrador y quien lleva la nómina son la misma persona.
         // `employee-salaries.view` sigue existiendo aparte de `employees.view` porque
         // portería necesita el nombre de quien escanea, no su sueldo.
+        // Consultar todo Talento Humano sin cambiar nada: ficha, carpeta, tablero y certificados.
+        'human-resources.view',
         'employees.view',
         'employees.create',
         'employees.update',

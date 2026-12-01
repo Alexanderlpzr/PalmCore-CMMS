@@ -4,9 +4,14 @@ namespace App\Policies;
 
 use App\Models\PayrollConcept;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 class PayrollConceptPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'payroll-concepts.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('payroll-concepts.view');

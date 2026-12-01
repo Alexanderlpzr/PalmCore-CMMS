@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\ProductionCalendarDay;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Las horas programadas son el denominador de la eficiencia de planta. Quien las
@@ -11,6 +12,10 @@ use App\Models\User;
  */
 class ProductionCalendarDayPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = 'production-calendar.manage';
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('production-calendar.view');

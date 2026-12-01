@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\SstFinding;
 use App\Models\User;
+use App\Policies\Concerns\AuthorizesBulkActions;
 
 /**
  * Los hallazgos de SST: verlos pide sst-findings.view; reportarlos y verificarlos,
@@ -13,6 +14,10 @@ use App\Models\User;
  */
 class SstFindingPolicy
 {
+    use AuthorizesBulkActions;
+
+    protected const ?string BULK_PERMISSION = null;
+
     public function viewAny(User $user): bool
     {
         return $user->is_super_admin || $user->hasPermissionTo('sst-findings.view');
