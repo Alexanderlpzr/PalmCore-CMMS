@@ -116,7 +116,7 @@ class PlanAnual extends Page
                 ->color('gray')
                 ->visible(fn (): bool => $this->canManage())
                 ->modalHeading('Importar el plan del Excel')
-                ->modalDescription('Del libro «Proyección vs Despacho»: la proyección de fruta por proveedor, la capacidad y la TEA de la planta, la proyección de ventas por cliente y la fruta que entregó cada proveedor; y de la planta, las mediciones de los tanques, la maquila y los cortes de inventario de palmiste. El plan entra como original aprobado y su reproyección; si el año ya tiene plan, no se toca. Nada de lo ya importado se repite.')
+                ->modalDescription('Del libro «Proyección vs Despacho»: la proyección de fruta por proveedor, la capacidad y la TEA de la planta, la proyección de ventas por cliente y la fruta que entregó cada proveedor; y de la planta, las mediciones de los tanques, la maquila y los cortes de inventario de palmiste. El plan entra como original aprobado y su reproyección; si el año ya tiene plan, lo nuevo del Excel ajusta la reproyección, sin tocar lo que se haya cambiado a mano en Fronda. Nada de lo ya importado se repite.')
                 ->schema([
                     FileUpload::make('file')
                         ->label('Archivo de Excel (.xlsx)')
@@ -144,7 +144,7 @@ class PlanAnual extends Page
                     $this->version = $this->service()->current($this->tenantId(), (int) $this->year)?->version->value ?? PlanVersion::Original->value;
 
                     Notification::make()
-                        ->title($summary['plan'] ? "Plan {$this->year} importado" : "El plan {$this->year} ya existía: no se tocó")
+                        ->title($summary['plan'] ? "Plan {$this->year} importado" : "Reproyección {$this->year}: {$summary['reprojected']} cifras al día")
                         ->body("{$summary['suppliers']} proveedores nuevos, {$summary['receptions']} meses de fruta recibida, {$production['tank_days']} días de tanques, {$production['toll_loads']} cargues a maquila y {$production['inventory_counts']} cortes de inventario.".($summary['warnings'] !== [] ? ' Revise: '.implode(' ', $summary['warnings']) : ''))
                         ->success()
                         ->persistent()

@@ -34,7 +34,12 @@ use Illuminate\Support\Str;
  *  - Los números que Excel guardó como decimales («4800016340.0») se leen sin el «.0».
  *
  * Cada cargue guarda una huella de sus datos de salida: importar el mismo libro otra vez
- * no repite ninguno, ni pisa lo que ya se corrigió en Fronda.
+ * no repite ninguno. Un libro más nuevo completa los que ya estaban —su descargue, su
+ * factura, su pago— y no pisa lo que se corrigió a mano en Fronda: cada cargue recuerda lo
+ * que decía el Excel la última vez, y un dato solo se actualiza si sigue diciendo eso.
+ *
+ * Un cargue al que el Excel le completó la transportadora, la oferta o la remisión cambia
+ * de huella; se reconoce entonces por el día, la placa y el cliente, y no se repite.
  */
 class DispatchWorkbookImporter
 {
@@ -61,16 +66,33 @@ class DispatchWorkbookImporter
     /** @var array<string, string> cliente (clave) → mercado, según «Proyección Mensual» */
     private array $markets = [];
 
-    /** @var array{dispatches: int, offers: int, customers: int, carriers: int, skipped: int, warnings: list<string>} */
+    /** Lo que el Excel trae de cada cargue y se actualiza al volver a importarlo. */
+    private const SYNCED_FIELDS = [
+        'load_number', 'remission_number', 'carrier_id', 'sales_offer_id', 'market', 'departure_weight_tons',
+        'departure_acidity', 'freight_rate_per_ton', 'unloaded_on', 'receipt_number', 'arrival_weight_tons',
+        'arrival_acidity', 'settlement_amount', 'quality_bonus', 'billed_freight', 'invoice_number', 'invoiced_on',
+        'invoice_amount', 'paid_on',
+    ];
+
+    /** @var array<string, SalesDispatch> huella → cargue */
+    private array $byKey = [];
+
+    /** @var array<string, list<SalesDispatch>> producto, día, placa y cliente → cargues */
+    private array $byLoad = [];
+
+    /** @var array<string, true> los cargues que ya tienen su fila en este libro */
+    private array $claimed = [];
+
+    /** @var array{dispatches: int, updated: int, kept: int, offers: int, customers: int, carriers: int, skipped: int, warnings: list<string>} */
     private array $summary;
 
     /**
-     * @return array{dispatches: int, offers: int, customers: int, carriers: int, skipped: int, warnings: list<string>}
+     * @return array{dispatches: int, updated: int, kept: int, offers: int, customers: int, carriers: int, skipped: int, warnings: list<string>}
      */
     public function import(string $path, string $tenantId, ?User $importedBy): array
     {
         $this->tenantId = $tenantId;
-        $this->summary = ['dispatches' => 0, 'offers' => 0, 'customers' => 0, 'carriers' => 0, 'skipped' => 0, 'warnings' => []];
+        $this->summary = ['dispatches' => 0, 'updated' => 0, 'kept' => 0, 'offers' => 0, 'customers' => 0, 'carriers' => 0, 'skipped' => 0, 'warnings' => []];
 
         $sheets = $this->sheets($path);
         $dispatchSheet = $this->sheet($sheets, 'despacho');
@@ -89,12 +111,16 @@ class DispatchWorkbookImporter
             $this->readMarkets($this->sheet($sheets, 'proyeccion mensual') ?? []);
             $this->importOffers($this->sheet($sheets, 'ofertas') ?? [], $importedBy);
 
-            $existingKeys = SalesDispatch::withoutGlobalScopes()->withTrashed()
-                ->where('tenant_id', $this->tenantId)
-                ->whereNotNull('import_key')
-                ->pluck('import_key')
-                ->flip()
-                ->all();
+            $this->byKey = $this->byLoad = $this->claimed = [];
+
+            SalesDispatch::withoutGlobalScopes()->withTrashed()->where('tenant_id', $this->tenantId)->get()
+                ->each(function (SalesDispatch $dispatch): void {
+                    if ($dispatch->import_key !== null) {
+                        $this->byKey[$dispatch->import_key] = $dispatch;
+                    }
+
+                    $this->byLoad[$this->loadKey($dispatch->product->value, $dispatch->loaded_on->toDateString(), (string) $dispatch->plate, $dispatch->customer_id)][] = $dispatch;
+                });
 
             $created = [];
             $paidWithoutInvoice = 0;
@@ -116,13 +142,15 @@ class DispatchWorkbookImporter
                 $created[$key] = $occurrence;
                 $key = $occurrence > 1 ? "{$key}#{$occurrence}" : $key;
 
-                if (isset($existingKeys[$key])) {
+                $customer = $this->customer($row['customer'], $row['market']);
+                $existing = $this->existing($key, $product, $row, $customer);
+
+                // Borrado en Fronda: no vuelve.
+                if ($existing?->trashed()) {
                     $this->summary['skipped']++;
 
                     continue;
                 }
-
-                $customer = $this->customer($row['customer'], $row['market']);
 
                 if ($row['carrier'] !== null && preg_match('/^\d+(-\d+)?$/', self::code($row['carrier']))) {
                     $row['receipt'] ??= self::code($row['carrier']);
@@ -150,7 +178,7 @@ class DispatchWorkbookImporter
                 $paid = $row['paid'] && filled($row['invoice']);
                 $paidWithoutInvoice += $row['paid'] && blank($row['invoice']) ? 1 : 0;
 
-                $dispatch = new SalesDispatch([
+                $attributes = [
                     'tenant_id' => $this->tenantId,
                     'product' => $product->value,
                     'loaded_on' => $row['loaded_on']->toDateString(),
@@ -178,7 +206,15 @@ class DispatchWorkbookImporter
                     'status' => $paid ? DispatchStatus::Pagado->value : DispatchStatus::Cargado->value,
                     'import_key' => $key,
                     'created_by' => $importedBy?->id,
-                ]);
+                ];
+
+                if ($existing !== null) {
+                    $this->update($existing, $attributes, $key);
+
+                    continue;
+                }
+
+                $dispatch = new SalesDispatch([...$attributes, 'import_snapshot' => self::snapshot($attributes)]);
                 $dispatch->save();
 
                 $this->summary['dispatches']++;
@@ -193,12 +229,115 @@ class DispatchWorkbookImporter
                 $this->summary['warnings'][] = "{$receiptsInCarrier} cargues tenían el número de recibo en la columna de la transportadora: quedó como recibo.";
             }
 
+            if ($this->summary['kept'] > 0) {
+                $this->summary['warnings'][] = "{$this->summary['kept']} cargues tenían datos corregidos a mano en Fronda que el Excel dice distinto: se dejó lo de Fronda.";
+            }
+
             if ($paidWithoutInvoice > 0) {
                 $this->summary['warnings'][] = "{$paidWithoutInvoice} cargues decían «Pagado» sin número de factura: quedaron por facturar.";
             }
         });
 
         return $this->summary;
+    }
+
+    // ── Cargues que ya estaban ────────────────────────────────────────────────
+
+    /**
+     * El cargue de esta fila si ya está en Fronda: por su huella, o —si el Excel le
+     * completó la transportadora, la oferta o la remisión— por el día, la placa y el cliente.
+     */
+    private function existing(string $key, CommercialProduct $product, array $row, Customer $customer): ?SalesDispatch
+    {
+        $found = $this->byKey[$key] ?? null;
+
+        if ($found === null) {
+            $candidates = array_values(array_filter(
+                $this->byLoad[$this->loadKey($product->value, $row['loaded_on']->toDateString(), (string) ($row['plate'] ?? 'SIN PLACA'), $customer->id)] ?? [],
+                fn (SalesDispatch $dispatch): bool => ! isset($this->claimed[$dispatch->id]),
+            ));
+            $same = array_values(array_filter($candidates, fn (SalesDispatch $d): bool => abs((float) $d->departure_weight_tons - (float) $row['departure']) < 0.005));
+            $found = $same[0] ?? $candidates[0] ?? null;
+        }
+
+        if ($found !== null) {
+            $this->claimed[$found->id] = true;
+        }
+
+        return $found;
+    }
+
+    private function loadKey(string $product, string $date, string $plate, string $customerId): string
+    {
+        return implode('|', [$product, $date, Customer::matchKey($plate), $customerId]);
+    }
+
+    /**
+     * Pone al día un cargue que ya estaba. Cada dato se actualiza solo si en Fronda sigue
+     * como lo dejó la importación anterior; lo que alguien corrigió a mano se respeta.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function update(SalesDispatch $dispatch, array $attributes, string $key): void
+    {
+        $new = self::snapshot($attributes);
+        $current = self::snapshot($dispatch->getAttributes());
+        // Los cargues de antes de esto no guardaron lo que decía el Excel: nadie los había
+        // corregido, así que lo de hoy es lo que trajo el Excel.
+        $before = $dispatch->import_snapshot ?? $current;
+        $changes = [];
+        $kept = false;
+
+        foreach (self::SYNCED_FIELDS as $field) {
+            if ($new[$field] === $current[$field]) {
+                continue;
+            }
+
+            if ($current[$field] === ($before[$field] ?? null)) {
+                $changes[$field] = $attributes[$field];
+            } else {
+                $kept = true;
+            }
+        }
+
+        if (array_key_exists('invoiced_on', $changes)) {
+            $changes['overdue_notified_at'] = null;
+        }
+
+        $dispatch->fill([...$changes, 'import_key' => $key, 'import_snapshot' => $new]);
+
+        if ($dispatch->isDirty()) {
+            $dispatch->save();
+        }
+
+        $this->summary[$changes === [] ? 'skipped' : 'updated']++;
+        $this->summary['kept'] += $kept ? 1 : 0;
+    }
+
+    /**
+     * Los datos del Excel de un cargue, escritos siempre igual para poder compararlos.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, ?string>
+     */
+    private static function snapshot(array $values): array
+    {
+        $snapshot = [];
+
+        foreach (self::SYNCED_FIELDS as $field) {
+            $value = $values[$field] ?? null;
+            $value = $value instanceof \BackedEnum ? $value->value : $value;
+            $value = $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value;
+
+            $snapshot[$field] = match (true) {
+                $value === null || $value === '' => null,
+                str_ends_with($field, '_on') => substr((string) $value, 0, 10),
+                is_numeric($value) && ! str_ends_with($field, '_id') && ! in_array($field, ['load_number', 'remission_number', 'receipt_number', 'invoice_number'], true) => number_format((float) $value, 2, '.', ''),
+                default => trim((string) $value),
+            };
+        }
+
+        return $snapshot;
     }
 
     // ── Hojas ─────────────────────────────────────────────────────────────────

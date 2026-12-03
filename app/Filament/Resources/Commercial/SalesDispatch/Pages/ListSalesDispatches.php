@@ -36,7 +36,7 @@ class ListSalesDispatches extends ListRecords
                 ->color('gray')
                 ->authorize(fn (): bool => SalesDispatchResource::canCreate())
                 ->modalHeading('Importar el Excel de despachos')
-                ->modalDescription('El libro «Proyección vs Despacho»: sus hojas «Despacho 2026», «Ofertas Mercantiles» y la venta de palmiste de «Almendra y PKO». Crea los clientes, las transportadoras y las ofertas que falten. Un cargue ya importado no se repite.')
+                ->modalDescription('El libro «Proyección vs Despacho»: sus hojas «Despacho 2026», «Ofertas Mercantiles» y la venta de palmiste de «Almendra y PKO». Crea los clientes, las transportadoras y las ofertas que falten. Un cargue ya importado no se repite: se completa con lo nuevo del Excel —descargue, factura, pago—, sin tocar lo que se haya corregido a mano en Fronda.')
                 ->schema([
                     FileUpload::make('file')
                         ->label('Archivo de Excel (.xlsx)')
@@ -63,7 +63,7 @@ class ListSalesDispatches extends ListRecords
                     }
 
                     Notification::make()
-                        ->title("Importados {$summary['dispatches']} despachos")
+                        ->title("{$summary['dispatches']} despachos nuevos y {$summary['updated']} puestos al día")
                         ->body("{$summary['offers']} ofertas, {$summary['customers']} clientes y {$summary['carriers']} transportadoras nuevas"
                             .($summary['skipped'] > 0 ? "; {$summary['skipped']} cargues ya estaban" : '').'.'
                             .($summary['warnings'] !== [] ? ' Revise: '.implode(' ', $summary['warnings']) : ''))

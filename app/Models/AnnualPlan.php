@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'approved_by',
     'created_by',
     'notes',
+    'import_snapshot',
 ])]
 class AnnualPlan extends BaseModel
 {
@@ -62,6 +63,7 @@ class AnnualPlan extends BaseModel
             'year' => 'integer',
             'opening_oil_tons' => 'decimal:2',
             'approved_at' => 'datetime',
+            'import_snapshot' => 'array',
         ];
     }
 }

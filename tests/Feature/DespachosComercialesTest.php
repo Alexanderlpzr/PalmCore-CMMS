@@ -283,7 +283,55 @@ it('imports the Excel workbook: customers, carriers, offers and loads of oil and
  * «Despacho 2026» (encabezado en la fila 3), «Almendra y PKO (Maquila)» con su tabla de
  * venta de palmiste y «Ofertas Mercantiles» (encabezado en la fila 4).
  */
-function libroDeDespachos(): string
+/** @param  array<int, mixed>  $enTransito  columnas (desde 0) del cargue en tránsito que el libro ya completó */
+it('completes the loads it already had with a newer workbook, without repeating them', function (): void {
+    app(DispatchWorkbookImporter::class)->import(libroDeDespachos(), $this->tenant->id, $this->directora);
+    $enTransito = SalesDispatch::query()->where('plate', 'TFK742')->sole();
+    expect($enTransito->status)->toBe(DispatchStatus::Cargado);
+
+    // Llegó, se facturó, y el Excel le puso transportadora: eso le cambia la huella.
+    $fecha = fn (string $dia): DateTimeImmutable => new DateTimeImmutable($dia);
+    $resumen = app(DispatchWorkbookImporter::class)->import(libroDeDespachos([3 => 'Descargado', 4 => $fecha('2026-11-18'), 8 => 'Suracarga', 9 => 1500, 10 => $fecha('2026-11-20'), 12 => 34.41, 17 => 140000000, 18 => 140000000, 29 => 4.6]), $this->tenant->id, $this->directora);
+
+    expect($resumen)->toMatchArray(['dispatches' => 0, 'updated' => 1, 'kept' => 0])
+        ->and(SalesDispatch::query()->count())->toBe(6)
+        ->and($enTransito->refresh())
+        ->status->toBe(DispatchStatus::Facturado)
+        ->invoice_number->toBe('1500')
+        ->and((float) $enTransito->arrival_weight_tons)->toBe(34.41)
+        ->and($enTransito->carrier?->name)->toBe('Suracarga')
+        ->and($enTransito->unloaded_on->toDateString())->toBe('2026-11-18');
+
+    // Otra vez el mismo libro: nada cambia.
+    expect(app(DispatchWorkbookImporter::class)->import(libroDeDespachos([3 => 'Descargado', 4 => $fecha('2026-11-18'), 8 => 'Suracarga', 9 => 1500, 10 => $fecha('2026-11-20'), 12 => 34.41, 17 => 140000000, 18 => 140000000, 29 => 4.6]), $this->tenant->id, $this->directora))
+        ->toMatchArray(['dispatches' => 0, 'updated' => 0, 'skipped' => 6]);
+});
+
+it('keeps what was corrected by hand in Fronda when the workbook says otherwise', function (): void {
+    app(DispatchWorkbookImporter::class)->import(libroDeDespachos(), $this->tenant->id, $this->directora);
+    $cargue = SalesDispatch::query()->where('plate', 'XIC607')->sole();
+    $cargue->update(['arrival_weight_tons' => 34.0, 'notes' => 'La báscula del cliente estaba mal']);
+
+    $libro = libroDeDespachos();
+    $resumen = app(DispatchWorkbookImporter::class)->import($libro, $this->tenant->id, $this->directora);
+
+    expect($resumen['kept'])->toBe(1)
+        ->and((float) $cargue->refresh()->arrival_weight_tons)->toBe(34.0)
+        ->and($resumen['warnings'])->toContain('1 cargues tenían datos corregidos a mano en Fronda que el Excel dice distinto: se dejó lo de Fronda.');
+});
+
+it('does not bring back a load deleted in Fronda', function (): void {
+    app(DispatchWorkbookImporter::class)->import(libroDeDespachos(), $this->tenant->id, $this->directora);
+    SalesDispatch::query()->where('plate', 'TFK742')->sole()->delete();
+
+    $fecha = fn (string $dia): DateTimeImmutable => new DateTimeImmutable($dia);
+    app(DispatchWorkbookImporter::class)->import(libroDeDespachos([8 => 'Suracarga', 9 => 1500, 10 => $fecha('2026-11-20'), 12 => 34.41, 18 => 140000000]), $this->tenant->id, $this->directora);
+
+    expect(SalesDispatch::query()->where('plate', 'TFK742')->count())->toBe(0)
+        ->and(SalesDispatch::onlyTrashed()->where('plate', 'TFK742')->sole()->invoice_number)->toBeNull();
+});
+
+function libroDeDespachos(array $enTransito = []): string
 {
     $ruta = tempnam(sys_get_temp_dir(), 'despachos').'.xlsx';
     $writer = new Writer;
@@ -308,7 +356,7 @@ function libroDeDespachos(): string
     $writer->addRow(Row::fromValues([$fecha('2026-01-09'), '', 'SQM007', 'Descargado', $fecha('2026-01-10'), 8846, '', 'Manuelita', 'Suracarga', 982, $fecha('2026-01-14'), 32.94, 32.81, 0.13, 0.003, '', '', 139148408, 139148408, '', 'Pagado', '', '3300317158', 400, 332.99, 'Nacional', 125000, '', '', 4.96, 4.9]));
     $writer->addRow(Row::fromValues([$fecha('2026-03-02'), '', 'WXK136', 'Descargado', $fecha('2026-03-03'), 9001, '', 'Bio D', '', 1100, $fecha('2026-03-05'), 34.98, 34.92, 0.06, 0.001, '', '', 148279188, 148279188, '', '', '', '', '', '', '', '', '', '', 4.9, 4.82]));
     $writer->addRow(Row::fromValues([$fecha('2026-03-04'), '', 'USC519', 'Descargado', $fecha('2026-03-05'), 9002, '', 'BioD', '134392-1', '', '', 29.02, 29.01, 0.01, 0.0003, '', '', '', '', '', 'Pagado', '', '', '', '', 'Nacional', '', '', '', 4.86, 4.93]));
-    $writer->addRow(Row::fromValues([$fecha('2026-11-16'), '', 'TFK742', 'Cargó', '', 9100, '', 'Manuelita', '', '', '', 34.5, '', '', '', '', '', '', '', '', '', '', '4500006207', 400, '', 'Nacional', 125000, '', '', 4.5]));
+    $writer->addRow(Row::fromValues(array_replace([$fecha('2026-11-16'), '', 'TFK742', 'Cargó', '', 9100, '', 'Manuelita', '', '', '', 34.5, '', '', '', '', '', '', '', '', '', '', '4500006207', 400, '', 'Nacional', 125000, '', '', 4.5], $enTransito)));
     // Las filas vacías del final que el Excel deja con fórmulas en cero.
     $writer->addRow(Row::fromValues(['', '', '', '', '', '', '', '', '', '', '', 0, 0]));
 

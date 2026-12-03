@@ -11,6 +11,7 @@ use App\Filament\Pages\FrutaRecibida;
 use App\Filament\Pages\PlanAnual;
 use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\AnnualPlan;
+use App\Models\AnnualPlanChange;
 use App\Models\AnnualPlanFruit;
 use App\Models\Customer;
 use App\Models\FruitReception;
@@ -289,7 +290,35 @@ it('imports the plan and the fruit received from the Excel workbook', function (
 /**
  * Un libro con las dos hojas del plan, en la forma del de la Directora.
  */
-function libroDelPlan(): string
+/** @param  array{soagrocol?: array<int, float>, manuelita?: array<int, float>, porConcretar?: array<int, float>}  $ajustes  meses (desde 0) que el libro reproyectó */
+it('takes the reprojection of a newer workbook, except what was adjusted by hand', function (): void {
+    app(PlanWorkbookImporter::class)->import(libroDelPlan(), $this->tenant->id, 2026, $this->directora);
+    $reproyeccion = $this->planes->find($this->tenant->id, 2026, PlanVersion::Reproyeccion);
+    $original = $this->planes->find($this->tenant->id, 2026, PlanVersion::Original);
+    // La Directora ya había ajustado julio de Manuelita en Fronda.
+    $this->planes->setSale($reproyeccion, $this->manuelita->id, CommercialProduct::Cpo, 7, 300, $this->directora);
+
+    $resumen = app(PlanWorkbookImporter::class)->import(libroDelPlan([
+        'soagrocol' => [1 => 2500],
+        'manuelita' => [6 => 200, 10 => 80],
+        'porConcretar' => [10 => 136],
+    ]), $this->tenant->id, 2026, $this->directora);
+
+    $ventas = app(CommercialPlanReport::class)->salesPlan($reproyeccion, CommercialProduct::Cpo);
+    expect($resumen)->toMatchArray(['plan' => false, 'reprojected' => 3, 'kept' => 1])
+        ->and(app(CommercialPlanReport::class)->fruitPlan($reproyeccion)[$this->soagrocol->id])->toBe([1 => 2846.0, 2 => 2500.0])
+        ->and($ventas[$this->manuelita->id])->toBe([1 => 450.53, 7 => 300.0, 11 => 80.0])
+        ->and($ventas[AnnualPlanService::UNASSIGNED])->toBe([11 => 136.0])
+        // El original no se toca: es lo que se esperaba al empezar el año.
+        ->and(app(CommercialPlanReport::class)->fruitPlan($original)[$this->soagrocol->id])->toBe([1 => 2846.0, 2 => 2681.0])
+        ->and(AnnualPlanChange::query()->where('annual_plan_id', $reproyeccion->id)->count())->toBe(4);
+
+    // El mismo libro otra vez: nada.
+    expect(app(PlanWorkbookImporter::class)->import(libroDelPlan(['soagrocol' => [1 => 2500], 'manuelita' => [6 => 200, 10 => 80], 'porConcretar' => [10 => 136]]), $this->tenant->id, 2026, $this->directora))
+        ->toMatchArray(['reprojected' => 0, 'kept' => 1]);
+});
+
+function libroDelPlan(array $ajustes = []): string
 {
     $ruta = tempnam(sys_get_temp_dir(), 'plan').'.xlsx';
     $writer = new Writer;
@@ -301,7 +330,7 @@ function libroDelPlan(): string
     $writer->addRow(Row::fromValues([]));
     $writer->addRow(Row::fromValues([]));
     $writer->addRow(Row::fromValues(['Proveedor', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC', 'TOTAL 2026']));
-    $writer->addRow(Row::fromValues(['Soagrocol', ...$mes([0 => 2846, 1 => 2681])]));
+    $writer->addRow(Row::fromValues(['Soagrocol', ...$mes(array_replace([0 => 2846, 1 => 2681], $ajustes['soagrocol'] ?? []))]));
     $writer->addRow(Row::fromValues(['Palmeras del Carmen', ...$mes([0 => 1302])]));
     $writer->addRow(Row::fromValues(['TCC', ...$mes([9 => -217])]));
     $writer->addRow(Row::fromValues(['TOTAL FRUTA PROYECTADA', ...$mes([0 => 4148, 1 => 2681])]));
@@ -325,9 +354,9 @@ function libroDelPlan(): string
     $writer->addRow(Row::fromValues(['PROYECCIÓN DE VENTAS DE ACEITE 2026 POR CLIENTE (tn)']));
     $writer->addRow(Row::fromValues([]));
     $writer->addRow(Row::fromValues(['Cliente', 'Destino', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC', 'TOTAL 2026']));
-    $writer->addRow(Row::fromValues(['Manuelita', 'Nacional', ...$mes([0 => 450.53, 6 => 259])]));
+    $writer->addRow(Row::fromValues(['Manuelita', 'Nacional', ...$mes(array_replace([0 => 450.53, 6 => 259], $ajustes['manuelita'] ?? []))]));
     $writer->addRow(Row::fromValues(['BioD', 'Nacional', ...$mes([])]));
-    $writer->addRow(Row::fromValues(['Por concretar', '', ...$mes([10 => 260])]));
+    $writer->addRow(Row::fromValues(['Por concretar', '', ...$mes(array_replace([10 => 260], $ajustes['porConcretar'] ?? []))]));
     $writer->addRow(Row::fromValues(['TOTAL', '', ...$mes([0 => 450.53])]));
     $writer->addRow(Row::fromValues(['Saldo anterior', 392]));
     $writer->addRow(Row::fromValues(['PKO']));

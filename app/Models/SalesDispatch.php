@@ -52,6 +52,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'status',
     'notes',
     'import_key',
+    'import_snapshot',
     'created_by',
 ])]
 class SalesDispatch extends BaseModel
@@ -249,6 +250,7 @@ class SalesDispatch extends BaseModel
             'quality_bonus' => 'decimal:2',
             'billed_freight' => 'decimal:2',
             'invoice_amount' => 'decimal:2',
+            'import_snapshot' => 'array',
         ];
     }
 }

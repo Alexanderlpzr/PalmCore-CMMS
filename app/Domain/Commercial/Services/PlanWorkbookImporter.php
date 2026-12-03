@@ -42,11 +42,11 @@ class PlanWorkbookImporter
     public function __construct(private AnnualPlanService $plans) {}
 
     /**
-     * @return array{plan: bool, suppliers: int, customers: int, receptions: int, warnings: list<string>}
+     * @return array{plan: bool, reprojected: int, kept: int, suppliers: int, customers: int, receptions: int, warnings: list<string>}
      */
     public function import(string $path, string $tenantId, int $year, ?User $importedBy): array
     {
-        $this->summary = ['plan' => false, 'suppliers' => 0, 'customers' => 0, 'receptions' => 0, 'warnings' => []];
+        $this->summary = ['plan' => false, 'reprojected' => 0, 'kept' => 0, 'suppliers' => 0, 'customers' => 0, 'receptions' => 0, 'warnings' => []];
 
         $sheets = $this->sheets($path);
         $fruitSheet = $this->sheet($sheets, 'proyeccion fruta');
@@ -93,8 +93,11 @@ class PlanWorkbookImporter
 
                 $this->importPlant($plan, $fruitSheet ?? []);
                 $this->plans->setOpeningOil($plan, $this->openingOil($salesSheet ?? []));
-                $this->plans->approve($plan->refresh(), $importedBy);
+                $plan->refresh()->update(['import_snapshot' => $this->planCells($tenantId, $fruitPlan, $salesCpo, $salesPko)]);
+                $this->plans->approve($plan, $importedBy);
                 $this->summary['plan'] = true;
+            } elseif (($reprojection = $this->plans->find($tenantId, $year, PlanVersion::Reproyeccion)) !== null) {
+                $this->reproject($reprojection, $this->planCells($tenantId, $fruitPlan, $salesCpo, $salesPko), $importedBy);
             }
 
             $taken = FruitReception::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('year', $year)
@@ -117,6 +120,103 @@ class PlanWorkbookImporter
         });
 
         return $this->summary;
+    }
+
+    /**
+     * Las cifras del plan en el libro, celda por celda: «fruta|proveedor|mes» y
+     * «venta|cliente|producto|mes» (el cliente «por-concretar» si aún no tiene comprador).
+     * Las negativas no caben en el plan: al crearlo ya se avisaron.
+     *
+     * @return array<string, float>
+     */
+    private function planCells(string $tenantId, array $fruitPlan, array $salesCpo, array $salesPko): array
+    {
+        $cells = [];
+
+        foreach ($fruitPlan as $name => $row) {
+            foreach (array_filter($row['months'], fn (float $tons): bool => $tons >= 0) as $month => $tons) {
+                $cells['fruta|'.$this->supplier($tenantId, $name)->id."|{$month}"] = $tons;
+            }
+        }
+
+        foreach ([[CommercialProduct::Cpo, $salesCpo], [CommercialProduct::Pko, $salesPko]] as [$product, $rows]) {
+            foreach ($rows as $name => $row) {
+                $customerId = str_starts_with(self::normalize($name), 'por concretar')
+                    ? AnnualPlanService::UNASSIGNED
+                    : $this->customer($tenantId, $name, $row['market'])->id;
+
+                foreach (array_filter($row['months'], fn (float $tons): bool => $tons >= 0) as $month => $tons) {
+                    $key = "venta|{$customerId}|{$product->value}|{$month}";
+                    $cells[$key] = round(($cells[$key] ?? 0) + $tons, 2);
+                }
+            }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * Un libro nuevo trae la proyección ajustada: pasa a la reproyección. Cada celda se
+     * cambia solo si en Fronda sigue como la dejó el libro anterior; lo que la Directora
+     * ajustó a mano se respeta. El cambio queda en «Cambios» del plan, como cualquier ajuste.
+     *
+     * @param  array<string, float>  $cells
+     */
+    private function reproject(AnnualPlan $reprojection, array $cells, ?User $importedBy): void
+    {
+        $current = $this->reprojectionCells($reprojection);
+        // Sin lo que dijo el libro anterior, vale el original: la reproyección nace igual a él.
+        // El JSON devuelve 2681 por 2681.0: todo en decimal para compararlo.
+        $before = array_map(fn (mixed $tons): float => round((float) $tons, 2), $reprojection->import_snapshot
+            ?? $this->reprojectionCells($this->plans->find($reprojection->tenant_id, $reprojection->year, PlanVersion::Original)));
+
+        foreach (array_unique([...array_keys($cells), ...array_keys($before)]) as $key) {
+            $new = $cells[$key] ?? null;
+            $now = $current[$key] ?? null;
+
+            if ($new === $now) {
+                continue;
+            }
+
+            if ($now !== ($before[$key] ?? null)) {
+                $this->summary['kept']++;
+
+                continue;
+            }
+
+            $parts = explode('|', $key);
+            $saved = $this->cell(fn () => $parts[0] === 'fruta'
+                ? $this->plans->setFruit($reprojection, $parts[1], (int) $parts[2], $new, $importedBy)
+                : $this->plans->setSale($reprojection, $parts[1], CommercialProduct::from($parts[2]), (int) $parts[3], $new, $importedBy),
+                "La celda {$key}");
+            $this->summary['reprojected'] += $saved ? 1 : 0;
+        }
+
+        $reprojection->update(['import_snapshot' => $cells]);
+
+        if ($this->summary['kept'] > 0) {
+            $this->summary['warnings'][] = "{$this->summary['kept']} cifras de la reproyección se habían ajustado a mano en Fronda y el Excel dice distinto: se dejó lo de Fronda.";
+        }
+    }
+
+    /** @return array<string, float> las celdas de un plan con la misma clave que {@see planCells()} */
+    private function reprojectionCells(?AnnualPlan $plan): array
+    {
+        if ($plan === null) {
+            return [];
+        }
+
+        $cells = [];
+
+        foreach ($plan->fruit()->get() as $fruit) {
+            $cells["fruta|{$fruit->fruit_supplier_id}|{$fruit->month}"] = round((float) $fruit->tons, 2);
+        }
+
+        foreach ($plan->sales()->get() as $sale) {
+            $cells['venta|'.($sale->customer_id ?? AnnualPlanService::UNASSIGNED)."|{$sale->product->value}|{$sale->month}"] = round((float) $sale->tons, 2);
+        }
+
+        return $cells;
     }
 
     /** La capacidad (fila «Capacidad Planta») y la TEA (fila «TEA», en fracción o en %). */
@@ -201,12 +301,16 @@ class PlanWorkbookImporter
     }
 
     /** Una celda que no entra (toneladas negativas) se avisa en vez de tumbar la importación. */
-    private function cell(callable $save, string $what): void
+    private function cell(callable $save, string $what): bool
     {
         try {
             $save();
+
+            return true;
         } catch (\DomainException $e) {
             $this->summary['warnings'][] = "{$what} no se importó: {$e->getMessage()}";
+
+            return false;
         }
     }
 
