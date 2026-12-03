@@ -4,6 +4,7 @@ use App\Domain\Commercial\Enums\CommercialProduct;
 use App\Domain\Commercial\Enums\DispatchStatus;
 use App\Domain\Commercial\Enums\Market;
 use App\Domain\Commercial\Services\DispatchWorkbookImporter;
+use App\Domain\Commercial\Support\SplitLoad;
 use App\Filament\Pages\CuadroCruce;
 use App\Filament\Pages\Inicio;
 use App\Filament\Resources\Commercial\Customer\CustomerResource;
@@ -331,7 +332,56 @@ it('does not bring back a load deleted in Fronda', function (): void {
         ->and(SalesDispatch::onlyTrashed()->where('plate', 'TFK742')->sole()->invoice_number)->toBeNull();
 });
 
-function libroDeDespachos(array $enTransito = []): string
+it('shares the departure weight of a truck split into several invoices, not two trips of the same truck', function (): void {
+    $fecha = fn (string $dia): DateTimeImmutable => new DateTimeImmutable($dia);
+    // El LGL611 del libro (7,59 tn) tiene otras dos partes; el THX486 hizo dos viajes ese día.
+    $palmiste = [
+        [$fecha('2026-01-13'), 'LGL611', 'Descargado', $fecha('2026-01-15'), 1542, '134026-2', 988, $fecha('2026-01-19'), 32.95, 23.00, '', 120070580, 'Pagado', $fecha('2026-01-29'), '4800016340.0', 23, 0, 'Exportación', 255000],
+        [$fecha('2026-01-13'), 'LGL611', 'Descargado', $fecha('2026-01-15'), 1542, '134026-3', 989, $fecha('2026-01-19'), 32.95, 2.34, '', 12465180, 'Pagado', $fecha('2026-01-29'), '4800016340.0', 23, 0, 'Exportación', 255000],
+        [$fecha('2026-01-14'), 'THX486', 'Descargado', $fecha('2026-01-15'), 1544, '', 990, $fecha('2026-01-19'), 34.31, 34.30, '', 1, 'Pagado', $fecha('2026-01-29'), '4800016340.0', 23, 0, 'Exportación', 255000],
+        [$fecha('2026-01-14'), 'THX486', 'Descargado', $fecha('2026-01-15'), 1544, '', 991, $fecha('2026-01-19'), 34.31, 34.28, '', 1, 'Pagado', $fecha('2026-01-29'), '4800016340.0', 23, 0, 'Exportación', 255000],
+    ];
+    $libro = libroDeDespachos(palmiste: $palmiste);
+
+    $resumen = app(DispatchWorkbookImporter::class)->import($libro, $this->tenant->id, $this->directora);
+
+    // 32,95 × 7,59 / 32,93 y 32,95 × 23 / 32,93; la última parte completa el camión.
+    expect(SalesDispatch::query()->where('plate', 'LGL611')->orderBy('invoice_number')->pluck('departure_weight_tons')->map(fn ($tons): float => (float) $tons)->all())
+        ->toBe([7.59, 23.01, 2.35])
+        ->and(SalesDispatch::query()->where('plate', 'THX486')->pluck('departure_weight_tons')->map(fn ($tons): float => (float) $tons)->all())
+        ->toBe([34.31, 34.31])
+        ->and($resumen['warnings'])->toContain('1 camiones llegaron partidos en varias facturas: el peso de salida se repartió según lo que llegó en cada parte.');
+
+    // Importar otra vez no cambia nada.
+    expect(app(DispatchWorkbookImporter::class)->import($libro, $this->tenant->id, $this->directora))
+        ->toMatchArray(['dispatches' => 0, 'updated' => 0, 'kept' => 0]);
+});
+
+it('shares the departure weight of the split trucks already stored, once', function (): void {
+    $parte = fn (float $llegada, string $factura): SalesDispatch => SalesDispatch::factory()->invoiced(1_000_000)->create([
+        'customer_id' => $this->acepalma->id,
+        'loaded_on' => '2026-02-13',
+        'plate' => 'ZDA506',
+        'remission_number' => '9402',
+        'departure_weight_tons' => 34.61,
+        'arrival_weight_tons' => $llegada,
+        'invoice_number' => $factura,
+        'import_snapshot' => ['departure_weight_tons' => '34.61'],
+    ]);
+    $primera = $parte(18.37, '1017');
+    $segunda = $parte(16.18, '1016');
+    $otroViaje = SalesDispatch::factory()->create(['customer_id' => $this->acepalma->id, 'loaded_on' => '2026-02-13', 'plate' => 'ZDA506', 'remission_number' => '9403', 'departure_weight_tons' => 34.61, 'arrival_weight_tons' => 34.55]);
+
+    expect(SplitLoad::rebalanceStored())->toBe(2)
+        ->and((float) $primera->refresh()->departure_weight_tons)->toBe(18.40)
+        ->and((float) $segunda->refresh()->departure_weight_tons)->toBe(16.21)
+        ->and($segunda->import_snapshot['departure_weight_tons'])->toBe('16.21')
+        ->and($segunda->weightDifference())->toBe(0.03)
+        ->and((float) $otroViaje->refresh()->departure_weight_tons)->toBe(34.61)
+        ->and(SplitLoad::rebalanceStored())->toBe(0);
+});
+
+function libroDeDespachos(array $enTransito = [], array $palmiste = []): string
 {
     $ruta = tempnam(sys_get_temp_dir(), 'despachos').'.xlsx';
     $writer = new Writer;
@@ -368,6 +418,11 @@ function libroDeDespachos(array $enTransito = []): string
     $writer->addRow(Row::fromValues(['VENTA PALMISTE (PKO) 2026 — VENTAS COMERCIALES REALES']));
     $writer->addRow(Row::fromValues(['Fecha Cargue', 'Placa', 'Estado Descargue', 'Fecha Descargue', 'Remisión', 'Transportadora', 'N° Factura', 'Fecha Factura', 'Peso Salida (tn)', 'Peso Llegada (tn)', 'Dif', 'Valor Factura ($)', 'Estado Pago', 'Fecha Pago', 'Oferta Mercantil', 'Tn Oferta', 'Saldo', 'Destino', 'Flete x tn ($)']));
     $writer->addRow(Row::fromValues([$fecha('2026-01-13'), 'LGL611', 'Descargado', $fecha('2026-01-15'), 1542, '134026-1', 987, $fecha('2026-01-19'), 32.95, 7.59, '', 39623291.4, 'Pagado', $fecha('2026-01-29'), '4800016340.0', 23, 0, 'Exportación', 255000]));
+
+    foreach ($palmiste as $fila) {
+        $writer->addRow(Row::fromValues($fila));
+    }
+
     $writer->addRow(Row::fromValues(['RESUMEN MENSUAL 2026 (tn)']));
     $writer->addRow(Row::fromValues(['PKO (Palmiste) vendido/despachado (tn)', 169.61]));
 

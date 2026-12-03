@@ -6,6 +6,7 @@ use App\Domain\Commercial\Enums\CommercialProduct;
 use App\Domain\Commercial\Enums\DispatchStatus;
 use App\Domain\Commercial\Enums\Market;
 use App\Domain\Commercial\Services\Concerns\ReadsCommercialWorkbook;
+use App\Domain\Commercial\Support\SplitLoad;
 use App\Models\Carrier;
 use App\Models\Customer;
 use App\Models\SalesDispatch;
@@ -131,6 +132,7 @@ class DispatchWorkbookImporter
                 ...array_map(fn (array $row): array => [CommercialProduct::Cpo, $this->cpoRow($row)], $this->table($dispatchSheet, 'fecha cargue')),
                 ...array_map(fn (array $row): array => [CommercialProduct::Pko, $this->pkoRow($row)], $this->table($this->sheet($sheets, 'almendra') ?? [], 'fecha cargue', 'venta palmiste')),
             ];
+            $rows = $this->shareSplitLoads($rows);
 
             foreach ($rows as [$product, $row]) {
                 if ($row['loaded_on'] === null || blank($row['customer']) || $row['departure'] === null) {
@@ -256,7 +258,8 @@ class DispatchWorkbookImporter
                 $this->byLoad[$this->loadKey($product->value, $row['loaded_on']->toDateString(), (string) ($row['plate'] ?? 'SIN PLACA'), $customer->id)] ?? [],
                 fn (SalesDispatch $dispatch): bool => ! isset($this->claimed[$dispatch->id]),
             ));
-            $same = array_values(array_filter($candidates, fn (SalesDispatch $d): bool => abs((float) $d->departure_weight_tons - (float) $row['departure']) < 0.005));
+            $same = array_values(array_filter($candidates, fn (SalesDispatch $d): bool => abs((float) $d->departure_weight_tons - (float) $row['departure']) < 0.005
+                || abs((float) $d->departure_weight_tons - (float) ($row['load_departure'] ?? $row['departure'])) < 0.005));
             $found = $same[0] ?? $candidates[0] ?? null;
         }
 
@@ -454,6 +457,57 @@ class DispatchWorkbookImporter
         ];
     }
 
+    /**
+     * Los camiones cuya llegada se partió en varias facturas, con la salida repartida
+     * entre sus partes (ver {@see SplitLoad}). Cada parte recuerda el peso del camión.
+     *
+     * @param  list<array{0: CommercialProduct, 1: array<string, mixed>}>  $rows
+     * @return list<array{0: CommercialProduct, 1: array<string, mixed>}>
+     */
+    private function shareSplitLoads(array $rows): array
+    {
+        $groups = [];
+
+        foreach ($rows as $index => [$product, $row]) {
+            if ($row['loaded_on'] === null || $row['plate'] === null || blank($row['customer']) || $row['departure'] === null) {
+                continue;
+            }
+
+            $groups[implode('|', [
+                $product->value,
+                $row['loaded_on']->toDateString(),
+                Customer::matchKey((string) $row['plate']),
+                Customer::matchKey((string) $row['customer']),
+                (string) $row['remission'],
+                number_format((float) $row['departure'], 2, '.', ''),
+            ])][] = $index;
+        }
+
+        $trucks = 0;
+
+        foreach ($groups as $indexes) {
+            $departure = (float) $rows[$indexes[0]][1]['departure'];
+            $shares = SplitLoad::share($departure, array_map(fn (int $index): ?float => $rows[$index][1]['arrival'], $indexes));
+
+            if ($shares === null) {
+                continue;
+            }
+
+            foreach ($indexes as $position => $index) {
+                $rows[$index][1]['load_departure'] = $departure;
+                $rows[$index][1]['departure'] = $shares[$position];
+            }
+
+            $trucks++;
+        }
+
+        if ($trucks > 0) {
+            $this->summary['warnings'][] = "{$trucks} camiones llegaron partidos en varias facturas: el peso de salida se repartió según lo que llegó en cada parte.";
+        }
+
+        return $rows;
+    }
+
     /** La huella del cargue: lo que se sabe cuando sale de la planta y no cambia después. */
     private function importKey(CommercialProduct $product, array $row): string
     {
@@ -463,7 +517,8 @@ class DispatchWorkbookImporter
             Customer::matchKey((string) $row['plate']),
             (string) $row['remission'],
             Customer::matchKey((string) $row['customer']),
-            number_format((float) $row['departure'], 2, '.', ''),
+            // La del camión entero, aunque el cargue sea una parte: así se llamaba antes de repartirla.
+            number_format((float) ($row['load_departure'] ?? $row['departure']), 2, '.', ''),
             (string) $row['offer'],
             (string) ($row['receipt'] ?? $row['carrier']),
         ];
