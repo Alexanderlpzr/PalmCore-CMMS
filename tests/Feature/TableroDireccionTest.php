@@ -3,10 +3,13 @@
 use App\Domain\Analytics\Services\DirectionDashboard;
 use App\Domain\Analytics\Services\MaintenanceCostReportService;
 use App\Domain\HumanResources\Services\LaborCostReport;
+use App\Filament\Pages\AjustesComerciales;
 use App\Filament\Pages\CostoDePersonal;
 use App\Filament\Pages\CuadroCruce;
 use App\Filament\Pages\Inicio;
+use App\Filament\Pages\PlanAnual;
 use App\Filament\Pages\TableroDireccion;
+use App\Filament\Resources\Commercial\SalesDispatch\Pages\ListSalesDispatches;
 use App\Filament\Resources\Commercial\SalesDispatch\SalesDispatchResource;
 use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\Customer;
@@ -95,28 +98,78 @@ it('adds personnel and maintenance per tonne processed, for the month and the ye
         ->and(json_encode($d))->not->toContain('Nadie debe ver esto');
 });
 
-it('is for management only, read-only, and lands the management account on it', function (): void {
+it('lists first what needs attention, worst first', function (): void {
+    $cliente = Customer::query()->sole();
+    // Recibido hace diez días y sin factura.
+    SalesDispatch::factory()->unloaded()->create(['customer_id' => $cliente->id, 'loaded_on' => '2026-11-06', 'unloaded_on' => '2026-11-08', 'arrival_weight_tons' => 34.2]);
+    SstFinding::factory()->create(['tenant_id' => $this->tenant->id, 'due_on' => '2026-11-01']);
+
+    $d = app(DirectionDashboard::class)->build($this->tenant, 2026, 3);
+
+    expect(array_column($d['attention'], 'link'))->toBe(['overdue', 'sst', 'uninvoiced'])
+        ->and($d['attention'][0]['title'])->toBe('Cartera vencida: $400 M')
+        ->and($d['attention'][2]['title'])->toBe('1 cargues recibidos sin facturar')
+        ->and($d['management']['aging_buckets']['over90'])->toBe(400_000_000.0)
+        ->and($d['management']['debtors'][0]['name'])->toBe($cliente->name)
+        ->and($d['management']['top_invoiced'])->toBe([$cliente->name => 400_000_000.0])
+        ->and($d['headcount'])->toBe(0);
+});
+
+it('is for management, read-only, and lands the management account on it', function (): void {
     $this->actingAs($this->gerencia);
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Filament::setTenant($this->tenant);
+    $despacho = SalesDispatch::query()->sole();
 
     expect(TableroDireccion::canAccess())->toBeTrue()
-        // Solo el tablero: ni ventas, ni nómina, ni el cuadro cruce.
-        ->and(CuadroCruce::canAccess())->toBeFalse()
-        ->and(SalesDispatchResource::canViewAny())->toBeFalse()
+        // Lo comercial en consulta (2026-12-10): el cuadro cruce y los despachos, sin tocar nada.
+        ->and(CuadroCruce::canAccess())->toBeTrue()
+        ->and(SalesDispatchResource::canViewAny())->toBeTrue()
+        ->and(SalesDispatchResource::canCreate())->toBeFalse()
+        ->and(SalesDispatchResource::canEdit($despacho))->toBeFalse()
+        ->and(SalesDispatchResource::canDelete($despacho))->toBeFalse()
+        ->and(PlanAnual::canAccess())->toBeTrue()
+        ->and(AjustesComerciales::canAccess())->toBeFalse()
+        // Ni nómina ni sueldos.
         ->and(CostoDePersonal::canAccess())->toBeFalse();
 
     Livewire::test(Inicio::class)->assertRedirect(TableroDireccion::getUrl());
 
     Livewire::test(TableroDireccion::class, ['year' => 2026, 'month' => 3])
         ->assertOk()
+        ->assertSee('Requiere atención')
+        ->assertSee('Cartera vencida: $400 M')
+        ->assertSeeHtml('filters%5Boverdue%5D%5BisActive%5D=1')
+        ->assertSee('Ventas facturadas · Marzo')
+        ->assertSee('Aceite por cliente · en el año')
+        ->assertSee('Cartera por antigüedad · hoy')
         ->assertSee('Costo de transformación por tonelada')
         ->assertSee('$120.000 por tonelada')
         ->assertSee('Personal por área')
         // El detalle va en pestañas; las tarjetas de costos abren la suya.
         ->assertSeeHtml('data-pestana="composicion"')
         ->assertSeeHtml('$dispatch(\'fronda-ver\', \'composicion\')')
+        ->assertActionVisible('informePdf')
         ->assertDontSee('Nadie debe ver esto');
+
+    Livewire::test(TableroDireccion::class, ['year' => 2026, 'month' => 3])
+        ->callAction('informeExcel', ['month' => 3])
+        ->assertFileDownloaded('INFORME-GERENCIA-2026-03.xlsx');
+
+    Livewire::test(CuadroCruce::class)
+        ->assertOk()
+        ->assertActionVisible('informePdf');
+
+    Livewire::test(PlanAnual::class, ['year' => 2026])
+        ->assertOk()
+        ->assertActionHidden('importar')
+        ->assertActionHidden('corregir');
+
+    Livewire::test(ListSalesDispatches::class)
+        ->assertOk()
+        ->assertActionHidden('importar')
+        ->assertActionHidden('create')
+        ->assertTableActionHidden('editarFactura', $despacho);
 
     foreach ([$this->directora, $this->administrador] as $otro) {
         $this->actingAs($otro);

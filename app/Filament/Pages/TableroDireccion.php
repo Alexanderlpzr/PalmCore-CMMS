@@ -3,6 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Analytics\Services\DirectionDashboard;
+use App\Domain\Commercial\Enums\DispatchStatus;
+use App\Domain\Commercial\Services\MonthlyManagementReport;
+use App\Filament\Concerns\DownloadsManagementReport;
+use App\Filament\Resources\Commercial\SalesDispatch\SalesDispatchResource;
+use App\Filament\Resources\Commercial\SalesOffer\SalesOfferResource;
 use App\Models\Tenant;
 use App\Models\User;
 use BackedEnum;
@@ -17,10 +22,13 @@ use UnitEnum;
  * mantenimiento y SST en una pantalla, mes a mes y en lo que va del año. Cada área sigue
  * en su módulo; aquí solo se juntan sus totales, sin sueldos de nadie.
  *
- * Lo ve el rol «gerencia-general» (solo consulta) y Fronda.
+ * Lo ve el rol «gerencia-general» (solo consulta) y Fronda. Desde 2026-12-10 abre con lo
+ * que requiere atención, compara lo comercial contra el plan y baja el informe de gerencia.
  */
 class TableroDireccion extends Page
 {
+    use DownloadsManagementReport;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
     protected static string|UnitEnum|null $navigationGroup = 'Dirección';
@@ -52,8 +60,39 @@ class TableroDireccion extends Page
     {
         $today = CarbonImmutable::now($this->tenant()->plantTimezone() ?? 'America/Bogota');
         $this->year ??= $today->year;
-        $this->month ??= $this->year === $today->year ? $today->month : 12;
+        // El último mes con despachos: el mes en curso apenas empieza y se vería vacío.
+        $latest = app(MonthlyManagementReport::class)->latestMonth((string) $this->tenant()->getKey());
+        $this->month ??= $this->year === $today->year ? ($latest->year === $today->year ? $latest->month : $today->month) : 12;
         $this->month = max(1, min(12, (int) $this->month));
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [$this->managementReportActions()];
+    }
+
+    /** El informe propone el mes que se está mirando. */
+    protected function managementReportMonth(): int
+    {
+        return (int) $this->month;
+    }
+
+    /**
+     * A dónde lleva cada aviso de «Requiere atención», si quien mira puede abrirlo; si no,
+     * el aviso se lee igual, sin enlace.
+     */
+    public function attentionUrl(string $link): ?string
+    {
+        return match ($link) {
+            'overdue' => SalesDispatchResource::canViewAny() ? SalesDispatchResource::getUrl('index', ['tab' => DispatchStatus::Facturado->value, 'filters' => ['overdue' => ['isActive' => true]]]) : null,
+            'uninvoiced' => SalesDispatchResource::canViewAny() ? SalesDispatchResource::getUrl('index', ['tab' => DispatchStatus::Descargado->value]) : null,
+            'plan', 'fruit' => CuadroCruce::canAccess() ? CuadroCruce::getUrl(['anio' => $this->year]) : null,
+            'offers' => SalesOfferResource::canViewAny() ? SalesOfferResource::getUrl('index') : null,
+            'tanks' => TanquesAceite::canAccess() ? TanquesAceite::getUrl() : null,
+            'sst' => TableroSst::canAccess() ? TableroSst::getUrl() : null,
+            'maintenance' => GastosDeMantenimiento::canAccess() ? GastosDeMantenimiento::getUrl() : null,
+            default => null,
+        };
     }
 
     public function updatedYear(): void

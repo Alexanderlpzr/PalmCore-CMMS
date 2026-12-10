@@ -3,12 +3,17 @@
 namespace App\Domain\Analytics\Services;
 
 use App\Domain\Commercial\Enums\CommercialProduct;
+use App\Domain\Commercial\Enums\DispatchStatus;
 use App\Domain\Commercial\Services\AnnualPlanService;
 use App\Domain\Commercial\Services\CommercialPlanReport;
+use App\Domain\Commercial\Services\MonthlyManagementReport;
 use App\Domain\Commercial\Services\OilTankService;
+use App\Domain\Commercial\Support\CommercialSettings;
 use App\Domain\HumanResources\Services\LaborCostReport;
+use App\Models\Employee;
 use App\Models\Plant;
 use App\Models\PlantMonthlyKpi;
+use App\Models\SalesDispatch;
 use App\Models\SstFinding;
 use App\Models\Tenant;
 use Carbon\CarbonImmutable;
@@ -24,7 +29,10 @@ use Illuminate\Support\Facades\Cache;
  *    mantenimiento (el costo real de las OT cerradas).
  *  - El costo de transformación por tonelada de fruta procesada: personal + mantenimiento.
  *    No es un margen: la compra de fruta, el costo más grande, no está en la plataforma.
- *  - SST: hallazgos abiertos y vencidos.
+ *  - SST: hallazgos abiertos y vencidos; personas: los trabajadores activos.
+ *  - Lo comercial contra el plan, del informe de gerencia (el mismo cálculo del cuadro
+ *    cruce): cumplimiento por cliente, fruta, cartera por antigüedad y ofertas.
+ *  - Lo que requiere atención: una lista corta de lo que está mal, para empezar por ahí.
  *
  * Solo totales: ningún sueldo de una persona sale de aquí.
  */
@@ -35,6 +43,7 @@ class DirectionDashboard
         private readonly MaintenanceCostReportService $maintenance,
         private readonly CommercialPlanReport $commercial,
         private readonly OilTankService $tanks,
+        private readonly MonthlyManagementReport $managementReport,
     ) {}
 
     /**
@@ -101,8 +110,9 @@ class DirectionDashboard
         $maintenanceMonth = $selected->greaterThan($today) ? null : $this->maintenance($tenantId, $plants, $year, $month);
         $aging = $this->commercial->aging($tenantId);
         $mix = $this->commercial->marketMix(app(AnnualPlanService::class)->current($tenantId, $year), $tenantId, $year, $month);
+        $sstOverdue = SstFinding::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereNull('deleted_at')->overdue($today)->count();
 
-        return [
+        $data = [
             'year' => $year,
             'month' => $month,
             'months' => $months,
@@ -131,9 +141,149 @@ class DirectionDashboard
             'receivable' => round(array_sum(array_column($aging, 'total')), 2),
             'overdue' => round(array_sum(array_column($aging, 'overdue')), 2),
             'sst_open' => SstFinding::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereNull('deleted_at')->open()->count(),
-            'sst_overdue' => SstFinding::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereNull('deleted_at')->overdue($today)->count(),
+            'sst_overdue' => $sstOverdue,
             'tanks' => $this->tanks->latest($tenantId),
+            'management' => $this->management($tenantId, $year, $month, $today),
+            'headcount' => Employee::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereNull('deleted_at')->active()->count(),
         ];
+
+        $data['attention'] = $this->attention($data);
+
+        return $data;
+    }
+
+    /**
+     * Lo comercial del informe de gerencia, recortado a lo que mira el gerente.
+     *
+     * @return array<string, mixed>
+     */
+    private function management(string $tenantId, int $year, int $month, CarbonImmutable $today): array
+    {
+        $report = $this->managementReport->build($tenantId, $year, $month);
+        $settings = CommercialSettings::for($tenantId);
+        $aging = $report['aging'];
+        $buckets = [];
+
+        foreach (['current', 'd30', 'd60', 'd90', 'over90'] as $bucket) {
+            $buckets[$bucket] = round(array_sum(array_column($aging, $bucket)), 2);
+        }
+
+        // Lo facturado en el año por cliente, aceite y palmiste juntos.
+        $invoiced = [];
+
+        foreach ($report['invoicing'] as $row) {
+            $invoiced[$row['name']] = round(($invoiced[$row['name']] ?? 0) + $row['ytd_amount'], 2);
+        }
+
+        arsort($invoiced);
+
+        $uninvoiced = SalesDispatch::withoutGlobalScopes()
+            ->where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->where('status', DispatchStatus::Descargado->value)
+            ->whereRaw('coalesce(unloaded_on, loaded_on) <= ?::date', [$today->subDays($settings->uninvoicedAfterDays)->toDateString()]);
+
+        return [
+            'plan_label' => $report['planLabel'],
+            'has_plan' => $report['hasPlan'],
+            'summary' => $report['summary'],
+            'customers' => array_slice(array_values($report['products']['cpo']['rows']), 0, 8),
+            'oil_projected_months' => $report['products']['cpo']['projected_months'],
+            'oil_dispatched_months' => $report['products']['cpo']['dispatched_months'],
+            'fruit_plan_months' => $report['fruit_plan_months'],
+            'fruit_real_months' => $report['fruit_real_months'],
+            'top_invoiced' => array_slice($invoiced, 0, 5, true),
+            'aging_buckets' => $buckets,
+            'debtors' => array_slice($aging, 0, 5),
+            'overdue_invoices' => array_sum(array_map(fn (array $row): int => $row['overdue'] > 0 ? $row['invoices'] : 0, $aging)),
+            'oldest_overdue_days' => (int) max([0, ...array_column($aging, 'oldest_days')]),
+            'offers_open' => count($report['offers']),
+            'offers_open_tons' => round(array_sum(array_column($report['offers'], 'remaining')), 2),
+            'offers_ending' => array_values(array_filter($report['offers'], fn (array $offer): bool => $offer['remaining'] <= $settings->lastTruckTons)),
+            'uninvoiced_loads' => (clone $uninvoiced)->count(),
+            'uninvoiced_tons' => round((float) (clone $uninvoiced)->sum('arrival_weight_tons'), 2),
+            'plant' => $report['plant'],
+        ];
+    }
+
+    /**
+     * Lo que está mal, de lo más grave a lo menos: cada aviso dice qué pasa y a dónde ir a
+     * mirarlo (`link`, que la página vuelve enlace si quien mira puede abrirlo).
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array{tone: string, title: string, detail: string, link: string}>
+     */
+    private function attention(array $data): array
+    {
+        $m = $data['management'];
+        $s = $m['summary'];
+        $millones = fn (float $v): string => '$'.number_format($v / 1_000_000, 0, ',', '.').' M';
+        $tn = fn (float $v): string => number_format($v, 0, ',', '.');
+        $items = [];
+
+        if ($data['overdue'] > 0) {
+            $items[] = ['tone' => 'danger', 'link' => 'overdue',
+                'title' => 'Cartera vencida: '.$millones($data['overdue']),
+                'detail' => $m['overdue_invoices'].' facturas pasaron su plazo de pago; la más atrasada lleva '.$m['oldest_overdue_days'].' días.'];
+        }
+
+        if ($data['sst_overdue'] > 0) {
+            $items[] = ['tone' => 'danger', 'link' => 'sst',
+                'title' => $data['sst_overdue'].' hallazgos de SST vencidos',
+                'detail' => 'Se pasaron del plazo que tenían para corregirse.'];
+        }
+
+        if ($m['has_plan'] && $s['oil_ytd_ratio'] !== null && $s['oil_ytd_ratio'] < 0.9) {
+            $items[] = ['tone' => 'warning', 'link' => 'plan',
+                'title' => 'Ventas de aceite al '.$tn($s['oil_ytd_ratio'] * 100).' % del plan',
+                'detail' => 'En el año van '.$tn($s['oil_ytd_dispatched']).' tn de '.$tn($s['oil_ytd_projected']).' proyectadas ('.$m['plan_label'].').'];
+        }
+
+        if ($m['has_plan'] && $s['fruit_ytd_ratio'] !== null && $s['fruit_ytd_ratio'] < 0.9) {
+            $items[] = ['tone' => 'warning', 'link' => 'fruit',
+                'title' => 'Fruta al '.$tn($s['fruit_ytd_ratio'] * 100).' % de lo proyectado',
+                'detail' => 'En el año han llegado '.$tn($s['fruit_ytd_received']).' tn de '.$tn($s['fruit_ytd_projected']).'.'];
+        }
+
+        if ($m['uninvoiced_loads'] > 0) {
+            $items[] = ['tone' => 'warning', 'link' => 'uninvoiced',
+                'title' => $m['uninvoiced_loads'].' cargues recibidos sin facturar',
+                'detail' => number_format($m['uninvoiced_tons'], 1, ',', '.').' tn que el cliente ya recibió y todavía no se le cobran.'];
+        }
+
+        $budget = $data['maintenance_month']['budget'] ?? null;
+
+        if ($budget !== null && $budget > 0 && ($data['current']['maintenance'] ?? 0) > $budget) {
+            $items[] = ['tone' => 'warning', 'link' => 'maintenance',
+                'title' => 'Mantenimiento por encima del presupuesto',
+                'detail' => 'Van '.$millones((float) $data['current']['maintenance']).' de '.$millones((float) $budget).' presupuestados en el mes.'];
+        }
+
+        if ($m['offers_ending'] !== []) {
+            $items[] = ['tone' => 'warning', 'link' => 'offers',
+                'title' => count($m['offers_ending']).' ofertas a punto de agotarse',
+                'detail' => 'Les queda un cargue o menos: '.self::firstFew(array_map(fn (array $o): string => $o['customer'].' '.$o['number'], $m['offers_ending'])).'.'];
+        }
+
+        if ($data['tanks'] !== null && $data['tanks']['stale']) {
+            $items[] = ['tone' => 'warning', 'link' => 'tanks',
+                'title' => 'Tanques sin medir',
+                'detail' => 'La última medición es del '.$data['tanks']['date']->format('d/m/Y').': el aceite disponible no se sabe.'];
+        }
+
+        return $items;
+    }
+
+    /**
+     * «A, B, C y 4 más»: un aviso se lee de un vistazo.
+     *
+     * @param  list<string>  $names
+     */
+    private static function firstFew(array $names, int $shown = 3): string
+    {
+        $rest = count($names) - $shown;
+
+        return implode(', ', array_slice($names, 0, $shown)).($rest > 0 ? " y {$rest} más" : '');
     }
 
     /**

@@ -178,11 +178,13 @@ class TenantRolesSeeder extends Seeder
             'payroll-parameters.view', 'payroll-concepts.view', 'holidays.view',
         ],
 
-        // El gerente o la junta: solo el tablero de Dirección, con los totales de todas las
-        // áreas y sin sueldos individuales ni permiso para cambiar nada. Pedido 2026-11-18.
-        // No es el «gerencia» retirado en agosto.
+        // El gerente o la junta: el tablero de Dirección, con los totales de todas las
+        // áreas y sin sueldos individuales, y desde 2026-12-10 lo comercial en consulta
+        // (cuadro cruce, informe de gerencia, despachos, clientes, ofertas y plan). No
+        // cambia nada. No es el «gerencia» retirado en agosto.
         'gerencia-general' => [
             'management.view',
+            'commercial.view',
         ],
 
         // Dirección de Producción: solo consulta (2026-11-19). Ve los tanques, la maquila y el
