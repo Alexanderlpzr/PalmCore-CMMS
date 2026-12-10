@@ -36,6 +36,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -323,18 +324,20 @@ class SalesDispatchResource extends Resource
                 Filter::make('overdue')->label('Solo facturas vencidas')->query(fn (Builder $query): Builder => $query->overdue()),
                 TrashedFilter::make()->label('Borrados')->visible(fn (): bool => self::canDeleteAny()),
             ])
+            // Al inicio de la fila: la tabla es más ancha que la pantalla y, al final, la
+            // auxiliar no encontraba «Editar factura» sin correrla hacia la derecha.
             ->recordActions([
+                DispatchActions::editInvoice(),
                 ActionGroup::make([
                     DispatchActions::unload(),
                     DispatchActions::invoice(),
                     DispatchActions::pay(),
-                    DispatchActions::editInvoice(),
                     ViewAction::make(),
                     EditAction::make()->hidden(fn (SalesDispatch $record): bool => $record->trashed()),
                     DeleteAction::make(),
                     RestoreAction::make(),
                 ]),
-            ])
+            ], position: RecordActionsPosition::BeforeColumns)
             ->recordUrl(fn (SalesDispatch $record): string => self::getUrl('view', ['record' => $record]))
             ->defaultSort('loaded_on', 'desc')
             ->emptyStateHeading('No hay despachos aquí')

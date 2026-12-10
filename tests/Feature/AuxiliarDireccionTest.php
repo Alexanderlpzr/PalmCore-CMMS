@@ -29,6 +29,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\TenantRolesSeeder;
 use Filament\Facades\Filament;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -148,6 +149,26 @@ it('edits only the four invoice fields', function (): void {
         ->and($despacho->paid_on->toDateString())->toBe('2026-11-19')
         ->and($despacho->status)->toBe(DispatchStatus::Pagado)
         ->and((float) $despacho->departure_weight_tons)->toBe(35.0);
+});
+
+it('finds the invoice button at the start of each row, outside the menu', function (): void {
+    ($this->enElPanel)($this->auxiliar);
+    $despacho = SalesDispatch::factory()->invoiced(100_000_000)->create(['customer_id' => $this->cliente->id, 'invoice_number' => '1500']);
+
+    $tabla = Livewire::test(ListSalesDispatches::class);
+
+    expect($tabla->instance()->getTable()->getRecordActionsPosition())->toBe(RecordActionsPosition::BeforeColumns);
+
+    $tabla->assertTableActionVisible('editarFactura', $despacho)
+        ->callTableAction('editarFactura', $despacho, data: [
+            'invoice_number' => '1501',
+            'invoiced_on' => '2026-11-02',
+            'invoice_amount' => 100_000_000,
+            'invoice_status' => DispatchStatus::Facturado->value,
+        ])
+        ->assertHasNoTableActionErrors();
+
+    expect($despacho->refresh()->invoice_number)->toBe('1501');
 });
 
 it('registers the invoice of an unloaded dispatch, but not of one still on the road', function (): void {
