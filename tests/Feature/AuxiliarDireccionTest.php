@@ -159,13 +159,17 @@ it('finds the invoice button at the start of each row, outside the menu', functi
 
     expect($tabla->instance()->getTable()->getRecordActionsPosition())->toBe(RecordActionsPosition::BeforeColumns);
 
-    $tabla->assertTableActionVisible('editarFactura', $despacho)
-        ->callTableAction('editarFactura', $despacho, data: [
-            'invoice_number' => '1501',
-            'invoiced_on' => '2026-11-02',
-            'invoice_amount' => 100_000_000,
-            'invoice_status' => DispatchStatus::Facturado->value,
-        ])
+    // Solo el lápiz, con su nombre al pasar el mouse.
+    $tabla->assertTableActionVisible('editarFactura', $despacho);
+
+    expect($tabla->instance()->getTable()->getRecordActions()[0]->isIconButton())->toBeTrue();
+
+    $tabla->callTableAction('editarFactura', $despacho, data: [
+        'invoice_number' => '1501',
+        'invoiced_on' => '2026-11-02',
+        'invoice_amount' => 100_000_000,
+        'invoice_status' => DispatchStatus::Facturado->value,
+    ])
         ->assertHasNoTableActionErrors();
 
     expect($despacho->refresh()->invoice_number)->toBe('1501');

@@ -325,9 +325,12 @@ class SalesDispatchResource extends Resource
                 TrashedFilter::make()->label('Borrados')->visible(fn (): bool => self::canDeleteAny()),
             ])
             // Al inicio de la fila: la tabla es más ancha que la pantalla y, al final, la
-            // auxiliar no encontraba «Editar factura» sin correrla hacia la derecha.
+            // auxiliar no encontraba «Editar factura» sin correrla hacia la derecha. Solo el
+            // lápiz, con el nombre al pasar el mouse: con texto ocupaba media pantalla.
             ->recordActions([
-                DispatchActions::editInvoice(),
+                DispatchActions::editInvoice()
+                    ->iconButton()
+                    ->tooltip(fn (SalesDispatch $record): string => blank($record->invoice_number) ? 'Registrar factura' : 'Editar factura'),
                 ActionGroup::make([
                     DispatchActions::unload(),
                     DispatchActions::invoice(),
