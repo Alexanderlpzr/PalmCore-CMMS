@@ -50,45 +50,9 @@
             </x-filament::input.select>
         </x-filament::input.wrapper>
         <span class="text-sm text-gray-500 dark:text-gray-400">
-            {{ $mes }} de {{ $this->year }} y lo que va del año hasta {{ mb_strtolower($mes) }}, contra el {{ $g['plan_label'] }}.
+            {{ $mes }} de {{ $this->year }} y lo que va del año hasta {{ mb_strtolower($mes) }}, {{ match (true) { ! $g['has_plan'] => 'sin plan para el año', str_starts_with($g['plan_label'], 'reproyección') => 'contra la '.$g['plan_label'], default => 'contra el '.$g['plan_label'] } }}.
         </span>
     </div>
-
-    {{-- Lo primero: lo que está mal, para empezar por ahí. --}}
-    <x-filament::section>
-        <x-slot name="heading">Requiere atención</x-slot>
-        <x-slot name="description">La cartera, las ofertas y los tanques son de hoy; el plan, del año hasta {{ mb_strtolower($mes) }}.</x-slot>
-
-        @if ($d['attention'] === [])
-            <div class="flex items-center gap-3 rounded-xl bg-success-50 px-4 py-3 text-sm text-success-800 dark:bg-success-500/10 dark:text-success-300">
-                <x-filament::icon icon="heroicon-o-check-circle" class="h-5 w-5 shrink-0" />
-                Nada fuera de lo normal: cartera al día, ventas y fruta en el plan.
-            </div>
-        @else
-            <div class="grid gap-3 md:grid-cols-2">
-                @foreach ($d['attention'] as $aviso)
-                    @php $url = $this->attentionUrl($aviso['link']); @endphp
-                    <{{ $url ? 'a' : 'div' }} @if ($url) href="{{ $url }}" @endif
-                        wire:key="aviso-{{ $aviso['link'] }}"
-                        @class([
-                            'group flex gap-3 rounded-xl border-l-4 bg-gray-50 px-4 py-3 dark:bg-white/5',
-                            'transition hover:bg-gray-100 dark:hover:bg-white/10' => $url,
-                            'border-danger-500' => $aviso['tone'] === 'danger',
-                            'border-warning-500' => $aviso['tone'] === 'warning',
-                        ])>
-                        <x-filament::icon
-                            :icon="$aviso['tone'] === 'danger' ? 'heroicon-o-exclamation-circle' : 'heroicon-o-exclamation-triangle'"
-                            @class(['mt-0.5 h-5 w-5 shrink-0', 'text-danger-600' => $aviso['tone'] === 'danger', 'text-warning-600' => $aviso['tone'] === 'warning'])
-                        />
-                        <div class="min-w-0">
-                            <p class="font-semibold text-gray-950 dark:text-white">{{ $aviso['title'] }}</p>
-                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ $aviso['detail'] }}@if ($url) <span class="text-primary-600 group-hover:underline">Ver →</span>@endif</p>
-                        </div>
-                    </{{ $url ? 'a' : 'div' }}>
-                @endforeach
-            </div>
-        @endif
-    </x-filament::section>
 
     {{-- Las cifras del mes. --}}
     <div class="grid gap-4 lg:grid-cols-3">
@@ -428,4 +392,40 @@
     </div>
     </x-fronda.pestana>
     </x-fronda.pestanas>
+
+    {{-- Al final, debajo de toda la información (pedido del gerente, 2026-12-11): lo que está mal. --}}
+    <x-filament::section>
+        <x-slot name="heading">Requiere atención</x-slot>
+        <x-slot name="description">La cartera, las ofertas y los tanques son de hoy; el plan, del año hasta {{ mb_strtolower($mes) }}.</x-slot>
+
+        @if ($d['attention'] === [])
+            <div class="flex items-center gap-3 rounded-xl bg-success-50 px-4 py-3 text-sm text-success-800 dark:bg-success-500/10 dark:text-success-300">
+                <x-filament::icon icon="heroicon-o-check-circle" class="h-5 w-5 shrink-0" />
+                Nada fuera de lo normal: cartera al día, ventas y fruta en el plan.
+            </div>
+        @else
+            <div class="grid gap-3 md:grid-cols-2">
+                @foreach ($d['attention'] as $aviso)
+                    @php $url = $this->attentionUrl($aviso['link']); @endphp
+                    <{{ $url ? 'a' : 'div' }} @if ($url) href="{{ $url }}" @endif
+                        wire:key="aviso-{{ $aviso['link'] }}"
+                        @class([
+                            'group flex gap-3 rounded-xl border-l-4 bg-gray-50 px-4 py-3 dark:bg-white/5',
+                            'transition hover:bg-gray-100 dark:hover:bg-white/10' => $url,
+                            'border-danger-500' => $aviso['tone'] === 'danger',
+                            'border-warning-500' => $aviso['tone'] === 'warning',
+                        ])>
+                        <x-filament::icon
+                            :icon="$aviso['tone'] === 'danger' ? 'heroicon-o-exclamation-circle' : 'heroicon-o-exclamation-triangle'"
+                            @class(['mt-0.5 h-5 w-5 shrink-0', 'text-danger-600' => $aviso['tone'] === 'danger', 'text-warning-600' => $aviso['tone'] === 'warning'])
+                        />
+                        <div class="min-w-0">
+                            <p class="font-semibold text-gray-950 dark:text-white">{{ $aviso['title'] }}</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ $aviso['detail'] }}@if ($url) <span class="text-primary-600 group-hover:underline">Ver →</span>@endif</p>
+                        </div>
+                    </{{ $url ? 'a' : 'div' }}>
+                @endforeach
+            </div>
+        @endif
+    </x-filament::section>
 </x-filament-panels::page>

@@ -137,7 +137,8 @@ it('is for management, read-only, and lands the management account on it', funct
 
     Livewire::test(TableroDireccion::class, ['year' => 2026, 'month' => 3])
         ->assertOk()
-        ->assertSee('Requiere atención')
+        // Lo que requiere atención va al final, debajo de toda la información (2026-12-11).
+        ->assertSeeInOrder(['Ventas facturadas', 'Mes a mes', 'Requiere atención'])
         ->assertSee('Cartera vencida: $400 M')
         ->assertSeeHtml('filters%5Boverdue%5D%5BisActive%5D=1')
         ->assertSee('Ventas facturadas · Marzo')
