@@ -108,7 +108,7 @@ class Alimentacion extends Page implements HasTable
                 TextColumn::make('valor')
                     ->label('Valor')
                     ->getStateUsing(fn (Employee $record): float => $this->mealsOf($record)['amount'] ?? 0)
-                    ->money('COP', 0)
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd(),
             ])
             // El período a la vista, encima de la tabla, como en los tableros de mantenimiento.

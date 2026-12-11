@@ -56,11 +56,11 @@ class MovementsRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('unit_cost')
                     ->label('Costo unit.')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd(),
                 TextColumn::make('total_cost')
                     ->label('Total')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('new_stock')

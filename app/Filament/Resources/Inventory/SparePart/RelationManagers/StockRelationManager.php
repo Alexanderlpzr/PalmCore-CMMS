@@ -54,7 +54,7 @@ class StockRelationManager extends RelationManager
                     ->alignEnd(),
                 TextColumn::make('average_unit_cost')
                     ->label('Costo prom.')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('bin_location')

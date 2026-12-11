@@ -146,19 +146,19 @@ class WorkOrderInfolist
                     ->schema([
                         TextEntry::make('actual_cost_labor')
                             ->label('Mano de obra')
-                            ->money('COP')
+                            ->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap'])
                             ->placeholder('—'),
                         TextEntry::make('actual_cost_parts')
                             ->label('Repuesto')
-                            ->money('COP')
+                            ->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap'])
                             ->placeholder('—'),
                         TextEntry::make('actual_cost_consumables')
                             ->label('Consumible')
-                            ->money('COP')
+                            ->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap'])
                             ->placeholder('—'),
                         TextEntry::make('actual_cost_total')
                             ->label('Total')
-                            ->money('COP')
+                            ->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap'])
                             ->placeholder('—')
                             ->weight('bold')
                             ->helperText('Alimenta los gastos del presupuesto al cerrar la OT.'),

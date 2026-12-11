@@ -61,7 +61,7 @@ class SparePartInfolist
                     ->schema([
                         TextEntry::make('unit_cost')
                             ->label('Costo unitario')
-                            ->money('COP'),
+                            ->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap']),
                         TextEntry::make('minimum_stock')
                             ->label('Stock mínimo')
                             ->placeholder('—'),

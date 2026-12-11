@@ -141,7 +141,7 @@ class EmployeesTable
 
                 TextColumn::make('base_salary')
                     ->label('Salario básico')
-                    ->money('COP', 0)
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->sortable()
                     // El sueldo solo lo ve quien tiene ese permiso, aparte de `employees.view`.

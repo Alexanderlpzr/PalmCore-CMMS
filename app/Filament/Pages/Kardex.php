@@ -114,8 +114,8 @@ class Kardex extends Page implements HasTable
                     ->numeric(decimalPlaces: 2)
                     ->alignEnd()
                     ->color(fn ($state): string => (float) $state > 0 ? 'success' : ((float) $state < 0 ? 'danger' : 'gray')),
-                TextColumn::make('unit_cost')->label('Costo unit.')->money('COP', decimalPlaces: 0)->alignEnd()->toggleable(),
-                TextColumn::make('total_cost')->label('Valor')->money('COP', decimalPlaces: 0)->alignEnd(),
+                TextColumn::make('unit_cost')->label('Costo unit.')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(),
+                TextColumn::make('total_cost')->label('Valor')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd(),
                 TextColumn::make('new_stock')->label('Saldo')->numeric(decimalPlaces: 2)->alignEnd(),
                 TextColumn::make('reference_number')->label('Referencia')->placeholder('—')->searchable(),
                 TextColumn::make('recipient_name')->label('Recibió')->placeholder('—')->searchable(),

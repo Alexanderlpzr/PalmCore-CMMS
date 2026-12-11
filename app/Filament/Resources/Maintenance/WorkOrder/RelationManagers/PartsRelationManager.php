@@ -204,13 +204,13 @@ class PartsRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('unit_cost_snapshot')
                     ->label('Costo snap.')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('total_cost')
                     ->label('Total')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->getStateUsing(fn (WorkOrderPart $record): float => $record->hasInventoryLink()
                         ? round((float) $record->issued_quantity * (float) $record->unit_cost_snapshot, 2)

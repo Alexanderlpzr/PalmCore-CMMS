@@ -72,7 +72,7 @@ class SparePartTable
                     ->sortable(),
                 TextColumn::make('unit_cost')
                     ->label('Costo unit.')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd()
                     ->sortable(),
                 IconColumn::make('is_active')

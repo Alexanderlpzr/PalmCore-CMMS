@@ -181,3 +181,15 @@ it('does not show the trash to the assistant', function (): void {
         ->assertActionHidden(TestAction::make('delete')->table($despacho))
         ->assertActionHidden(TestAction::make('restore')->table($despacho));
 });
+
+it('shows the pesos the Colombian way and on one line', function (): void {
+    // Pedido 2026-12-10: «COP 136,908,650» se partía en dos renglones en la ficha.
+    ($this->entra)('direccion-administrativa');
+    $cliente = Customer::factory()->create(['tenant_id' => $this->tenant->id]);
+    $despacho = SalesDispatch::factory()->invoiced(139_646_823)->create(['customer_id' => $cliente->id]);
+
+    Livewire::test(ViewSalesDispatch::class, ['record' => $despacho->getRouteKey()])
+        ->assertSee("$\u{a0}139.646.823")
+        ->assertDontSee('COP 139,646,823')
+        ->assertSeeHtml('whitespace-nowrap');
+});

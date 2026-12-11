@@ -220,31 +220,31 @@ class SalesDispatchResource extends Resource
                         ->placeholder('—'),
                     TextEntry::make('arrival_acidity')->label('Acidez de llegada')->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')->suffix(' %')->placeholder('—')
                         ->color(fn (SalesDispatch $record): ?string => $record->hasHighAcidity() ? 'danger' : null),
-                    TextEntry::make('settlement_amount')->label('Total liquidación')->money('COP', decimalPlaces: 0)->placeholder('—'),
-                    TextEntry::make('quality_bonus')->label('Bonificación')->money('COP', decimalPlaces: 0)->placeholder('—'),
+                    TextEntry::make('settlement_amount')->label('Total liquidación')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
+                    TextEntry::make('quality_bonus')->label('Bonificación')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                 ]),
             Section::make('Factura, pago y flete')
                 ->columns(['default' => 2, 'md' => 4])
                 ->schema([
                     TextEntry::make('invoice_number')->label('N.º de factura')->placeholder('Sin facturar'),
                     TextEntry::make('invoiced_on')->label('Fecha de factura')->date('d/m/Y')->placeholder('—'),
-                    TextEntry::make('invoice_amount')->label('Valor de la factura')->money('COP', decimalPlaces: 0)->placeholder('—'),
+                    TextEntry::make('invoice_amount')->label('Valor de la factura')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                     TextEntry::make('diferencia')->label('Diferencia con la liquidación')
                         ->state(fn (SalesDispatch $record): ?float => $record->invoiceDifference())
-                        ->money('COP', decimalPlaces: 0)
+                        ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])
                         ->color(fn (SalesDispatch $record): ?string => abs((float) $record->invoiceDifference()) >= 1 ? 'danger' : null)
                         ->placeholder('—'),
                     TextEntry::make('paid_on')->label('Fecha de pago')->date('d/m/Y')
                         ->placeholder(fn (SalesDispatch $record): string => $record->status === DispatchStatus::Pagado ? 'Pagado (sin fecha)' : 'Pendiente'),
-                    TextEntry::make('billed_freight')->label('Flete cobrado')->money('COP', decimalPlaces: 0)->placeholder('—'),
+                    TextEntry::make('billed_freight')->label('Flete cobrado')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                     TextEntry::make('flete')->label('Costo del flete')
                         ->state(fn (SalesDispatch $record): ?float => $record->freightCost())
-                        ->money('COP', decimalPlaces: 0)
+                        ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])
                         ->helperText(fn (SalesDispatch $record): ?string => $record->freight_rate_per_ton === null ? null : '$'.number_format((float) $record->freight_rate_per_ton, 0, ',', '.').' por tonelada')
                         ->placeholder('—'),
                     TextEntry::make('precio')->label('Precio neto por tonelada')
                         ->state(fn (SalesDispatch $record): ?float => $record->netPricePerTon())
-                        ->money('COP', decimalPlaces: 0)
+                        ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])
                         ->helperText('Factura menos flete, sobre el peso de salida.')
                         ->placeholder('—'),
                     TextEntry::make('notes')->label('Notas')->placeholder('—')->columnSpanFull(),
@@ -292,10 +292,10 @@ class SalesDispatchResource extends Resource
                     ->alignEnd()
                     ->toggleable(),
                 TextColumn::make('invoice_number')->label('Factura')->placeholder('—')->searchable(),
-                TextColumn::make('invoice_amount')->label('Valor factura')->money('COP', decimalPlaces: 0)->placeholder('—')->alignEnd()->sortable(),
+                TextColumn::make('invoice_amount')->label('Valor factura')->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd()->sortable(),
                 TextColumn::make('net_price')->label('Precio neto / tn')
                     ->state(fn (SalesDispatch $record): ?float => $record->netPricePerTon())
-                    ->money('COP', decimalPlaces: 0)
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->placeholder('—')
                     ->alignEnd()
                     ->toggleable(isToggledHiddenByDefault: true),

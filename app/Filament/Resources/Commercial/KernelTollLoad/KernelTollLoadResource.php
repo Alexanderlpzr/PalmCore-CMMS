@@ -109,14 +109,14 @@ class KernelTollLoadResource extends Resource
                 TextColumn::make('cake_kg')->label('Torta (kg)')
                     ->numeric(decimalPlaces: 0, thousandsSeparator: '.')->placeholder('—')->alignEnd()
                     ->description(fn (KernelTollLoad $record): ?string => $record->cakeYield() === null ? null : number_format($record->cakeYield() * 100, 1, ',', '.').' %'),
-                TextColumn::make('toll_amount')->label('Maquila')->money('COP', decimalPlaces: 0)->placeholder('—')->alignEnd(),
-                TextColumn::make('freight_amount')->label('Flete')->money('COP', decimalPlaces: 0)->placeholder('—')->alignEnd()->toggleable(),
+                TextColumn::make('toll_amount')->label('Maquila')->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd(),
+                TextColumn::make('freight_amount')->label('Flete')->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd()->toggleable(),
                 TextColumn::make('income')->label('Torta ($)')
                     ->state(fn (KernelTollLoad $record): ?float => $record->cakeIncome())
-                    ->money('COP', decimalPlaces: 0)->placeholder('—')->alignEnd(),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd(),
                 TextColumn::make('balance')->label('Saldo')
                     ->state(fn (KernelTollLoad $record): ?float => $record->balance())
-                    ->money('COP', decimalPlaces: 0)->placeholder('—')->alignEnd()
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd()
                     ->color(fn (KernelTollLoad $record): ?string => ($record->balance() ?? 0) < 0 ? 'danger' : 'success'),
             ])
             ->headerActions([TableExcelExport::action('Maquila de almendra')])

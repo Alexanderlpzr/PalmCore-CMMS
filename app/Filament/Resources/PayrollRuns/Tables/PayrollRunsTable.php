@@ -38,9 +38,9 @@ class PayrollRunsTable
 
                 TextColumn::make('employee_count')->label('Trabajadores')->alignEnd(),
 
-                TextColumn::make('total_earned')->label('Devengado')->money('COP', 0)->alignEnd(),
-                TextColumn::make('total_deducted')->label('Deducido')->money('COP', 0)->alignEnd()->toggleable(),
-                TextColumn::make('total_net')->label('Neto')->money('COP', 0)->alignEnd()->sortable(),
+                TextColumn::make('total_earned')->label('Devengado')->money('COP', locale: 'es_CO')->alignEnd(),
+                TextColumn::make('total_deducted')->label('Deducido')->money('COP', locale: 'es_CO')->alignEnd()->toggleable(),
+                TextColumn::make('total_net')->label('Neto')->money('COP', locale: 'es_CO')->alignEnd()->sortable(),
 
                 TextColumn::make('status')
                     ->label('Estado')

@@ -59,7 +59,7 @@ class DeductionsRelationManager extends RelationManager
             ->defaultSort('effective_from', 'desc')
             ->columns([
                 TextColumn::make('concept')->label('Concepto')->searchable(),
-                TextColumn::make('amount')->label('Valor')->money('COP', 0)->alignEnd()->sortable(),
+                TextColumn::make('amount')->label('Valor')->money('COP', locale: 'es_CO')->alignEnd()->sortable(),
                 TextColumn::make('effective_from')->label('Desde')->date('d/m/Y')->sortable(),
                 TextColumn::make('effective_to')->label('Hasta')->date('d/m/Y')->placeholder('Vigente'),
             ])

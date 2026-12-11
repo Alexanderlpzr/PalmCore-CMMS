@@ -52,7 +52,7 @@ class TransactionsRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('unit_cost')
                     ->label('Costo unit.')
-                    ->money('COP')
+                    ->money('COP', locale: 'es_CO')
                     ->alignEnd(),
                 TextColumn::make('new_stock')
                     ->label('Stock resultante')
