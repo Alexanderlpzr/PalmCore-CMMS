@@ -267,13 +267,14 @@ class SalesDispatchResource extends Resource
         return $table
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['customer', 'offer', 'carrier']))
             ->columns([
+                // La remisión identifica cada despacho: va de primera y no se puede ocultar.
+                TextColumn::make('remission_number')->label('Remisión')->placeholder('—')->weight('semibold')->searchable()->sortable(),
                 TextColumn::make('loaded_on')->label('Cargue')->date('d/m/Y')->sortable(),
                 TextColumn::make('plate')->label('Placa')->searchable(),
                 TextColumn::make('customer.name')->label('Cliente')->searchable()->sortable(),
                 TextColumn::make('product')->label('Producto')
                     ->formatStateUsing(fn (CommercialProduct $state): string => $state->shortLabel()),
                 TextColumn::make('offer.number')->label('Oferta')->placeholder('—')->searchable()->toggleable(),
-                TextColumn::make('remission_number')->label('Remisión')->placeholder('—')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('carrier.name')->label('Transportadora')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('departure_weight_tons')->label('Salida (tn)')
                     ->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')

@@ -248,3 +248,18 @@ function libroDeLaPlanta(): string
 
     return $ruta;
 }
+
+it('adds Tanque 2 for El Pajuil once, after the first one', function (): void {
+    // Pedido 2026-12-11: un tanque nuevo para El Pajuil.
+    $pajuil = Tenant::factory()->create(['slug' => 'ELPAJUIL']);
+    OilTank::factory()->create(['tenant_id' => $pajuil->id, 'name' => 'Tanque 1', 'sort_order' => 1]);
+    $migration = require database_path('migrations/2026_12_11_131555_add_second_oil_tank_for_el_pajuil.php');
+
+    $migration->up();
+    $migration->up();
+
+    $tanques = OilTank::query()->withoutGlobalScopes()->where('tenant_id', $pajuil->id)->orderBy('sort_order')->get();
+    expect($tanques->pluck('name')->all())->toBe(['Tanque 1', 'Tanque 2'])
+        ->and($tanques->last()->sort_order)->toBe(2)
+        ->and($tanques->last()->is_active)->toBeTrue();
+});

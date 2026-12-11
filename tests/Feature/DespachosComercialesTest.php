@@ -438,3 +438,21 @@ function libroDeDespachos(array $enTransito = [], array $palmiste = []): string
 
     return $ruta;
 }
+
+it('puts the remission first: it identifies each dispatch', function (): void {
+    // Pedido 2026-12-11: la remisión es el identificador del despacho.
+    enElPanel($this->directora);
+    SalesDispatch::factory()->create(['customer_id' => $this->manuelita->id, 'remission_number' => '14501']);
+
+    $columns = Livewire::test(ListSalesDispatches::class)
+        ->assertTableColumnVisible('remission_number')
+        ->assertSee('14501')
+        ->instance()->getTable()->getColumns();
+
+    expect(array_key_first($columns))->toBe('remission_number')
+        ->and($columns['remission_number']->isToggleable())->toBeFalse();
+
+    Livewire::test(ListSalesDispatches::class)
+        ->searchTable('14501')
+        ->assertCanSeeTableRecords(SalesDispatch::query()->where('remission_number', '14501')->get());
+});
