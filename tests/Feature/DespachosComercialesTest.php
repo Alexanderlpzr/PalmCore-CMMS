@@ -456,3 +456,33 @@ it('puts the remission first: it identifies each dispatch', function (): void {
         ->searchTable('14501')
         ->assertCanSeeTableRecords(SalesDispatch::query()->where('remission_number', '14501')->get());
 });
+
+it('compares departure and arrival weight and acidity on each trip', function (): void {
+    // Pedido 2026-12-11: una tablita fácil de ver, salida contra llegada, con la diferencia.
+    enElPanel($this->directora);
+    $despacho = SalesDispatch::factory()->create([
+        'customer_id' => $this->manuelita->id,
+        'departure_weight_tons' => 34.20,
+        'arrival_weight_tons' => 34.05,
+        'departure_acidity' => 3.20,
+        'arrival_acidity' => 3.45,
+    ]);
+    $enTransito = SalesDispatch::factory()->create([
+        'customer_id' => $this->manuelita->id,
+        'departure_weight_tons' => 30,
+        'arrival_weight_tons' => null,
+        'unloaded_on' => null,
+    ]);
+
+    Livewire::test(ViewSalesDispatch::class, ['record' => $despacho->getRouteKey()])
+        ->assertSeeInOrder(['Salida y llegada', 'Peso', '34,20 tn', '34,05 tn', '−0,15 tn', '−0,44 %', '−150 kg'])
+        ->assertSeeInOrder(['Acidez', '3,20 %', '3,45 %', '+0,25 puntos']);
+
+    Livewire::test(ViewSalesDispatch::class, ['record' => $enTransito->getRouteKey()])
+        ->assertSeeInOrder(['30,00 tn', 'En tránsito']);
+
+    Livewire::test(ListSalesDispatches::class)
+        ->assertTableColumnStateSet('weight_change', -0.15, $despacho)
+        ->assertTableColumnFormattedStateSet('weight_change', '−0,15', $despacho)
+        ->assertTableColumnStateSet('weight_change', null, $enTransito);
+});

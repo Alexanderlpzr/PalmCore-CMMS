@@ -28,6 +28,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -204,22 +205,19 @@ class SalesDispatchResource extends Resource
                     TextEntry::make('carrier.name')->label('Transportadora')->placeholder('—'),
                     TextEntry::make('remission_number')->label('Remisión')->placeholder('—'),
                     TextEntry::make('load_number')->label('N.º de cargue')->placeholder('—'),
-                    TextEntry::make('departure_weight_tons')->label('Peso de salida')->formatStateUsing(fn ($state): string => SalesOfferResource::tons((float) $state)),
-                    TextEntry::make('departure_acidity')->label('Acidez de salida')->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')->suffix(' %')->placeholder('—'),
+                ]),
+            // El peso y la acidez de salida contra los de llegada, con la diferencia del viaje.
+            Section::make('Salida y llegada')
+                ->columnSpanFull()
+                ->schema([
+                    ViewEntry::make('salida_llegada')->hiddenLabel()
+                        ->view('filament.resources.commercial.dispatch-weights'),
                 ]),
             Section::make('Descargue y liquidación')
                 ->columns(['default' => 2, 'md' => 4])
                 ->schema([
                     TextEntry::make('unloaded_on')->label('Fecha de descargue')->date('d/m/Y')->placeholder('En tránsito'),
                     TextEntry::make('receipt_number')->label('Recibo')->placeholder('—'),
-                    TextEntry::make('arrival_weight_tons')->label('Peso de llegada')->placeholder('—')
-                        ->formatStateUsing(fn ($state): string => SalesOfferResource::tons((float) $state)),
-                    TextEntry::make('merma')->label('Merma')
-                        ->state(fn (SalesDispatch $record): ?string => $record->weightDifference() === null ? null
-                            : SalesOfferResource::tons($record->weightDifference()).' ('.SalesOfferResource::percent($record->shrinkageRatio()).')')
-                        ->placeholder('—'),
-                    TextEntry::make('arrival_acidity')->label('Acidez de llegada')->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')->suffix(' %')->placeholder('—')
-                        ->color(fn (SalesDispatch $record): ?string => $record->hasHighAcidity() ? 'danger' : null),
                     TextEntry::make('settlement_amount')->label('Total liquidación')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                     TextEntry::make('quality_bonus')->label('Bonificación')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                 ]),
@@ -285,6 +283,18 @@ class SalesDispatchResource extends Resource
                     ->placeholder('—')
                     ->alignEnd()
                     ->sortable(),
+                // Llegada menos salida: en rojo lo que se perdió en el viaje.
+                TextColumn::make('weight_change')->label('Diferencia (tn)')
+                    ->state(fn (SalesDispatch $record): ?float => $record->weightDifference() === null ? null : -$record->weightDifference())
+                    ->formatStateUsing(fn (float $state): string => ($state > 0 ? '+' : ($state < 0 ? '−' : '')).number_format(abs($state), 2, ',', '.'))
+                    ->color(fn (?float $state): ?string => match (true) {
+                        $state === null || $state == 0 => null,
+                        $state < 0 => 'danger',
+                        default => 'success',
+                    })
+                    ->weight('semibold')
+                    ->placeholder('—')
+                    ->alignEnd(),
                 TextColumn::make('arrival_acidity')->label('Acidez (%)')
                     ->state(fn (SalesDispatch $record): ?string => $record->arrival_acidity ?? $record->departure_acidity)
                     ->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')
