@@ -6,13 +6,20 @@ use App\Domain\Commercial\Enums\CommercialProduct;
 use App\Domain\Commercial\Enums\PlanVersion;
 use App\Domain\Commercial\Services\AnnualPlanService;
 use App\Domain\Commercial\Services\CommercialPlanReport;
+use App\Domain\Commercial\Services\MonthlyManagementReport;
 use App\Domain\Commercial\Services\OilTankService;
 use App\Filament\Concerns\DownloadsManagementReport;
 use App\Models\AnnualPlan;
+use App\Models\AnnualPlanChange;
 use App\Models\Customer;
 use App\Models\FruitSupplier;
 use App\Models\SalesDispatch;
 use BackedEnum;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Url;
@@ -24,8 +31,10 @@ use UnitEnum;
  * la fruta proyectada contra la recibida; y la cartera.
  *
  * Se compara contra la reproyección —el plan vigente— o contra el original aprobado, para
- * ver qué se esperaba al empezar el año. Todo sale de los despachos y del plan: no hay que
- * tocar nada aquí.
+ * ver qué se esperaba al empezar el año. Todo sale de los despachos y del plan. Lo único
+ * que se toca aquí es lo proyectado de aceite mes a mes: la Directora lo ajusta con un clic
+ * en la celda, y el ajuste va a la reproyección con su motivo, como si lo hubiera hecho en
+ * el Plan anual. El original no se toca nunca desde aquí.
  */
 class CuadroCruce extends Page
 {
@@ -69,6 +78,180 @@ class CuadroCruce extends Page
     protected function getHeaderActions(): array
     {
         return [$this->managementReportActions()];
+    }
+
+    /** Si quien mira puede ajustar lo proyectado desde las celdas: solo contra la reproyección. */
+    public function canAdjust(): bool
+    {
+        $plan = $this->plan();
+
+        return $this->against === PlanVersion::Reproyeccion->value
+            && $plan !== null
+            && $plan->isEditable()
+            && (auth()->user()?->can('create', AnnualPlan::class) ?? false);
+    }
+
+    /**
+     * Ajusta lo proyectado de aceite de un cliente en un mes. Se abre desde la celda con
+     * los argumentos customer (id o «por-concretar») y month.
+     */
+    public function ajustarProyectadoAction(): Action
+    {
+        return Action::make('ajustarProyectado')
+            ->authorize(fn (): bool => $this->canAdjust())
+            ->modalWidth('md')
+            ->modalHeading(fn (array $arguments): string => 'Proyectado · '.$this->customerName((string) ($arguments['customer'] ?? '')).' · '.(MonthlyManagementReport::MONTHS[(int) ($arguments['month'] ?? 0)] ?? ''))
+            ->modalDescription(function (array $arguments): string {
+                $cell = $this->cell((string) ($arguments['customer'] ?? ''), (int) ($arguments['month'] ?? 0));
+                $tons = fn (?float $value): string => $value === null ? 'sin plan' : number_format($value, 2, ',', '.').' tn';
+
+                return "Despachado: {$tons($cell['dispatched'])} · Original aprobado: {$tons($cell['original'])}";
+            })
+            ->fillForm(fn (array $arguments): array => [
+                'tons' => $this->cell((string) ($arguments['customer'] ?? ''), (int) ($arguments['month'] ?? 0))['projected'],
+            ])
+            ->schema([
+                TextInput::make('tons')
+                    ->label('Proyectado (tn)')
+                    ->helperText('Vacío o en cero, el mes queda sin plan.')
+                    // Como en el Plan anual: «1.234,5», «1234,5» o «1234.5».
+                    ->inputMode('decimal')
+                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        try {
+                            if ((AnnualPlanService::number($value) ?? 0) < 0) {
+                                $fail('Las toneladas no pueden ser negativas.');
+                            }
+                        } catch (\DomainException $exception) {
+                            $fail($exception->getMessage());
+                        }
+                    })
+                    ->autofocus(),
+                Textarea::make('reason')
+                    ->label('Motivo (opcional)')
+                    ->placeholder('Por ejemplo: el cliente pidió un camión más.')
+                    ->rows(2)
+                    ->maxLength(500),
+            ])
+            ->modalSubmitActionLabel('Guardar')
+            ->extraModalFooterActions(function (Action $action, array $arguments): array {
+                $dispatched = $this->cell((string) ($arguments['customer'] ?? ''), (int) ($arguments['month'] ?? 0))['dispatched'];
+
+                return $dispatched === null ? [] : [
+                    $action->makeModalSubmitAction('igualar', arguments: ['igualar' => true])
+                        ->label('Igualar a lo despachado ('.number_format($dispatched, 2, ',', '.').' tn)'),
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                $customerId = (string) ($arguments['customer'] ?? '');
+                $month = (int) ($arguments['month'] ?? 0);
+
+                if ($month < 1 || $month > 12 || $customerId === '') {
+                    return;
+                }
+
+                $cell = $this->cell($customerId, $month);
+                $tons = ($arguments['igualar'] ?? false) ? $cell['dispatched'] : ($data['tons'] ?? null);
+
+                try {
+                    app(AnnualPlanService::class)->setSale($this->plan(), $customerId, CommercialProduct::Cpo, $month, $tons, auth()->user(), null, $data['reason'] ?? null);
+                } catch (\DomainException $exception) {
+                    Notification::make()->title($exception->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                $now = $this->cell($customerId, $month)['projected'];
+                $tn = fn (?float $value): string => $value === null ? 'sin plan' : number_format($value, 2, ',', '.').' tn';
+
+                Notification::make()
+                    ->title($this->customerName($customerId).' · '.MonthlyManagementReport::MONTHS[$month].': '.$tn($cell['projected']).' → '.$tn($now))
+                    ->body('Quedó en la reproyección; se ve en Plan anual → Cambios.')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * Las celdas de aceite cuya reproyección ya no dice lo del original, con el último ajuste
+     * de cada una, para marcarlas en el cuadro.
+     *
+     * @return array<string, array<int, array{original: ?float, note: string}>>
+     */
+    public function adjustedCells(): array
+    {
+        $plan = $this->plan();
+
+        if ($this->against !== PlanVersion::Reproyeccion->value || $plan === null || $plan->version !== PlanVersion::Reproyeccion) {
+            return [];
+        }
+
+        $report = app(CommercialPlanReport::class);
+        $original = $report->salesPlan(app(AnnualPlanService::class)->find($this->tenantId(), (int) $this->year, PlanVersion::Original), CommercialProduct::Cpo);
+        $current = $report->salesPlan($plan, CommercialProduct::Cpo);
+        $zone = filament()->getTenant()->plantTimezone();
+
+        $lastChanges = AnnualPlanChange::query()
+            ->with('user:id,name')
+            ->where('annual_plan_id', $plan->id)
+            ->where('label', 'like', 'Ventas '.CommercialProduct::Cpo->shortLabel().' · %')
+            ->latest()
+            ->get()
+            ->unique(fn (AnnualPlanChange $change): string => $change->label.'|'.$change->month)
+            ->keyBy(fn (AnnualPlanChange $change): string => $change->label.'|'.$change->month);
+
+        $cells = [];
+
+        foreach (array_unique([...array_keys($original), ...array_keys($current)]) as $customerId) {
+            foreach (range(1, 12) as $month) {
+                $before = isset($original[$customerId][$month]) ? round((float) $original[$customerId][$month], 2) : null;
+                $now = isset($current[$customerId][$month]) ? round((float) $current[$customerId][$month], 2) : null;
+
+                if ($before === $now) {
+                    continue;
+                }
+
+                $tn = fn (?float $value): string => $value === null ? 'sin plan' : number_format($value, 0, ',', '.');
+                $note = "Original: {$tn($before)} tn";
+                $change = $lastChanges->get('Ventas '.CommercialProduct::Cpo->shortLabel().' · '.$this->customerName($customerId).'|'.$month);
+
+                if ($change !== null) {
+                    $note .= ' · ajustado el '.$change->created_at->setTimezone($zone)->format('d/m').($change->user ? ' por '.$change->user->name : '').($change->reason ? ': '.$change->reason : '');
+                }
+
+                $cells[$customerId][$month] = ['original' => $before, 'note' => $note];
+            }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * Lo de un cliente en un mes de aceite: proyectado en el plan que se mira, en el
+     * original y despachado. Null donde no hay nada.
+     *
+     * @return array{projected: ?float, original: ?float, dispatched: ?float}
+     */
+    private function cell(string $customerId, int $month): array
+    {
+        $report = app(CommercialPlanReport::class);
+        $tenantId = $this->tenantId();
+        $year = (int) $this->year;
+        $value = fn (array $values): ?float => isset($values[$customerId][$month]) && (float) $values[$customerId][$month] > 0 ? round((float) $values[$customerId][$month], 2) : null;
+
+        return [
+            'projected' => $value($report->salesPlan($this->plan(), CommercialProduct::Cpo)),
+            'original' => $value($report->salesPlan(app(AnnualPlanService::class)->find($tenantId, $year, PlanVersion::Original), CommercialProduct::Cpo)),
+            'dispatched' => $value($report->dispatched($tenantId, $year, CommercialProduct::Cpo)),
+        ];
+    }
+
+    private function customerName(string $customerId): string
+    {
+        if ($customerId === AnnualPlanService::UNASSIGNED) {
+            return 'Por concretar';
+        }
+
+        return Customer::query()->whereKey($customerId)->value('name') ?? '—';
     }
 
     public function plan(): ?AnnualPlan

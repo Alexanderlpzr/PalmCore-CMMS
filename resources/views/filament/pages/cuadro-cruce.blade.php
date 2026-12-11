@@ -286,7 +286,19 @@
     {{-- Mes a mes: despachado sobre proyectado, cliente por cliente. --}}
     <x-filament::section>
         <x-slot name="heading">Aceite mes a mes: despachado / proyectado (tn)</x-slot>
-        <x-slot name="description">Cada celda dice lo que recibió el cliente ese mes (por mes de cargue) y, debajo, lo proyectado. En rojo los meses atrasados, en verde los cumplidos. Un mes puede ir atrasado y el siguiente adelantado aunque el año vaya bien.</x-slot>
+        @php
+            $puedeAjustar = $this->canAdjust();
+            $ajustadas = $this->adjustedCells();
+        @endphp
+        <x-slot name="description">
+            Cada celda dice lo que recibió el cliente ese mes (por mes de cargue) y, debajo, lo proyectado. En rojo los meses atrasados, en verde los cumplidos. Un mes puede ir atrasado y el siguiente adelantado aunque el año vaya bien.
+            @if ($puedeAjustar)
+                Para ajustar lo proyectado, haga clic en la cifra de abajo: el cambio va a la reproyección y queda en Plan anual → Cambios.
+            @endif
+            @if ($ajustadas !== [])
+                <span class="inline-flex items-center gap-1"><span class="inline-block size-1.5 rounded-full bg-primary-500"></span> marca lo que ya no dice lo del original.</span>
+            @endif
+        </x-slot>
         <div class="overflow-x-auto -mx-2 px-2">
             <table class="w-full text-sm border-separate border-spacing-0">
                 <thead>
@@ -311,10 +323,36 @@
                                     $proy = (float) ($fila['plan'][$numero] ?? 0);
                                     $razon = $proy > 0 ? $real / $proy : null;
                                 @endphp
+                                @php
+                                    $editable = $puedeAjustar && ! ($fila['strong'] ?? false);
+                                    $marca = $ajustadas[$id][$numero] ?? null;
+                                    $textoPlan = $proy > 0 ? 'de '.$tn($proy, 0) : ($real > 0 ? 'sin plan' : '');
+                                @endphp
                                 <td class="{{ $celda }}">
                                     @if ($real > 0 || $proy > 0)
                                         <span @class(['block', $colorCumplimiento($razon) => $razon !== null])>{{ $real > 0 ? $tn($real, 0) : '0' }}</span>
-                                        <span class="block text-xs text-gray-400 dark:text-gray-500">{{ $proy > 0 ? 'de '.$tn($proy, 0) : 'sin plan' }}</span>
+                                    @endif
+                                    @if ($editable)
+                                        <button
+                                            type="button"
+                                            wire:click="mountAction('ajustarProyectado', @js(['customer' => (string) $id, 'month' => $numero]))"
+                                            title="{{ $marca['note'] ?? 'Ajustar lo proyectado' }}"
+                                            aria-label="Ajustar lo proyectado de {{ $fila['label'] }} en {{ $mes }}"
+                                            class="group ms-auto flex min-h-4 items-center justify-end gap-1 rounded text-xs text-gray-400 hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-gray-500 dark:hover:text-primary-400"
+                                        >
+                                            @if ($marca)
+                                                <span class="inline-block size-1.5 shrink-0 rounded-full bg-primary-500"></span>
+                                            @endif
+                                            <x-filament::icon icon="heroicon-m-pencil" class="size-3 shrink-0 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100" />
+                                            <span class="underline decoration-dotted underline-offset-2">{{ $textoPlan }}</span>
+                                        </button>
+                                    @elseif ($real > 0 || $proy > 0)
+                                        <span class="flex items-center justify-end gap-1 text-xs text-gray-400 dark:text-gray-500" @if ($marca) title="{{ $marca['note'] }}" @endif>
+                                            @if ($marca)
+                                                <span class="inline-block size-1.5 shrink-0 rounded-full bg-primary-500"></span>
+                                            @endif
+                                            {{ $textoPlan }}
+                                        </span>
                                     @endif
                                 </td>
                             @endforeach

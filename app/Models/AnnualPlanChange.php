@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'month',
     'old_value',
     'new_value',
+    'reason',
 ])]
 class AnnualPlanChange extends BaseModel
 {

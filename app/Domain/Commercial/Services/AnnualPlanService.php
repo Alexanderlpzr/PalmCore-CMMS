@@ -155,8 +155,11 @@ class AnnualPlanService
         );
     }
 
-    /** $customerId en null o «por-concretar»: la fila de lo que aún no tiene comprador. */
-    public function setSale(AnnualPlan $plan, ?string $customerId, CommercialProduct $product, int $month, mixed $tons, ?User $user = null, ?AnnualPlanCorrection $correction = null): void
+    /**
+     * $customerId en null o «por-concretar»: la fila de lo que aún no tiene comprador.
+     * $reason: por qué se ajustó, cuando se ajusta suelto desde el cuadro cruce.
+     */
+    public function setSale(AnnualPlan $plan, ?string $customerId, CommercialProduct $product, int $month, mixed $tons, ?User $user = null, ?AnnualPlanCorrection $correction = null, ?string $reason = null): void
     {
         $customerId = $customerId === self::UNASSIGNED ? null : $customerId;
         $name = $customerId === null ? 'Por concretar' : Customer::withoutGlobalScopes()->where('tenant_id', $plan->tenant_id)->findOrFail($customerId)->name;
@@ -168,6 +171,7 @@ class AnnualPlanService
                 ['tenant_id' => $target->tenant_id, 'annual_plan_id' => $target->id, 'customer_id' => $customerId, 'product' => $product->value, 'month' => $month],
                 $value,
             ),
+            $reason,
         );
     }
 
@@ -221,15 +225,17 @@ class AnnualPlanService
      * @param  callable(AnnualPlan): ?float  $read
      * @param  callable(AnnualPlan, ?float): mixed  $write
      */
-    private function change(AnnualPlan $plan, string $label, ?int $month, ?float $new, ?User $user, ?AnnualPlanCorrection $correction, callable $read, callable $write): void
+    private function change(AnnualPlan $plan, string $label, ?int $month, ?float $new, ?User $user, ?AnnualPlanCorrection $correction, callable $read, callable $write, ?string $reason = null): void
     {
+        $reason = filled($reason) ? mb_substr(trim($reason), 0, 500) : null;
+
         $isCorrecting = $correction?->allows($plan, $user) ?? false;
 
         if (! $plan->isEditable() && ! $isCorrecting) {
             throw new \DomainException('El plan original ya está aprobado: los ajustes van en la reproyección, o ábralo con «Corregir plan original».');
         }
 
-        DB::transaction(function () use ($plan, $label, $month, $new, $user, $correction, $isCorrecting, $read, $write): void {
+        DB::transaction(function () use ($plan, $label, $month, $new, $user, $correction, $isCorrecting, $read, $write, $reason): void {
             $old = $read($plan);
 
             if ($old === $new) {
@@ -259,6 +265,7 @@ class AnnualPlanService
                         'month' => $month,
                         'old_value' => $old,
                         'new_value' => $new,
+                        'reason' => $reason,
                     ]);
                 }
             }

@@ -214,7 +214,7 @@
                                         <td class="px-2 py-1.5">{{ $cambio->label }}{{ $cambio->month ? ' · '.$this::MONTHS[$cambio->month] : '' }}</td>
                                         <td class="px-2 py-1.5 text-right tabular-nums">{{ $tn($cambio->old_value) }}</td>
                                         <td class="px-2 py-1.5 text-right font-semibold tabular-nums">{{ $tn($cambio->new_value) }}</td>
-                                        <td class="px-2 py-1.5 text-gray-600 dark:text-gray-400">{{ $cambio->correction?->reason ?? 'Ajuste de la reproyección' }}</td>
+                                        <td class="px-2 py-1.5 text-gray-600 dark:text-gray-400">{{ $cambio->reason ?? $cambio->correction?->reason ?? 'Ajuste de la reproyección' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

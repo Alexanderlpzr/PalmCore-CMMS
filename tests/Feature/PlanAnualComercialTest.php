@@ -24,6 +24,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\TenantRolesSeeder;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 use OpenSpout\Common\Entity\Row;
@@ -396,4 +397,102 @@ it('splits the oil into national and export with the director traffic light', fu
         ->assertSee('Ventas nacionales')
         ->assertSee('Aceite nacional y de exportación')
         ->assertSee('55,0 %');
+});
+
+// ── Ajustar lo proyectado desde el cuadro cruce ─────────────────────────────
+// Pedido 2026-12-10: la Directora corrige lo proyectado de aceite con un clic en la
+// celda, sin ir al Plan anual a buscar el cliente y el mes.
+
+function ajustarEnElCuadro(array $argumentos, array $datos = []): mixed
+{
+    return Livewire::test(CuadroCruce::class, ['year' => 2026])
+        ->callAction(TestAction::make('ajustarProyectado')->arguments($argumentos), $datos);
+}
+
+it('lets the director adjust the projected oil of a month from the cross table', function (): void {
+    $reproyeccion = $this->planes->approve(planDe2026(), $this->directora);
+    enElPanelComercial($this->directora);
+
+    Livewire::test(CuadroCruce::class, ['year' => 2026])
+        ->assertSeeHtml('mountAction(\'ajustarProyectado\'')
+        ->assertSee('haga clic en la cifra de abajo');
+
+    ajustarEnElCuadro(['customer' => $this->manuelita->id, 'month' => 1], ['tons' => '500', 'reason' => 'El cliente pidió un camión más'])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Manuelita · Enero: 450,53 tn → 500,00 tn');
+
+    $report = app(CommercialPlanReport::class);
+    $original = $this->planes->find($this->tenant->id, 2026, PlanVersion::Original);
+
+    expect($report->salesPlan($reproyeccion, CommercialProduct::Cpo)[$this->manuelita->id][1])->toBe(500.0)
+        // El original no se toca.
+        ->and($report->salesPlan($original, CommercialProduct::Cpo)[$this->manuelita->id][1])->toBe(450.53);
+
+    $cambio = AnnualPlanChange::query()->where('annual_plan_id', $reproyeccion->id)->sole();
+    expect($cambio->label)->toBe('Ventas CPO · Manuelita')
+        ->and((float) $cambio->old_value)->toBe(450.53)
+        ->and((float) $cambio->new_value)->toBe(500.0)
+        ->and($cambio->reason)->toBe('El cliente pidió un camión más')
+        ->and($cambio->user_id)->toBe($this->directora->id);
+
+    // La celda queda marcada, con lo que decía el original y el porqué.
+    $marca = Livewire::test(CuadroCruce::class, ['year' => 2026])->instance()->adjustedCells()[$this->manuelita->id][1];
+    expect($marca['original'])->toBe(450.53)
+        ->and($marca['note'])->toContain('Original: 451 tn')
+        ->toContain('El cliente pidió un camión más');
+
+    // Y en el Plan anual, en «Cambios», con su motivo.
+    Livewire::test(PlanAnual::class, ['year' => 2026, 'version' => PlanVersion::Reproyeccion->value, 'tab' => 'cambios'])
+        ->assertSee('El cliente pidió un camión más');
+});
+
+it('matches the projected to what was dispatched with one button, and empties a month', function (): void {
+    $reproyeccion = $this->planes->approve(planDe2026(), $this->directora);
+    SalesDispatch::factory()->create(['customer_id' => $this->manuelita->id, 'loaded_on' => '2026-01-09', 'arrival_weight_tons' => 34.2]);
+    SalesDispatch::factory()->create(['customer_id' => $this->acepalma->id, 'loaded_on' => '2026-03-02', 'arrival_weight_tons' => 33.1]);
+    enElPanelComercial($this->directora);
+
+    // «Igualar a lo despachado» manda lo que salió, aunque el campo diga otra cosa.
+    ajustarEnElCuadro(['customer' => $this->manuelita->id, 'month' => 1, 'igualar' => true], ['tons' => '999'])->assertHasNoFormErrors();
+    // Un mes que no tenía plan también se proyecta desde el cuadro.
+    ajustarEnElCuadro(['customer' => $this->acepalma->id, 'month' => 3], ['tons' => '33,1'])->assertHasNoFormErrors();
+    // Y lo que está por concretar se puede dejar sin plan.
+    ajustarEnElCuadro(['customer' => AnnualPlanService::UNASSIGNED, 'month' => 1], ['tons' => ''])->assertHasNoFormErrors();
+
+    $ventas = app(CommercialPlanReport::class)->salesPlan($reproyeccion, CommercialProduct::Cpo);
+
+    expect($ventas[$this->manuelita->id][1])->toBe(34.2)
+        ->and($ventas[$this->acepalma->id][3])->toBe(33.1)
+        ->and($ventas[AnnualPlanService::UNASSIGNED][1] ?? null)->toBeNull();
+});
+
+it('only lets the director adjust, and only against the reprojection', function (): void {
+    $this->planes->approve(planDe2026(), $this->directora);
+
+    // Contra el original aprobado no se ajusta nada desde aquí.
+    enElPanelComercial($this->directora);
+    Livewire::test(CuadroCruce::class, ['year' => 2026, 'against' => PlanVersion::Original->value])
+        ->assertActionHidden(TestAction::make('ajustarProyectado')->arguments(['customer' => $this->manuelita->id, 'month' => 1]))
+        ->assertDontSeeHtml('mountAction(\'ajustarProyectado\'');
+
+    // El gerente general ve el cuadro, pero no lo cambia.
+    $gerente = User::factory()->create(['is_active' => true]);
+    $gerente->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
+    $gerente->assignRole('gerencia-general');
+    enElPanelComercial($gerente);
+
+    Livewire::test(CuadroCruce::class, ['year' => 2026])
+        ->assertOk()
+        ->assertActionHidden(TestAction::make('ajustarProyectado')->arguments(['customer' => $this->manuelita->id, 'month' => 1]))
+        ->assertDontSeeHtml('mountAction(\'ajustarProyectado\'');
+});
+
+it('says it in words when the projected is not a number', function (): void {
+    $this->planes->approve(planDe2026(), $this->directora);
+    enElPanelComercial($this->directora);
+
+    ajustarEnElCuadro(['customer' => $this->manuelita->id, 'month' => 1], ['tons' => 'mucho'])
+        ->assertHasFormErrors(['tons']);
+    ajustarEnElCuadro(['customer' => $this->manuelita->id, 'month' => 1], ['tons' => '-5'])
+        ->assertHasFormErrors(['tons']);
 });
