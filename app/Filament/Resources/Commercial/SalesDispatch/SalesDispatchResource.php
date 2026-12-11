@@ -188,9 +188,13 @@ class SalesDispatchResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
+        // Compacta (2026-12-11): el cargue a lo ancho; salida y llegada junto al descargue;
+        // la factura a lo ancho. Sin cuadros a medias ni espacio libre a un lado.
+        return $schema->columns(['default' => 1, 'lg' => 2])->components([
             Section::make('Cargue')
-                ->columns(['default' => 2, 'md' => 4])
+                ->compact()
+                ->columnSpanFull()
+                ->columns(['default' => 2, 'md' => 3, 'xl' => 5])
                 ->schema([
                     TextEntry::make('status')->label('Estado')->badge()
                         ->formatStateUsing(fn (DispatchStatus $state): string => $state->label())
@@ -208,13 +212,14 @@ class SalesDispatchResource extends Resource
                 ]),
             // El peso y la acidez de salida contra los de llegada, con la diferencia del viaje.
             Section::make('Salida y llegada')
-                ->columnSpanFull()
+                ->compact()
                 ->schema([
                     ViewEntry::make('salida_llegada')->hiddenLabel()
                         ->view('filament.resources.commercial.dispatch-weights'),
                 ]),
             Section::make('Descargue y liquidación')
-                ->columns(['default' => 2, 'md' => 4])
+                ->compact()
+                ->columns(2)
                 ->schema([
                     TextEntry::make('unloaded_on')->label('Fecha de descargue')->date('d/m/Y')->placeholder('En tránsito'),
                     TextEntry::make('receipt_number')->label('Recibo')->placeholder('—'),
@@ -222,6 +227,8 @@ class SalesDispatchResource extends Resource
                     TextEntry::make('quality_bonus')->label('Bonificación')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])->placeholder('—'),
                 ]),
             Section::make('Factura, pago y flete')
+                ->compact()
+                ->columnSpanFull()
                 ->columns(['default' => 2, 'md' => 4])
                 ->schema([
                     TextEntry::make('invoice_number')->label('N.º de factura')->placeholder('Sin facturar'),
@@ -245,11 +252,15 @@ class SalesDispatchResource extends Resource
                         ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])
                         ->helperText('Factura menos flete, sobre el peso de salida.')
                         ->placeholder('—'),
-                    TextEntry::make('notes')->label('Notas')->placeholder('—')->columnSpanFull(),
+                    TextEntry::make('notes')->label('Notas')->columnSpanFull()
+                        ->visible(fn (SalesDispatch $record): bool => filled($record->notes)),
                 ]),
             Section::make('Historial de la factura')
                 ->description('Quién cambió el número, la fecha, el valor o el estado.')
+                ->compact()
+                ->columnSpanFull()
                 ->collapsible()
+                ->collapsed()
                 ->visible(fn (SalesDispatch $record): bool => self::canEdit($record))
                 ->schema([
                     TextEntry::make('invoice_history')->hiddenLabel()
