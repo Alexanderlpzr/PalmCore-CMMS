@@ -143,3 +143,33 @@ it('deletes a backup only through the list it knows', function (): void {
 
     expect(Storage::disk('local')->exists($path))->toBeFalse();
 });
+
+// ── Qué se respalda y dónde ─────────────────────────────────────────────────
+
+it('backs up the uploaded files once a week, besides the nightly database', function (): void {
+    $full = collect(app(Schedule::class)->events())
+        ->first(fn ($event): bool => str_ends_with($event->command ?? '', 'backup:run'));
+
+    expect($full)->not->toBeNull()
+        ->and($full->expression)->toBe('0 2 * * 0')
+        ->and(config('backup.backup.source.files.include'))->toBe([
+            storage_path('app/public'),
+            storage_path('app/work-orders-private'),
+        ]);
+});
+
+it('sends the backup to every disk listed in BACKUP_DISKS', function (): void {
+    // Una copia que solo vive en el mismo servidor se pierde con él: el destino remoto
+    // se agrega desde el .env, sin tocar código.
+    $original = getenv('BACKUP_DISKS');
+    putenv('BACKUP_DISKS=local, r2');
+
+    try {
+        $config = require config_path('backup.php');
+    } finally {
+        putenv($original === false ? 'BACKUP_DISKS' : 'BACKUP_DISKS='.$original);
+    }
+
+    expect($config['backup']['destination']['disks'])->toBe(['local', 'r2'])
+        ->and($config['monitor_backups'][0]['disks'])->toBe(['local', 'r2']);
+});

@@ -2,56 +2,51 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
-use Filament\Notifications\Notification;
+use Filament\Auth\MultiFactor\MultiFactorChallenge;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Exige el doble factor de Filament a quien tiene más poder: el superadministrador
+ * siempre, y los dueños de empresa cuando la plataforma lo pide
+ * (palmcore.security.require_two_factor_for_owners).
+ *
+ * Los paneles registran este middleware como el de «doble factor requerido» (ver
+ * multiFactorAuthenticationRequiredMiddlewareName): Filament lo pone en cada página, y
+ * aquí se decide por usuario, porque la exigencia del panel se evalúa al registrar las
+ * rutas y no puede depender de quién entra. A quien le falta, se le manda a configurarlo
+ * antes de dejarlo seguir; los demás pasan sin más.
+ */
 class EnforceTwoFactor
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = Auth::user();
+        $user = Filament::auth()->user();
 
-        if ($user === null) {
+        if (! $user instanceof User || ! $this->mustUseTwoFactor($user)) {
             return $next($request);
         }
 
-        $requiresForSuperAdmin = $user->is_super_admin;
-        $requiresForOwners = (bool) config('palmcore.security.require_two_factor_for_owners', false);
-        $isTenantOwner = $requiresForOwners && $this->isTenantOwner($user, $request);
-
-        if (! $requiresForSuperAdmin && ! $isTenantOwner) {
+        if (MultiFactorChallenge::make()->hasEnabledProviders($user)) {
             return $next($request);
         }
 
-        if ($user->hasEnabledTwoFactorAuthentication()) {
-            return $next($request);
-        }
-
-        // Show a one-per-session notification prompting 2FA setup.
-        // Hard blocking is deferred until a self-service 2FA setup page exists.
-        $sessionKey = '2fa_warning_shown_'.$user->id;
-
-        if (! session()->has($sessionKey)) {
-            Notification::make()
-                ->title('Autenticación de dos factores requerida')
-                ->body('Tu cuenta requiere 2FA. Actívalo desde Perfil → Seguridad antes de que sea obligatorio.')
-                ->warning()
-                ->persistent()
-                ->send();
-
-            session()->put($sessionKey, true);
-        }
-
-        return $next($request);
+        return redirect()->guest(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
     }
 
-    private function isTenantOwner(mixed $user, Request $request): bool
+    private function mustUseTwoFactor(User $user): bool
     {
-        return (bool) $user->tenants()
-            ->wherePivot('is_owner', true)
-            ->exists();
+        if ($user->is_super_admin) {
+            return true;
+        }
+
+        if (! config('palmcore.security.require_two_factor_for_owners', false)) {
+            return false;
+        }
+
+        return $user->tenants()->wherePivot('is_owner', true)->exists();
     }
 }

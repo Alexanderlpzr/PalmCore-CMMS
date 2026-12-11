@@ -58,4 +58,28 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
+    /**
+     * El superadministrador no puede usar los paneles sin doble factor (EnforceTwoFactor):
+     * el que crean las pruebas ya lo trae configurado, como lo tendrá el real. Para probar
+     * la exigencia, withoutAppAuthentication() lo deja sin configurar.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user): void {
+            if ($user->is_super_admin && ! array_key_exists('app_authentication_secret', $user->getAttributes())) {
+                $user->app_authentication_secret = 'JBSWY3DPEHPK3PXP';
+            }
+        });
+    }
+
+    public function withAppAuthentication(): static
+    {
+        return $this->state(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP']);
+    }
+
+    public function withoutAppAuthentication(): static
+    {
+        return $this->state(['app_authentication_secret' => null]);
+    }
 }

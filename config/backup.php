@@ -33,9 +33,12 @@ return [
                 /*
                  * The list of directories and files that will be included in the backup.
                  */
+                // El código vive en git; lo que solo existe aquí son los archivos que suben
+                // los usuarios: fotos, documentos, adjuntos y firmas. El respaldo diario
+                // es solo de la base (--only-db); el semanal completo trae también estos.
                 'include' => [
-                    base_path(),
-                    // storage_path(),  // Include if you use zero downtime deployments and don't follow symlinks
+                    storage_path('app/public'),
+                    storage_path('app/work-orders-private'),
                 ],
 
                 /*
@@ -186,9 +189,9 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            'disks' => [
-                'local',
-            ],
+            // «local» queda en el mismo servidor; para tener copia afuera se agrega un
+            // disco remoto en el .env: BACKUP_DISKS=local,r2 (con las R2_* llenas).
+            'disks' => array_values(array_filter(array_map('trim', explode(',', (string) env('BACKUP_DISKS', 'local'))))),
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
@@ -334,7 +337,7 @@ return [
             // donde se guardan. Si los dos no coinciden, el monitor vigila un directorio
             // que no existe y jura que no hay respaldos aunque los haya.
             'name' => Str::slug(env('APP_NAME', 'laravel-backup')),
-            'disks' => ['local'],
+            'disks' => array_values(array_filter(array_map('trim', explode(',', (string) env('BACKUP_DISKS', 'local'))))),
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
                 MaximumStorageInMegabytes::class => 5000,

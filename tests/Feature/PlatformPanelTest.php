@@ -10,6 +10,7 @@ use App\Models\FailedJob;
 use App\Models\Tenant;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -218,6 +219,9 @@ it('lands the super admin on the platform, not inside the first company', functi
     Livewire::test(Login::class)
         ->fillForm(['email' => $this->superAdmin->email, 'password' => 'password'])
         ->call('authenticate')
+        // El superadministrador entra con el código de su app de doble factor.
+        ->set('data.multiFactor.app.code', AppAuthentication::make()->getCurrentCode($this->superAdmin))
+        ->call('authenticate')
         ->assertHasNoFormErrors()
         ->assertRedirect(Filament::getPanel('platform')->getUrl());
 });
@@ -230,6 +234,9 @@ it('still takes the super admin to the page a link pointed to', function (): voi
 
     Livewire::test(Login::class)
         ->fillForm(['email' => $this->superAdmin->email, 'password' => 'password'])
+        ->call('authenticate')
+        // El superadministrador entra con el código de su app de doble factor.
+        ->set('data.multiFactor.app.code', AppAuthentication::make()->getCurrentCode($this->superAdmin))
         ->call('authenticate')
         ->assertRedirect($deep);
 });

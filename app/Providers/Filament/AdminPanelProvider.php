@@ -15,6 +15,7 @@ use App\Livewire\Notifications\Campana;
 use App\Models\Tenant;
 use App\Support\FrondaPalette;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -45,6 +46,15 @@ class AdminPanelProvider extends PanelProvider
             // Cada usuario cambia aquí su propia contraseña, y es la única pantalla que
             // se abre a quien entró con una temporal (ver EnsurePasswordIsChanged).
             ->profile(EditProfile::class)
+            // Doble factor con app (Google Authenticator, Microsoft Authenticator…): se
+            // configura en el perfil y Filament lo pide al ingresar. «isRequired» solo
+            // registra la página de configuración obligatoria; a quién se le exige lo
+            // decide EnforceTwoFactor, que Filament pone en cada página.
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()->brandName('Fronda')],
+                isRequired: true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnforceTwoFactor::class)
             ->brandName('PAJUIL CMMS')
             ->brandLogo(branding_asset('images/logo.png'))
             ->brandLogoHeight('4rem')
@@ -184,7 +194,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-                EnforceTwoFactor::class,
                 EnsurePasswordIsChanged::class,
             ]);
     }

@@ -19,6 +19,7 @@ use Database\Seeders\TenantRolesSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -364,8 +365,11 @@ it('shows the warnings of the workbook when importing from «Horas extras»', fu
         ]);
     @unlink($libro);
 
+    // Desde Filament 5.12 los avisos pasan por un buzón antes de llegar al componente.
+    app(NotificationMailbox::class)->flush();
     $avisos = new Notifications;
     $avisos->mount();
+    $avisos->pullNotifications();
     $notificacion = $avisos->notifications->last();
 
     expect($notificacion->getTitle())->toBe('Se cargó 1 día de 1 trabajador')

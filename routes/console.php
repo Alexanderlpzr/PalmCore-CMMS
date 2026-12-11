@@ -144,6 +144,14 @@ Schedule::command('backup:run --only-db')
     ->runInBackground()
     ->when($automaticBackupsEnabled);
 
+// Una vez por semana, el respaldo completo: la base y los archivos que suben los
+// usuarios (fotos, documentos, adjuntos, firmas), que el diario no trae.
+Schedule::command('backup:run')
+    ->weeklyOn(0, '02:00')
+    ->onOneServer()
+    ->runInBackground()
+    ->when($automaticBackupsEnabled);
+
 Schedule::command('backup:clean')
     ->dailyAt('01:30')
     ->onOneServer()

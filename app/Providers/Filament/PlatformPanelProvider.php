@@ -5,10 +5,12 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\EnforceTwoFactor;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\RedirectNonSuperAdminsToAdminPanel;
 use App\Support\FrondaPalette;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,6 +40,15 @@ class PlatformPanelProvider extends PanelProvider
             // Cada usuario cambia aquí su propia contraseña, y es la única pantalla que
             // se abre a quien entró con una temporal (ver EnsurePasswordIsChanged).
             ->profile(EditProfile::class)
+            // Doble factor con app (Google Authenticator, Microsoft Authenticator…): se
+            // configura en el perfil y Filament lo pide al ingresar. «isRequired» solo
+            // registra la página de configuración obligatoria; a quién se le exige lo
+            // decide EnforceTwoFactor, que Filament pone en cada página.
+            ->multiFactorAuthentication(
+                [AppAuthentication::make()->recoverable()->brandName('Fronda')],
+                isRequired: true,
+            )
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnforceTwoFactor::class)
             ->brandName('PAJUIL · Plataforma')
             ->brandLogo(branding_asset('images/logo.png'))
             ->brandLogoHeight('4rem')
