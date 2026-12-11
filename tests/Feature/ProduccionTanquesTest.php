@@ -9,6 +9,7 @@ use App\Filament\Resources\Commercial\KernelTollLoad\KernelTollLoadResource;
 use App\Filament\Resources\Commercial\KernelTollLoad\Pages\ManageKernelTollLoads;
 use App\Filament\Resources\Commercial\OilTank\OilTankResource;
 use App\Filament\Resources\Commercial\SalesDispatch\SalesDispatchResource;
+use App\Filament\Widgets\Commercial\KernelMonthlySummary;
 use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\Customer;
 use App\Models\KernelInventoryCount;
@@ -180,6 +181,37 @@ it('accounts for each toll load: shrinkage, yields, cake income and balance', fu
 
     Livewire::test(ManageKernelTollLoads::class)->assertOk()->assertCanSeeTableRecords([$cargue])->assertSee('Torta de maquila en 2026');
     Livewire::test(ManageKernelInventoryCounts::class)->assertOk()->assertSee('Palmiste en bodega')->assertSee('33,84 tn');
+});
+
+it('sums the kernel month by month like the summary of the Excel sheet', function (): void {
+    // «Resumen mensual 2026» de la hoja «Almendra y PKO (Maquila)» (2026-12-11), por fecha de cargue.
+    $pko = fn (string $cargue, float $llegada) => SalesDispatch::factory()->create([
+        'customer_id' => $this->cliente->id, 'product' => 'pko', 'loaded_on' => $cargue, 'arrival_weight_tons' => $llegada,
+    ]);
+    $pko('2026-01-13', 7.59);
+    $pko('2026-01-31', 23.00);
+    $pko('2026-03-06', 9.18);
+    $pko('2025-12-30', 99);
+    SalesDispatch::factory()->create(['customer_id' => $this->cliente->id, 'product' => 'cpo', 'loaded_on' => '2026-01-20', 'arrival_weight_tons' => 34]);
+    KernelTollLoad::factory()->create(['tenant_id' => $this->tenant->id, 'loaded_on' => '2026-01-03', 'unloaded_on' => '2026-02-02', 'cake_kg' => 18636, 'oil_kg' => 15713]);
+    KernelTollLoad::factory()->create(['tenant_id' => $this->tenant->id, 'loaded_on' => '2026-01-20', 'cake_kg' => 17364, 'oil_kg' => 14287]);
+    enLaPlanta($this->directora);
+
+    $resumen = Livewire::test(KernelMonthlySummary::class)->assertSet('year', 2026);
+    [$palmiste, $torta, $aceite] = $resumen->instance()->rows();
+
+    expect($palmiste['months'][1])->toBe(30.59)
+        ->and($palmiste['months'][3])->toBe(9.18)
+        ->and($palmiste['total'])->toBe(39.77)
+        ->and($torta['months'][1])->toBe(36.0)
+        ->and($torta['months'][2])->toBe(0.0)
+        ->and($aceite['total'])->toBe(30.0);
+
+    $resumen->assertSeeInOrder(['Palmiste mes a mes · 2026', 'Palmiste (PKO) despachado', '30,59', '9,18', '39,77', 'Torta producida', '36,00', 'Aceite estimado en maquila', '30,00'])
+        ->set('year', 2025)
+        ->assertSeeInOrder(['Palmiste (PKO) despachado', '99,00']);
+
+    Livewire::test(ManageKernelTollLoads::class)->assertOk()->assertSeeLivewire(KernelMonthlySummary::class);
 });
 
 it('imports the tanks, the toll loads and the inventory from the Excel workbook', function (): void {

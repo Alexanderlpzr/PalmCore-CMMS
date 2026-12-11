@@ -357,6 +357,55 @@ it('shares the departure weight of a truck split into several invoices, not two 
         ->toMatchArray(['dispatches' => 0, 'updated' => 0, 'kept' => 0]);
 });
 
+it('takes the truck departure for a split part that came without it', function (): void {
+    // Facturas 1052 y 1403 de PKO (2026-12-11): la segunda parte traía la salida vacía o en negativo.
+    $fecha = fn (string $dia): DateTimeImmutable => new DateTimeImmutable($dia);
+    $palmiste = [
+        [$fecha('2026-03-06'), 'SXR396', 'Descargado', $fecha('2026-03-10'), 1770, '135659-1', 1051, $fecha('2026-03-11'), 33.73, 9.18, '', 44633160, 'Pagado', $fecha('2026-03-19'), '4800016340.0', 23, 0, 'Exportación', 280000],
+        [$fecha('2026-03-06'), 'SXR396', 'Descargado', $fecha('2026-03-10'), 1770, '135659-2', 1052, $fecha('2026-03-11'), '', 24.48, '', 121176000, 'Pagado', $fecha('2026-03-19'), '4800016340.0', 23, 0, 'Exportación', 280000],
+        [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-19'), 186, 'solutrans', 1402, $fecha('2026-10-20'), 33.89, 5.63, '', 31938990, '', '', '4800016340.0', 23, 0, 'Exportación', 280000],
+        [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-19'), 186, 'solutrans', 1403, $fecha('2026-10-20'), -5.06, 28.28, '', 148580292, '', '', '4800016340.0', 23, 0, 'Exportación', 280000],
+        // Otra remisión: otro viaje, no se completa.
+        [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-20'), 189, 'solutrans', 1406, $fecha('2026-10-21'), '', 33.32, '', 175059948, '', '', '4800016340.0', 23, 0, 'Exportación', 280000],
+    ];
+
+    $resumen = app(DispatchWorkbookImporter::class)->import(libroDeDespachos(palmiste: $palmiste), $this->tenant->id, $this->directora);
+
+    $salida = fn (string $factura): float => (float) SalesDispatch::query()->where('invoice_number', $factura)->sole()->departure_weight_tons;
+    // 33,73 × 9,18 / 33,66 y el resto; 33,89 × 5,63 / 33,91 y el resto.
+    expect([$salida('1051'), $salida('1052')])->toBe([9.20, 24.53])
+        ->and([$salida('1402'), $salida('1403')])->toBe([5.63, 28.26])
+        ->and(SalesDispatch::query()->where('invoice_number', '1406')->exists())->toBeFalse()
+        ->and($resumen['warnings'])->toContain('2 partes de camión venían sin peso de salida: se tomó el del renglón de arriba, que es el mismo camión.');
+});
+
+it('completes a truck already imported whole when its missing part shows up', function (): void {
+    // Así está producción: la 1051 entró con el camión entero y la 1052 se saltó.
+    $fecha = fn (string $dia): DateTimeImmutable => new DateTimeImmutable($dia);
+    $primera = [$fecha('2026-03-06'), 'SXR396', 'Descargado', $fecha('2026-03-10'), 1770, '135659-1', 1051, $fecha('2026-03-11'), 33.73, 9.18, '', 44633160, 'Pagado', $fecha('2026-03-19'), '4800016340.0', 23, 0, 'Exportación', 280000];
+    $segunda = [$fecha('2026-03-06'), 'SXR396', 'Descargado', $fecha('2026-03-10'), 1770, '135659-2', 1052, $fecha('2026-03-11'), '', 24.48, '', 121176000, 'Pagado', $fecha('2026-03-19'), '4800016340.0', 23, 0, 'Exportación', 280000];
+    $importar = fn (array $palmiste): array => app(DispatchWorkbookImporter::class)->import(libroDeDespachos(palmiste: $palmiste), $this->tenant->id, $this->directora);
+
+    $importar([$primera]);
+    expect((float) SalesDispatch::query()->where('invoice_number', '1051')->sole()->departure_weight_tons)->toBe(33.73);
+
+    $importar([$primera, $segunda]);
+
+    expect(SalesDispatch::query()->where('plate', 'SXR396')->orderBy('invoice_number')->pluck('departure_weight_tons')->map(fn ($tons): float => (float) $tons)->all())
+        ->toBe([9.20, 24.53]);
+
+    // La 1403 del SXS057 tenía la misma huella que la 1402, y ese día el camión hizo otro
+    // viaje (la 1406, otra remisión): no puede caer sobre ese otro viaje.
+    $parteUno = [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-19'), 186, 'solutrans', 1402, $fecha('2026-10-20'), 33.89, 5.63, '', 31938990, '', '', '4800016340.0', 23, 0, 'Exportación', 280000];
+    $parteDos = [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-19'), 186, 'solutrans', 1403, $fecha('2026-10-20'), -5.06, 28.28, '', 148580292, '', '', '4800016340.0', 23, 0, 'Exportación', 280000];
+    $otroViaje = [$fecha('2026-10-16'), 'SXS057', 'Descargado', $fecha('2026-10-20'), 189, 'solutrans', 1406, $fecha('2026-10-21'), 33.33, 33.32, '', 175059948, '', '', '4800016340.0', 23, 0, 'Exportación', 280000];
+    $importar([$primera, $segunda, $parteUno, $otroViaje]);
+    $importar([$primera, $segunda, $parteUno, $parteDos, $otroViaje]);
+
+    expect(SalesDispatch::query()->where('plate', 'SXS057')->orderBy('invoice_number')->get(['invoice_number', 'remission_number', 'departure_weight_tons', 'arrival_weight_tons'])->map(fn (SalesDispatch $d): array => [$d->invoice_number, $d->remission_number, (float) $d->departure_weight_tons, (float) $d->arrival_weight_tons])->all())
+        ->toBe([['1402', '186', 5.63, 5.63], ['1403', '186', 28.26, 28.28], ['1406', '189', 33.33, 33.32]]);
+});
+
 it('shares the departure weight of the split trucks already stored, once', function (): void {
     $parte = fn (float $llegada, string $factura): SalesDispatch => SalesDispatch::factory()->invoiced(1_000_000)->create([
         'customer_id' => $this->acepalma->id,

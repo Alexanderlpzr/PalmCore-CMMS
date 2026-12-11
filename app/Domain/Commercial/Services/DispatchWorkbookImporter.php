@@ -256,7 +256,9 @@ class DispatchWorkbookImporter
         if ($found === null) {
             $candidates = array_values(array_filter(
                 $this->byLoad[$this->loadKey($product->value, $row['loaded_on']->toDateString(), (string) ($row['plate'] ?? 'SIN PLACA'), $customer->id)] ?? [],
-                fn (SalesDispatch $dispatch): bool => ! isset($this->claimed[$dispatch->id]),
+                // Otra remisión es otro viaje del mismo camión ese día (la 1403 y la 1406 del SXS057).
+                fn (SalesDispatch $dispatch): bool => ! isset($this->claimed[$dispatch->id])
+                    && (blank($row['remission']) || blank($dispatch->remission_number) || (string) $dispatch->remission_number === (string) $row['remission']),
             ));
             $same = array_values(array_filter($candidates, fn (SalesDispatch $d): bool => abs((float) $d->departure_weight_tons - (float) $row['departure']) < 0.005
                 || abs((float) $d->departure_weight_tons - (float) ($row['load_departure'] ?? $row['departure'])) < 0.005));
@@ -466,6 +468,7 @@ class DispatchWorkbookImporter
      */
     private function shareSplitLoads(array $rows): array
     {
+        $rows = $this->completeSplitDepartures($rows);
         $groups = [];
 
         foreach ($rows as $index => [$product, $row]) {
@@ -503,6 +506,44 @@ class DispatchWorkbookImporter
 
         if ($trucks > 0) {
             $this->summary['warnings'][] = "{$trucks} camiones llegaron partidos en varias facturas: el peso de salida se repartió según lo que llegó en cada parte.";
+        }
+
+        return $rows;
+    }
+
+    /**
+     * La segunda parte de un camión partido a veces no trae el peso de salida: vacío, o una
+     * fórmula rota que da negativo (las facturas 1052 y 1403 de PKO, 2026-12-11). Es el del
+     * renglón de arriba si es el mismo camión: mismo producto, día, placa y remisión.
+     *
+     * @param  list<array{0: CommercialProduct, 1: array<string, mixed>}>  $rows
+     * @return list<array{0: CommercialProduct, 1: array<string, mixed>}>
+     */
+    private function completeSplitDepartures(array $rows): array
+    {
+        $completed = 0;
+
+        foreach ($rows as $index => [$product, $row]) {
+            if ($index === 0 || $row['departure'] !== null || $row['arrival'] === null || blank($row['remission']) || $row['plate'] === null || $row['loaded_on'] === null) {
+                continue;
+            }
+
+            [$previousProduct, $previous] = $rows[$index - 1];
+
+            $sameTruck = $previousProduct === $product
+                && $previous['departure'] !== null
+                && $previous['loaded_on']?->toDateString() === $row['loaded_on']->toDateString()
+                && Customer::matchKey((string) $previous['plate']) === Customer::matchKey((string) $row['plate'])
+                && (string) $previous['remission'] === (string) $row['remission'];
+
+            if ($sameTruck) {
+                $rows[$index][1]['departure'] = $previous['departure'];
+                $completed++;
+            }
+        }
+
+        if ($completed > 0) {
+            $this->summary['warnings'][] = "{$completed} partes de camión venían sin peso de salida: se tomó el del renglón de arriba, que es el mismo camión.";
         }
 
         return $rows;
