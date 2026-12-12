@@ -8,6 +8,8 @@ use App\Filament\Widgets\Lists\EmployeeKpis;
 use App\Models\Employee;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
@@ -49,23 +51,32 @@ class ListEmployees extends ListRecords
     }
 
     /**
-     * El Excel de lo que la tabla muestra ahora mismo: la ficha completa, el salario y las
-     * horas del mes elegido.
+     * Toda la información del personal en un libro: la ficha completa con el salario y las
+     * horas del mes elegido, y en hojas aparte las novedades, bonificaciones, descuentos y
+     * documentos.
      *
-     * Sale de `getFilteredTableQuery()`, así que el filtro de estado, el de área y la
-     * búsqueda se respetan.
+     * Por omisión van todas las personas, también las retiradas que la tabla esconde; la otra
+     * opción sale de `getFilteredTableQuery()`, con los filtros y la búsqueda puestos.
      */
     private function exportarExcelAction(): Action
     {
         return Action::make('exportarExcel')
-            ->label('Descargar Excel')
-            ->tooltip('El personal que muestra la tabla, con su ficha, salario y horas del mes')
+            ->label('Descargar toda la información')
+            ->tooltip('Un Excel con la ficha, las horas, las novedades, las bonificaciones, los descuentos y los documentos de cada persona')
             ->icon(Heroicon::OutlinedTableCells)
             ->color('gray')
-            ->modalHeading('Descargar el personal en Excel')
-            ->modalDescription('Sale con los filtros que tiene la tabla ahora mismo. Elija el mes de las horas.')
+            ->modalHeading('Descargar toda la información del personal')
+            ->modalDescription('Un Excel con una hoja de fichas y otras de novedades, bonificaciones, descuentos y documentos.')
             ->modalSubmitActionLabel('Descargar Excel')
             ->schema([
+                Radio::make('quienes')
+                    ->label('¿De quiénes?')
+                    ->options([
+                        'todos' => 'Todas las personas, también las retiradas',
+                        'tabla' => 'Solo las que muestra la tabla, con sus filtros',
+                    ])
+                    ->default('todos')
+                    ->required(),
                 Select::make('mes')
                     ->label('Horas del mes')
                     ->options(self::lastTwelveMonths())
@@ -74,16 +85,25 @@ class ListEmployees extends ListRecords
                     ->native(false),
             ])
             ->action(function (array $data, PersonalExcelExport $export): ?StreamedResponse {
-                $query = $this->getFilteredTableQuery();
+                $query = $data['quienes'] === 'tabla'
+                    ? $this->getFilteredTableQuery()
+                    // La empresa va dicha aquí, y no solo por el alcance global: el libro lleva salarios.
+                    : static::getResource()::getEloquentQuery()->forTenant((string) Filament::getTenant()?->getKey());
 
                 if ($query === null) {
                     return null;
                 }
 
+                $user = auth()->user();
+
                 return $export->download(
                     $query,
                     Carbon::createFromFormat('Y-m-d', $data['mes'].'-01'),
-                    auth()->user()?->can('viewAnySalary', Employee::class) ?? false,
+                    $user?->can('viewAnySalary', Employee::class) ?? false,
+                    array_keys(array_filter(
+                        PersonalExcelExport::RECORD_SHEETS,
+                        fn (string $model): bool => $user?->can('viewAny', $model) ?? false,
+                    )),
                 );
             });
     }

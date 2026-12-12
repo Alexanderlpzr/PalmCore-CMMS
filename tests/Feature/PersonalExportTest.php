@@ -1,10 +1,16 @@
 <?php
 
+use App\Domain\HumanResources\Enums\EmployeeDocumentType;
+use App\Domain\HumanResources\Enums\NoveltyType;
 use App\Domain\Reports\Excel\PersonalExcelExport;
 use App\Filament\Resources\Employees\Pages\EditEmployee;
 use App\Filament\Resources\Employees\Pages\ListEmployees;
 use App\Models\AttendanceDay;
 use App\Models\Employee;
+use App\Models\EmployeeBonus;
+use App\Models\EmployeeDeduction;
+use App\Models\EmployeeDocument;
+use App\Models\EmployeeNovelty;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
@@ -12,6 +18,7 @@ use Database\Seeders\TenantRolesSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use Spatie\Permission\PermissionRegistrar;
 
 /*
@@ -147,13 +154,79 @@ it('el salario no sale para quien no puede verlo', function (): void {
         ->and($row)->not->toHaveKey('Tipo de salario');
 });
 
-it('el botón descarga el Excel con los filtros de la tabla', function (): void {
-    personalUser('talento-humano', $this->tenant);
-
-    Livewire::test(ListEmployees::class)
-        ->callAction('exportarExcel', data: ['mes' => '2026-08'])
+/** @return array<string, string> el texto de cada hoja del libro que descargó el botón */
+function hojasDelPersonal(string $quienes): array
+{
+    $componente = Livewire::test(ListEmployees::class)
+        ->callAction('exportarExcel', data: ['quienes' => $quienes, 'mes' => '2026-08'])
         ->assertHasNoActionErrors()
         ->assertFileDownloaded('PERSONAL-2026-08.xlsx');
+
+    $ruta = tempnam(sys_get_temp_dir(), 'personal').'.xlsx';
+    file_put_contents($ruta, base64_decode($componente->effects['download']['content']));
+    $lector = new XlsxReader;
+    $lector->open($ruta);
+    $hojas = [];
+
+    foreach ($lector->getSheetIterator() as $hoja) {
+        $celdas = [];
+
+        foreach ($hoja->getRowIterator() as $fila) {
+            $celdas = [...$celdas, ...array_map(strval(...), $fila->toArray())];
+        }
+
+        $hojas[$hoja->getName()] = implode(' | ', $celdas);
+    }
+
+    $lector->close();
+    unlink($ruta);
+
+    return $hojas;
+}
+
+it('descarga a todas las personas de la empresa, también las retiradas, o solo las de la tabla', function (): void {
+    $otraEmpresa = Employee::factory()->create(['tenant_id' => Tenant::factory(), 'first_name' => 'Ajeno', 'last_name' => 'De Otra Empresa']);
+    personalUser('talento-humano', $this->tenant);
+
+    expect(hojasDelPersonal('todos')['Personal'])
+        ->toContain($this->operario->last_name)
+        ->toContain($this->retirado->last_name)
+        ->not->toContain($otraEmpresa->last_name)
+        ->and(hojasDelPersonal('tabla')['Personal'])
+        ->toContain($this->operario->last_name)
+        ->not->toContain($this->retirado->last_name);
+});
+
+it('lleva en hojas aparte las novedades, bonificaciones, descuentos y documentos de cada persona', function (): void {
+    $deEl = ['tenant_id' => $this->tenant->id, 'employee_id' => $this->operario->id];
+    EmployeeNovelty::factory()->create([...$deEl, 'type' => NoveltyType::Vacaciones, 'starts_on' => '2026-08-03', 'ends_on' => '2026-08-07', 'reference' => 'ACTA-15']);
+    EmployeeBonus::factory()->create([...$deEl, 'concept' => 'Auxilio de vivienda']);
+    EmployeeDeduction::factory()->create([...$deEl, 'concept' => 'Libranza Comfacasanare']);
+    EmployeeDocument::factory()->create([...$deEl, 'document_type' => EmployeeDocumentType::Contrato, 'title' => 'Contrato firmado 2026']);
+    personalUser('talento-humano', $this->tenant);
+
+    $hojas = hojasDelPersonal('todos');
+
+    expect(array_keys($hojas))->toBe(['Personal', 'Novedades', 'Bonificaciones', 'Descuentos', 'Documentos'])
+        ->and($hojas['Novedades'])->toContain('Fermin Beltran Vergara')->toContain('Vacaciones')->toContain('2026-08-03 | 2026-08-07 | 5 | ACTA-15')
+        ->and($hojas['Bonificaciones'])->toContain('Auxilio de vivienda')
+        ->and($hojas['Descuentos'])->toContain('Libranza Comfacasanare')
+        ->and($hojas['Documentos'])->toContain('Contrato firmado 2026');
+});
+
+it('quien solo puede ver el personal no recibe ni salarios ni las demás hojas', function (): void {
+    EmployeeNovelty::factory()->create(['tenant_id' => $this->tenant->id, 'employee_id' => $this->operario->id]);
+    $user = User::factory()->create(['is_active' => true, 'is_super_admin' => false]);
+    $user->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
+    setPermissionsTeamId($this->tenant->id);
+    $user->givePermissionTo('employees.view');
+    $this->actingAs($user->fresh());
+    Filament::setTenant($this->tenant);
+
+    $hojas = hojasDelPersonal('todos');
+
+    expect(array_keys($hojas))->toBe(['Personal'])
+        ->and($hojas['Personal'])->toContain('Beltran Vergara')->not->toContain('Salario básico')->not->toContain('1750905');
 });
 
 // ── Los dos códigos ──────────────────────────────────────────────────────────
