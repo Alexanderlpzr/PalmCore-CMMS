@@ -43,11 +43,24 @@ class OvertimeByGroupChart extends ChartWidget
         return TableroTalentoHumano::canAccess();
     }
 
+    /**
+     * Las horas por grupo y corte, una sola vez: la gráfica y sus fichas usan las mismas.
+     *
+     * @return array{labels: list<string>, groups: array<string, list<float>>}
+     */
+    private function overtime(): array
+    {
+        return once(function (): array {
+            /** @var Tenant $tenant */
+            $tenant = Filament::getTenant();
+
+            return app(HumanResourcesDashboard::class)->overtimeByGroup($tenant);
+        });
+    }
+
     protected function getData(): array
     {
-        /** @var Tenant $tenant */
-        $tenant = Filament::getTenant();
-        $data = app(HumanResourcesDashboard::class)->overtimeByGroup($tenant);
+        $data = $this->overtime();
         $datasets = [];
 
         foreach (array_values(array_keys($data['groups'])) as $i => $label) {
@@ -78,9 +91,7 @@ class OvertimeByGroupChart extends ChartWidget
 
     public function detalles(): array
     {
-        /** @var Tenant $tenant */
-        $tenant = Filament::getTenant();
-        $data = app(HumanResourcesDashboard::class)->overtimeByGroup($tenant);
+        $data = $this->overtime();
         $horas = fn (float $valor): string => number_format($valor, 1, ',', '.').' h';
 
         return array_map(function (string $label, int $index) use ($data, $horas): array {

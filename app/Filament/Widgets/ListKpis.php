@@ -2,8 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use Carbon\CarbonImmutable;
 use Filament\Widgets\Widget;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 /**
  * La fila de tarjetas que va encima de una lista: lo que dice la tabla en tres o cuatro
@@ -45,6 +48,43 @@ abstract class ListKpis extends Widget
     protected function bars(): ?array
     {
         return null;
+    }
+
+    /**
+     * Los meses de las barras, del más viejo al actual.
+     *
+     * @return Collection<int, CarbonImmutable>
+     */
+    protected function lastMonths(int $count = 6): Collection
+    {
+        return collect(range($count - 1, 0))
+            ->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+    }
+
+    /**
+     * Cuánto hay de cada serie en cada mes, en una sola consulta. Las barras pedían una por
+     * serie y por mes: dieciocho en las órdenes, veinticuatro en las paradas.
+     *
+     * @param  literal-string  $aggregate
+     * @return array<string, array<string, float>> serie => «2026-07» => valor
+     */
+    protected function monthlyTotals(Builder $query, string $dateColumn, string $seriesColumn, string $aggregate = 'count(*)', int $months = 6): array
+    {
+        $first = $this->lastMonths($months)->first();
+        $totals = [];
+
+        $rows = $query
+            ->whereBetween($dateColumn, [$first, CarbonImmutable::now()->endOfMonth()])
+            ->groupByRaw("{$seriesColumn}, to_char({$dateColumn}, 'YYYY-MM')")
+            ->toBase()
+            ->selectRaw("{$seriesColumn} as series, to_char({$dateColumn}, 'YYYY-MM') as period, {$aggregate} as value")
+            ->get();
+
+        foreach ($rows as $row) {
+            $totals[(string) $row->series][$row->period] = (float) $row->value;
+        }
+
+        return $totals;
     }
 
     /**

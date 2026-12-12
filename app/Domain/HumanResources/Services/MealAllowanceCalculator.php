@@ -68,9 +68,10 @@ class MealAllowanceCalculator
             ->whereIn('employee_id', $employeeIds)
             ->between($from->toDateString(), $to->toDateString())
             ->unless($includeUnconfirmed, fn ($query) => $query->confirmed())
+            ->toBase()
             ->get(['employee_id', 'work_date'])
             ->groupBy('employee_id')
-            ->map(fn ($days) => $days->mapWithKeys(fn (AttendanceDay $d): array => [$d->work_date->toDateString() => true])->all());
+            ->map(fn ($days) => $days->mapWithKeys(fn (object $day): array => [substr($day->work_date, 0, 10) => true])->all());
 
         // En la estimación cuenta todo turno del rango, aunque el día no se haya armado
         // todavía: el que sigue adentro no tiene día hasta que marque la salida.
@@ -89,10 +90,12 @@ class MealAllowanceCalculator
                 CarbonImmutable::parse($to->toDateString(), $timezone)->addDays(2)->utc(),
             ])
             ->orderBy('scanned_at')
-            ->get()
+            ->toBase()
+            ->get(['employee_id', 'direction', 'scanned_at'])
             ->groupBy('employee_id');
 
         $result = [];
+        [$firstDate, $lastDate] = [$from->toDateString(), $to->toDateString()];
 
         foreach ($confirmed as $employeeId => $days) {
             $mealsByDay = [];
@@ -101,7 +104,7 @@ class MealAllowanceCalculator
             foreach ($this->sessions($scans[$employeeId] ?? collect(), $timezone, $openUntil) as [$entry, $exit]) {
                 $date = $entry->toDateString();
 
-                if ($includeUnconfirmed ? ($date < $from->toDateString() || $date > $to->toDateString()) : ! isset($days[$date])) {
+                if ($includeUnconfirmed ? ($date < $firstDate || $date > $lastDate) : ! isset($days[$date])) {
                     continue;
                 }
 
@@ -124,7 +127,7 @@ class MealAllowanceCalculator
             foreach ($mealsByDay as $date => $meals) {
                 foreach ($meals as $meal) {
                     $counts[$meal]++;
-                    $amount += $this->priceOf($meal, CarbonImmutable::parse($date), $tenantId);
+                    $amount += $this->priceOn($meal, $date, $tenantId);
                 }
             }
 
@@ -147,9 +150,9 @@ class MealAllowanceCalculator
      */
     public function mealsOf(CarbonImmutable $entry, CarbonImmutable $exit, string $tenantId): array
     {
-        $day = $entry->startOfDay();
-        $nightFrom = $this->value(PayrollParameter::MealNightShiftFrom, $day, $tenantId);
-        $hour = $entry->hour + $entry->minute / 60;
+        $date = $entry->toDateString();
+        $nightFrom = $this->value(PayrollParameter::MealNightShiftFrom, $date, $tenantId);
+        $hour = (int) $entry->format('G') + (int) $entry->format('i') / 60;
         $isNight = $hour >= $nightFrom || $hour < 4;
         // El nocturno que entró pasada la medianoche pertenece a la noche anterior.
         $nightBefore = $isNight && $hour < 4;
@@ -157,7 +160,7 @@ class MealAllowanceCalculator
         $exitAt = $exit->getTimestamp();
         $meals = [];
 
-        foreach ($this->windows($day, $isNight, $nightBefore, $tenantId) as [$meal, $start, $end]) {
+        foreach ($this->windows($entry, $date, $isNight, $nightBefore, $tenantId) as [$meal, $start, $end]) {
             // «Cobijar»: estar trabajando en algún momento de la franja.
             if ($entryAt < $end && $exitAt > $start) {
                 $meals[] = $meal;
@@ -174,14 +177,15 @@ class MealAllowanceCalculator
      *
      * @return list<array{0: string, 1: int, 2: int}>
      */
-    private function windows(CarbonImmutable $day, bool $isNight, bool $nightBefore, string $tenantId): array
+    private function windows(CarbonImmutable $entry, string $date, bool $isNight, bool $nightBefore, string $tenantId): array
     {
-        $key = $tenantId.'|'.$day->toDateString().'|'.(int) $isNight.'|'.(int) $nightBefore;
+        $key = $tenantId.'|'.$date.'|'.(int) $isNight.'|'.(int) $nightBefore;
 
         if (isset($this->windows[$key])) {
             return $this->windows[$key];
         }
 
+        $day = $entry->startOfDay();
         $base = $nightBefore ? $day->subDay() : $day;
         $windows = $isNight
             ? [
@@ -197,11 +201,11 @@ class MealAllowanceCalculator
 
         $result = [];
 
-        foreach ($windows as $meal => [$date, $startKey, $endKey]) {
+        foreach ($windows as $meal => [$mealDay, $startKey, $endKey]) {
             $result[] = [
                 $meal,
-                $date->addMinutes((int) round($this->value($startKey, $day, $tenantId) * 60))->getTimestamp(),
-                $date->addMinutes((int) round($this->value($endKey, $day, $tenantId) * 60))->getTimestamp(),
+                $mealDay->addMinutes((int) round($this->value($startKey, $date, $tenantId) * 60))->getTimestamp(),
+                $mealDay->addMinutes((int) round($this->value($endKey, $date, $tenantId) * 60))->getTimestamp(),
             ];
         }
 
@@ -221,9 +225,9 @@ class MealAllowanceCalculator
         $open = null;
 
         foreach ($scans as $scan) {
-            $at = CarbonImmutable::instance($scan->scanned_at)->setTimezone($timezone);
+            $at = AttendanceScan::plantTime($scan->scanned_at, $timezone);
 
-            if ($scan->direction === AttendanceDirection::Entrada) {
+            if ($scan->direction === AttendanceDirection::Entrada->value) {
                 $open = $at;
 
                 continue;
@@ -246,13 +250,13 @@ class MealAllowanceCalculator
      * Lo que vale una comida ese día: las meriendas (de día y de noche) tienen su propio
      * valor; desayuno, almuerzo y cena, el de comida principal.
      */
-    public function priceOf(string $meal, CarbonImmutable $on, string $tenantId): float
+    private function priceOn(string $meal, string $date, string $tenantId): float
     {
-        return $this->value(in_array($meal, self::SNACKS, true) ? PayrollParameter::MealSnackValue : PayrollParameter::MealAllowanceValue, $on, $tenantId);
+        return $this->value(in_array($meal, self::SNACKS, true) ? PayrollParameter::MealSnackValue : PayrollParameter::MealAllowanceValue, $date, $tenantId);
     }
 
-    private function value(PayrollParameter $parameter, CarbonImmutable $on, string $tenantId): float
+    private function value(PayrollParameter $parameter, string $date, string $tenantId): float
     {
-        return $this->parameters->valueOrDefault($parameter, $on, $tenantId, $parameter->seedValue());
+        return $this->parameters->valueOrDefaultOn($parameter, $date, $tenantId, $parameter->seedValue());
     }
 }

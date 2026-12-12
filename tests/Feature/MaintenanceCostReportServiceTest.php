@@ -7,6 +7,7 @@ use App\Models\MaintenanceBudget;
 use App\Models\Plant;
 use App\Models\Tenant;
 use App\Models\WorkOrder;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
     $this->service = app(MaintenanceCostReportService::class);
@@ -166,4 +167,27 @@ it('never counts spend from another plant or tenant', function (): void {
     $report = $this->service->monthlyReport($this->tenant->id, $this->plant->id, (int) now()->year, (int) now()->month);
 
     expect($report['total'])->toBe(100.0);
+});
+
+// ── Varios meses de una vez ───────────────────────────────────────────────────
+
+it('adds up several months in one go, each with its own budget', function (): void {
+    completedWo(['completed_at' => '2025-12-31 23:59:00', 'work_order_type' => WorkOrderType::Corrective, 'actual_cost_labor' => 100.10, 'actual_cost_parts' => 0]);
+    completedWo(['completed_at' => '2026-01-01 00:00:00', 'work_order_type' => WorkOrderType::Preventive, 'actual_cost_labor' => 0, 'actual_cost_parts' => 40]);
+    completedWo(['completed_at' => '2026-01-20 08:00:00', 'work_order_type' => WorkOrderType::Emergency, 'actual_cost_labor' => 60, 'actual_cost_parts' => 0]);
+    completedWo(['completed_at' => '2026-03-02 08:00:00', 'actual_cost_labor' => 999, 'actual_cost_parts' => 0]);
+    MaintenanceBudget::factory()->create(['tenant_id' => $this->tenant->id, 'plant_id' => $this->plant->id, 'year' => 2026, 'month' => 1, 'amount' => 80]);
+    DB::enableQueryLog();
+
+    $reports = $this->service->monthlyReports($this->tenant->id, $this->plant->id, 2025, 12, 3);
+
+    expect(DB::getQueryLog())->toHaveCount(2)
+        ->and(array_keys($reports))->toBe(['2025-12', '2026-01', '2026-02'])
+        ->and($reports['2025-12']['total'])->toBe(100.10)
+        ->and($reports['2025-12']['budget'])->toBeNull()
+        ->and($reports['2026-01']['by_type'])->toBe(['corrective' => 60.0, 'preventive' => 40.0, 'predictive' => 0.0, 'other' => 0.0])
+        ->and($reports['2026-01']['work_order_count'])->toBe(2)
+        ->and($reports['2026-01']['is_over_budget'])->toBeTrue()
+        ->and($reports['2026-02']['total'])->toBe(0.0)
+        ->and($reports['2026-01'])->toBe($this->service->monthlyReport($this->tenant->id, $this->plant->id, 2026, 1));
 });

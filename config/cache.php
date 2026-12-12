@@ -97,11 +97,13 @@ return [
             'driver' => 'octane',
         ],
 
+        // La de producción (deploy/docker-compose.yml): Redis y, si se cae, la base de datos,
+        // para que una caída de Redis no tumbe el sistema. El tablero de salud lo avisa.
         'failover' => [
             'driver' => 'failover',
             'stores' => [
+                'redis',
                 'database',
-                'array',
             ],
         ],
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\HumanResources\Enums\AttendanceDirection;
 use App\Domain\Shared\Concerns\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Database\Factories\AttendanceScanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,6 +90,16 @@ class AttendanceScan extends Model
     public function isEntry(): bool
     {
         return $this->direction === AttendanceDirection::Entrada;
+    }
+
+    /**
+     * La hora de una marca, como viene de la base, en la hora de la planta. Para los
+     * informes que leen las marcas con `toBase()`: un mes trae miles y armar un modelo por
+     * cada una tardaba ocho veces más que la consulta.
+     */
+    public static function plantTime(string $scannedAt, string $timezone): CarbonImmutable
+    {
+        return CarbonImmutable::parse($scannedAt)->setTimezone($timezone);
     }
 
     public function isVoided(): bool

@@ -25,7 +25,8 @@ class ManufacturerInfolist
                             ->placeholder('—'),
                         TextEntry::make('website')
                             ->label('Sitio web')
-                            ->url()
+                            ->url(fn (?string $state): ?string => $state)
+                            ->openUrlInNewTab()
                             ->placeholder('—'),
                     ]),
 

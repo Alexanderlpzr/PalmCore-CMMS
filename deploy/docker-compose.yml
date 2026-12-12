@@ -16,6 +16,13 @@ services:
     env_file:
       - ../.env.production
 
+    # La caché va a Redis, con la base de datos de respaldo (config/cache.php). El
+    # .env.production no la nombraba y caía en la base: cada consulta de caché era una
+    # consulta SQL y Redis llevaba meses encendido sin un solo uso. Las sesiones siguen en
+    # la base a propósito: cambiar una contraseña cierra las demás borrándolas de ahí.
+    environment:
+      CACHE_STORE: failover
+
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,7 +66,8 @@ services:
 
     restart: unless-stopped
 
-    command: redis-server --appendonly yes
+    # Con tope: la caché nunca le quita memoria al resto del servidor (2 GB en total).
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru
 
     volumes:
       - redis_data:/data

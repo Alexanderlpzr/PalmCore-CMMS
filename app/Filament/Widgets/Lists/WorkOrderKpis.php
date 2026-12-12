@@ -59,13 +59,11 @@ class WorkOrderKpis extends ListKpis
 
     protected function bars(): ?array
     {
-        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+        $months = $this->lastMonths();
+        $created = $this->monthlyTotals(WorkOrder::query(), 'created_at', 'work_order_type');
         $corrective = [WorkOrderType::Corrective->value, WorkOrderType::Emergency->value];
         $preventive = [WorkOrderType::Preventive->value, WorkOrderType::Predictive->value];
-        $count = fn (CarbonImmutable $m, array $types): int => WorkOrder::query()
-            ->whereIn('work_order_type', $types)
-            ->whereBetween('created_at', [$m, $m->endOfMonth()])
-            ->count();
+        $count = fn (CarbonImmutable $m, array $types): int => (int) array_sum(array_map(fn (string $type): float => $created[$type][$m->format('Y-m')] ?? 0, $types));
 
         return [
             'title' => 'OT creadas por mes',

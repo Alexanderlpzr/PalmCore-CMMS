@@ -52,6 +52,7 @@ use App\Observers\WorkOrderObserver;
 use App\Observers\WorkOrderPartObserver;
 use App\Security\SsrfValidator;
 use App\Support\BackNavigation;
+use App\Support\Permissions\IndexedPermissionRegistrar;
 use Carbon\CarbonImmutable;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
@@ -85,6 +86,7 @@ use Livewire\Livewire;
 use Sentry\Breadcrumb;
 use Sentry\Event;
 use Sentry\EventHint;
+use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -105,6 +107,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Los permisos se buscan por nombre en un índice, no recorriéndolos todos. Va aquí y no
+        // en register(): la librería registra el suyo al arrancar y pisaría el nuestro.
+        $this->app->singleton(PermissionRegistrar::class, IndexedPermissionRegistrar::class);
+
         $this->configureDefaults();
         $this->configureModels();
         $this->configurePostgres();

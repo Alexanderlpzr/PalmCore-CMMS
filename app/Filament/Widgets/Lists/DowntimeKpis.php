@@ -60,7 +60,8 @@ class DowntimeKpis extends ListKpis
 
     protected function bars(): ?array
     {
-        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+        $months = $this->lastMonths();
+        $minutes = $this->monthlyTotals(EquipmentDowntimeEvent::query(), 'started_at', 'reported_type', 'sum(duration_minutes)');
         $colors = [
             ReportedStoppageType::Maintenance->value => '#dc2626',
             ReportedStoppageType::Operational->value => '#f59e0b',
@@ -74,10 +75,7 @@ class DowntimeKpis extends ListKpis
             'series' => collect(ReportedStoppageType::cases())->map(fn (ReportedStoppageType $type): array => [
                 'label' => $type->label(),
                 'color' => $colors[$type->value] ?? '#94a3b8',
-                'values' => $months->map(fn (CarbonImmutable $m): float => round((float) EquipmentDowntimeEvent::query()
-                    ->where('reported_type', $type->value)
-                    ->whereBetween('started_at', [$m, $m->endOfMonth()])
-                    ->sum('duration_minutes') / 60, 1))->all(),
+                'values' => $months->map(fn (CarbonImmutable $m): float => round(($minutes[$type->value][$m->format('Y-m')] ?? 0) / 60, 1))->all(),
             ])->all(),
         ];
     }

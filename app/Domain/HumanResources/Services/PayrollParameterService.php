@@ -45,29 +45,31 @@ class PayrollParameterService
      */
     public function valueOn(PayrollParameter $parameter, CarbonInterface $date, string $tenantId): float
     {
-        $key = $tenantId.'|'.$parameter->value.'|'.$date->toDateString();
+        return $this->lookUp($parameter, $date->toDateString(), $tenantId)
+            ?? throw PayrollParameterException::missing($parameter, $date);
+    }
 
-        if (array_key_exists($key, $this->cache)) {
-            return $this->cache[$key];
+    /** El valor que regía ese día, o null si no hay vigencia cargada. */
+    private function lookUp(PayrollParameter $parameter, string $day, string $tenantId): ?float
+    {
+        $known = $this->cache[$tenantId][$parameter->value] ?? [];
+
+        if (array_key_exists($day, $known)) {
+            return $known[$day];
         }
 
-        // La más reciente que rige ese día, como `effectiveOn()` ordenado por la fecha de inicio.
-        $day = $date->toDateString();
         $value = null;
 
+        // La más reciente que rige ese día, como `effectiveOn()` ordenado por la fecha de inicio.
         foreach ($this->versionsOf($tenantId)[$parameter->value] ?? [] as $version) {
             if ($version['from'] <= $day && ($version['to'] === null || $version['to'] >= $day)) {
-                $value = $version['value'];
+                $value = (float) $version['value'];
 
                 break;
             }
         }
 
-        if ($value === null) {
-            throw PayrollParameterException::missing($parameter, $date);
-        }
-
-        return $this->cache[$key] = (float) $value;
+        return $this->cache[$tenantId][$parameter->value][$day] = $value;
     }
 
     /**
@@ -99,11 +101,16 @@ class PayrollParameterService
      */
     public function valueOrDefault(PayrollParameter $parameter, CarbonInterface $date, string $tenantId, float $default = 0.0): float
     {
-        try {
-            return $this->valueOn($parameter, $date, $tenantId);
-        } catch (PayrollParameterException) {
-            return $default;
-        }
+        return $this->valueOrDefaultOn($parameter, $date->toDateString(), $tenantId, $default);
+    }
+
+    /**
+     * Lo mismo, con el día ya escrito («2026-10-15»). Para los informes que preguntan miles
+     * de veces: armar un objeto de fecha para cada pregunta era lo que más tardaba.
+     */
+    public function valueOrDefaultOn(PayrollParameter $parameter, string $day, string $tenantId, float $default = 0.0): float
+    {
+        return $this->lookUp($parameter, $day, $tenantId) ?? $default;
     }
 
     /** ¿La regla está prendida en esa fecha? */

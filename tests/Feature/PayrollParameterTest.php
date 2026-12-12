@@ -132,3 +132,16 @@ it('mantiene separadas las vigencias de cada empresa', function (): void {
     expect($service->valueOn(PayrollParameter::Smlmv, Carbon::parse('2026-08-31'), $uno->id))->toBe(1750905.0)
         ->and($service->valueOn(PayrollParameter::Smlmv, Carbon::parse('2026-08-31'), $otro->id))->toBe(1300000.0);
 });
+
+it('el parámetro que faltaba se ve apenas se carga', function (): void {
+    $tenant = Tenant::factory()->create();
+    $service = payrollService();
+
+    // La primera pregunta no encuentra nada; que se recuerde no puede dejarlo así.
+    expect($service->valueOrDefaultOn(PayrollParameter::MealAllowanceValue, '2026-03-15', $tenant->id, 7.0))->toBe(7.0);
+
+    $service->setValue(PayrollParameter::MealAllowanceValue, 9_500, Carbon::parse('2026-01-01'), $tenant->id);
+
+    expect($service->valueOrDefaultOn(PayrollParameter::MealAllowanceValue, '2026-03-15', $tenant->id, 7.0))->toBe(9_500.0)
+        ->and($service->valueOrDefault(PayrollParameter::MealAllowanceValue, Carbon::parse('2026-03-15'), $tenant->id))->toBe(9_500.0);
+});

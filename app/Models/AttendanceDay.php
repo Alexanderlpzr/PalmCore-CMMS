@@ -106,15 +106,30 @@ class AttendanceDay extends Model
     public function hours(): ClassifiedHours
     {
         return new ClassifiedHours(
-            ordinary: (float) $this->ordinary_hours,
-            nightSurcharge: (float) $this->night_surcharge_hours,
-            sundaySurcharge: (float) $this->sunday_surcharge_hours,
-            nightSundaySurcharge: (float) $this->night_sunday_surcharge_hours,
-            overtimeDay: (float) $this->overtime_day_hours,
-            overtimeNight: (float) $this->overtime_night_hours,
-            overtimeSundayDay: (float) $this->overtime_sunday_day_hours,
-            overtimeSundayNight: (float) $this->overtime_sunday_night_hours,
+            ordinary: $this->hoursIn('ordinary_hours'),
+            nightSurcharge: $this->hoursIn('night_surcharge_hours'),
+            sundaySurcharge: $this->hoursIn('sunday_surcharge_hours'),
+            nightSundaySurcharge: $this->hoursIn('night_sunday_surcharge_hours'),
+            overtimeDay: $this->hoursIn('overtime_day_hours'),
+            overtimeNight: $this->hoursIn('overtime_night_hours'),
+            overtimeSundayDay: $this->hoursIn('overtime_sunday_day_hours'),
+            overtimeSundayNight: $this->hoursIn('overtime_sunday_night_hours'),
         );
+    }
+
+    /**
+     * Las horas de una columna como número, con los mismos cuatro decimales del `cast` pero
+     * sin pasar por él: un informe del mes lee ocho columnas de más de mil días.
+     */
+    private function hoursIn(string $column): float
+    {
+        return round((float) ($this->attributes[$column] ?? 0), 4);
+    }
+
+    /** El día como texto («2026-10-15»), sin armar un objeto de fecha. */
+    public function workDateString(): string
+    {
+        return substr((string) $this->attributes['work_date'], 0, 10);
     }
 
     /** ¿Talento humano ajustó sus horas a mano? Entonces el reloj no las recalcula. */
@@ -137,7 +152,7 @@ class AttendanceDay extends Model
      */
     public function jornal(): int
     {
-        return $this->worked_hours > 0 ? 1 : 0;
+        return $this->hoursIn('worked_hours') > 0 ? 1 : 0;
     }
 
     // ── Casts ─────────────────────────────────────────────────────────────────

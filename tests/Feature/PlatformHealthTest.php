@@ -61,6 +61,29 @@ it('reports the scheduler as healthy while it keeps beating', function (): void 
         ->toBe(HealthStatus::Ok);
 });
 
+it('keeps the cache working on its backup when the main store is down, and says so', function (): void {
+    config([
+        'cache.default' => 'failover',
+        'cache.stores.caida' => ['driver' => 'database', 'connection' => 'no-existe', 'table' => 'cache'],
+        'cache.stores.failover.stores' => ['caida', 'database'],
+    ]);
+
+    Cache::put('algo', 'guardado', 60);
+    Cache::tags(['grupo'])->put('otra', 'con etiqueta', 60);
+
+    expect(Cache::get('algo'))->toBe('guardado')
+        ->and(Cache::tags(['grupo'])->get('otra'))->toBe('con etiqueta');
+
+    $cache = collect($this->health->checks())->firstWhere('key', 'cache');
+    expect($cache['status'])->toBe(HealthStatus::Warning)
+        ->and($cache['detail'])->toContain('caida');
+
+    config(['cache.stores.failover.stores' => ['database']]);
+    Cache::forgetDriver('failover');
+
+    expect(collect($this->health->checks())->firstWhere('key', 'cache')['status'])->toBe(HealthStatus::Ok);
+});
+
 it('raises a critical check when a job failed in the last day', function (): void {
     DB::table('failed_jobs')->insert([
         'uuid' => (string) Str::uuid(),

@@ -42,42 +42,79 @@ class MaintenanceCostReportService
      */
     public function monthlyReport(string $tenantId, string $plantId, int $year, int $month): array
     {
-        $workOrders = $this->completedWorkOrders($tenantId, $plantId, $year, $month);
+        return array_values($this->monthlyReports($tenantId, $plantId, $year, $month))[0];
+    }
 
-        $labor = $this->sumComponent($workOrders, 'actual_cost_labor');
-        $parts = $this->sumComponent($workOrders, 'actual_cost_parts');
-        $consumables = $this->sumComponent($workOrders, 'actual_cost_consumables');
-        $external = $this->sumComponent($workOrders, 'actual_cost_external');
-        $total = round($labor + $parts + $consumables + $external, 2);
+    /**
+     * El mismo informe de varios meses seguidos, sumado por la base en una sola consulta: un
+     * tablero del año pedía doce veces las órdenes completas solo para sumarlas.
+     *
+     * @return array<string, array<string, mixed>> «2026-07» => lo que devuelve `monthlyReport()`
+     */
+    public function monthlyReports(string $tenantId, string $plantId, int $year, int $month, int $months = 1): array
+    {
+        $first = Carbon::create($year, $month, 1)->startOfMonth();
+        $last = $first->copy()->addMonths($months - 1)->endOfMonth();
 
-        $budget = MaintenanceBudget::withoutGlobalScopes()
+        $costs = WorkOrder::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)
             ->where('plant_id', $plantId)
-            ->where('year', $year)
-            ->where('month', $month)
-            ->value('amount');
+            ->whereNull('deleted_at')
+            ->whereBetween('completed_at', [$first, $last])
+            ->groupByRaw("to_char(completed_at, 'YYYY-MM'), work_order_type")
+            ->toBase()
+            ->selectRaw("to_char(completed_at, 'YYYY-MM') as period, work_order_type, count(*) as orders")
+            ->selectRaw('coalesce(sum(actual_cost_labor), 0) as labor, coalesce(sum(actual_cost_parts), 0) as parts')
+            ->selectRaw('coalesce(sum(actual_cost_consumables), 0) as consumables, coalesce(sum(actual_cost_external), 0) as external')
+            ->get()
+            ->groupBy('period');
 
-        $budgetAmount = $budget !== null ? (float) $budget : null;
-        $remaining = $budgetAmount !== null ? round($budgetAmount - $total, 2) : null;
-        $percentUsed = $budgetAmount !== null && $budgetAmount > 0
-            ? round($total / $budgetAmount * 100, 1)
-            : null;
+        $budgets = MaintenanceBudget::withoutGlobalScopes()
+            ->where('tenant_id', $tenantId)
+            ->where('plant_id', $plantId)
+            ->whereRaw('year * 12 + month between ? and ?', [$first->year * 12 + $first->month, $last->year * 12 + $last->month])
+            ->get(['year', 'month', 'amount'])
+            ->keyBy(fn (MaintenanceBudget $budget): string => sprintf('%04d-%02d', $budget->year, $budget->month));
+
+        $reports = [];
+
+        for ($i = 0; $i < $months; $i++) {
+            $date = $first->copy()->addMonths($i);
+            $period = $date->format('Y-m');
+            $amount = $budgets->get($period)?->amount;
+            $reports[$period] = $this->report($date, $costs->get($period, collect()), $amount === null ? null : (float) $amount);
+        }
+
+        return $reports;
+    }
+
+    /**
+     * @param  Collection<int, object>  $costs  las sumas del mes, un renglón por tipo de orden
+     * @return array<string, mixed>
+     */
+    private function report(Carbon $month, Collection $costs, ?float $budget): array
+    {
+        $labor = round((float) $costs->sum('labor'), 2);
+        $parts = round((float) $costs->sum('parts'), 2);
+        $consumables = round((float) $costs->sum('consumables'), 2);
+        $external = round((float) $costs->sum('external'), 2);
+        $total = round($labor + $parts + $consumables + $external, 2);
 
         return [
-            'year' => $year,
-            'month' => $month,
-            'period_label' => sprintf('%04d-%02d', $year, $month),
-            'work_order_count' => $workOrders->count(),
+            'year' => $month->year,
+            'month' => $month->month,
+            'period_label' => $month->format('Y-m'),
+            'work_order_count' => (int) $costs->sum('orders'),
             'total' => $total,
             'labor' => $labor,
             'parts' => $parts,
             'consumables' => $consumables,
             'external' => $external,
-            'by_type' => $this->byType($workOrders),
-            'budget' => $budgetAmount,
-            'remaining' => $remaining,
-            'percent_used' => $percentUsed,
-            'is_over_budget' => $budgetAmount !== null && $total > $budgetAmount,
+            'by_type' => $this->byType($costs),
+            'budget' => $budget,
+            'remaining' => $budget !== null ? round($budget - $total, 2) : null,
+            'percent_used' => $budget !== null && $budget > 0 ? round($total / $budget * 100, 1) : null,
+            'is_over_budget' => $budget !== null && $total > $budget,
         ];
     }
 
@@ -104,35 +141,24 @@ class MaintenanceCostReportService
     }
 
     /**
-     * @param  Collection<int, WorkOrder>  $workOrders
-     */
-    private function sumComponent(Collection $workOrders, string $column): float
-    {
-        return round((float) $workOrders->sum(fn (WorkOrder $wo): float => (float) ($wo->{$column} ?? 0)), 2);
-    }
-
-    /**
-     * @param  Collection<int, WorkOrder>  $workOrders
+     * @param  Collection<int, object>  $costs
      * @return array{corrective: float, preventive: float, predictive: float, other: float}
      */
-    private function byType(Collection $workOrders): array
+    private function byType(Collection $costs): array
     {
         $buckets = ['corrective' => 0.0, 'preventive' => 0.0, 'predictive' => 0.0, 'other' => 0.0];
 
-        foreach ($workOrders as $wo) {
+        foreach ($costs as $row) {
             // Una emergencia es un correctivo que no pudo esperar: cuenta en el
             // mismo balde para no partir el gasto reactivo en dos líneas.
-            $bucket = match ($wo->work_order_type) {
+            $bucket = match (WorkOrderType::tryFrom((string) $row->work_order_type)) {
                 WorkOrderType::Corrective, WorkOrderType::Emergency => 'corrective',
                 WorkOrderType::Preventive => 'preventive',
                 WorkOrderType::Predictive => 'predictive',
                 default => 'other',
             };
 
-            $buckets[$bucket] += (float) ($wo->actual_cost_labor ?? 0)
-                + (float) ($wo->actual_cost_parts ?? 0)
-                + (float) ($wo->actual_cost_consumables ?? 0)
-                + (float) ($wo->actual_cost_external ?? 0);
+            $buckets[$bucket] += (float) $row->labor + (float) $row->parts + (float) $row->consumables + (float) $row->external;
         }
 
         return array_map(fn (float $v): float => round($v, 2), $buckets);

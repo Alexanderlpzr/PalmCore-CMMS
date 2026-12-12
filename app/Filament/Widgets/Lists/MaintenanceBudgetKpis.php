@@ -8,6 +8,7 @@ use App\Filament\Widgets\ListKpis;
 use App\Models\Plant;
 use App\Support\FrondaPalette;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * Encima de los presupuestos: el del mes en curso —asignado, gastado, lo que queda y el
@@ -16,6 +17,12 @@ use Carbon\CarbonImmutable;
  */
 class MaintenanceBudgetKpis extends ListKpis
 {
+    /** @var array<string, array{budget: float, spent: float}> el mes en curso va en la tarjeta y en las barras */
+    private array $totalsByMonth = [];
+
+    /** @var Collection<int, Plant>|null */
+    private ?Collection $plants = null;
+
     protected function kpis(): array
     {
         $month = $this->monthTotals(CarbonImmutable::now()->startOfMonth());
@@ -68,7 +75,7 @@ class MaintenanceBudgetKpis extends ListKpis
 
     protected function bars(): ?array
     {
-        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+        $months = $this->lastMonths();
         $totals = $months->map(fn (CarbonImmutable $m): array => $this->monthTotals($m));
 
         return [
@@ -85,17 +92,24 @@ class MaintenanceBudgetKpis extends ListKpis
     /** @return array{budget: float, spent: float} */
     private function monthTotals(CarbonImmutable $month): array
     {
+        $key = $month->format('Y-m');
+
+        if (isset($this->totalsByMonth[$key])) {
+            return $this->totalsByMonth[$key];
+        }
+
         $service = app(BudgetTrackingService::class);
+        $this->plants ??= Plant::query()->get();
         $budget = 0.0;
         $spent = 0.0;
 
-        foreach (Plant::query()->get() as $plant) {
+        foreach ($this->plants as $plant) {
             $report = $service->monthlyReport($plant, $month->year, $month->month);
             $budget += (float) ($report['budget'] ?? 0);
             $spent += (float) $report['total'];
         }
 
-        return ['budget' => $budget, 'spent' => $spent];
+        return $this->totalsByMonth[$key] = ['budget' => $budget, 'spent' => $spent];
     }
 
     protected function listUrl(array $parameters = []): string

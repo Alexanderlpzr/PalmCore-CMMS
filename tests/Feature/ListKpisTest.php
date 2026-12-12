@@ -2,7 +2,9 @@
 
 use App\Domain\Assets\Enums\EquipmentCriticality;
 use App\Domain\Assets\Enums\EquipmentStatus;
+use App\Domain\Assets\Enums\ReportedStoppageType;
 use App\Domain\Inventory\Enums\PurchaseOrderStatus;
+use App\Domain\Maintenance\Enums\WorkOrderType;
 use App\Filament\Resources\Alerts\Alert\Pages\ListAlerts;
 use App\Filament\Resources\AttendanceDays\Pages\ListAttendanceDays;
 use App\Filament\Resources\AttendanceScans\Pages\ListAttendanceScans;
@@ -40,13 +42,16 @@ use App\Filament\Widgets\Lists\WorkOrderKpis;
 use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\Area;
 use App\Models\Equipment;
+use App\Models\EquipmentDowntimeEvent;
 use App\Models\Plant;
 use App\Models\PurchaseOrder;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WorkOrder;
+use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 /*
@@ -124,4 +129,33 @@ it('filters the equipment without an active preventive plan', function (): void 
     Livewire::test(ListEquipment::class)
         ->filterTable('sin_plan', true)
         ->assertCanSeeTableRecords([$this->equipo]);
+});
+
+it('draws the bars of the last six months with one query for all the series', function (): void {
+    $orden = fn (WorkOrderType $type, string $at): WorkOrder => WorkOrder::factory()->create([
+        'tenant_id' => $this->tenant->id, 'equipment_id' => $this->equipo->id, 'work_order_type' => $type, 'created_at' => $at,
+    ]);
+    $orden(WorkOrderType::Corrective, '2026-10-02 08:00');
+    $orden(WorkOrderType::Emergency, '2026-10-16 09:00');
+    $orden(WorkOrderType::Preventive, '2026-05-01 00:00');
+    // Un mes antes de la primera barra: no cuenta.
+    $orden(WorkOrderType::Preventive, '2026-04-30 23:59');
+
+    $paro = fn (ReportedStoppageType $type, string $at, int $minutes): EquipmentDowntimeEvent => EquipmentDowntimeEvent::factory()->create([
+        'tenant_id' => $this->tenant->id, 'equipment_id' => $this->equipo->id, 'reported_type' => $type,
+        'started_at' => $at, 'ended_at' => CarbonImmutable::parse($at)->addMinutes($minutes), 'duration_minutes' => $minutes,
+    ]);
+    $paro(ReportedStoppageType::Maintenance, '2026-09-10 08:00', 90);
+    $paro(ReportedStoppageType::Maintenance, '2026-09-11 08:00', 60);
+
+    $series = fn (string $widget): array => collect(Livewire::test($widget)->viewData('bars')['series'])->pluck('values', 'label')->all();
+    $ordenes = $series(WorkOrderKpis::class);
+
+    expect($ordenes['Correctivas'])->toEqual([0, 0, 0, 0, 0, 2])
+        ->and($ordenes['Preventivas'])->toEqual([1, 0, 0, 0, 0, 0])
+        ->and($series(DowntimeKpis::class)[ReportedStoppageType::Maintenance->label()])->toEqual([0, 0, 0, 0, 2.5, 0]);
+
+    DB::enableQueryLog();
+    Livewire::test(DowntimeKpis::class);
+    expect(collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'reported_type')))->toHaveCount(1);
 });

@@ -71,10 +71,10 @@ beforeEach(function (): void {
         'totals' => ['people' => 40, 'jornal' => 100_000_000.0, 'novelties' => 0.0, 'surcharges' => 20_000_000.0, 'overtime' => 20_000_000.0, 'meals' => 10_000_000.0, 'total' => 150_000_000.0],
         'estimated' => false,
     ]));
-    $this->mock(MaintenanceCostReportService::class, fn ($mock) => $mock->shouldReceive('monthlyReport')->andReturn([
-        'total' => 50_000_000.0, 'labor' => 20_000_000.0, 'parts' => 25_000_000.0, 'consumables' => 5_000_000.0, 'external' => 0.0,
+    $this->mock(MaintenanceCostReportService::class, fn ($mock) => $mock->shouldReceive('monthlyReports')->andReturn(array_map(fn (int $month): array => [
+        'month' => $month, 'total' => 50_000_000.0, 'labor' => 20_000_000.0, 'parts' => 25_000_000.0, 'consumables' => 5_000_000.0, 'external' => 0.0,
         'budget' => 60_000_000.0, 'work_order_count' => 12,
-    ]));
+    ], range(1, 12))));
 });
 
 it('adds personnel and maintenance per tonne processed, for the month and the year', function (): void {

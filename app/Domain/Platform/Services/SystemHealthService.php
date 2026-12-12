@@ -102,6 +102,10 @@ class SystemHealthService
             Cache::put($probe, 1, 10);
             $alive = Cache::get($probe) === 1;
 
+            if ($alive && ($down = $this->cacheOnBackup($probe)) !== null) {
+                return $this->check('cache', 'Caché', HealthStatus::Warning, 'Con el respaldo', $down);
+            }
+
             return $this->check(
                 'cache',
                 'Caché',
@@ -110,6 +114,27 @@ class SystemHealthService
             );
         } catch (Throwable $e) {
             return $this->check('cache', 'Caché', HealthStatus::Critical, 'Sin conexión', $e->getMessage());
+        }
+    }
+
+    /**
+     * La caché de producción tiene respaldo: si Redis se cae, sigue con la base de datos y
+     * nadie lo nota, salvo en que va más lenta. Aquí se nota. Null si la principal responde.
+     */
+    private function cacheOnBackup(string $probe): ?string
+    {
+        if (config('cache.stores.'.config('cache.default').'.driver') !== 'failover') {
+            return null;
+        }
+
+        $primary = config('cache.stores.'.config('cache.default').'.stores')[0];
+
+        try {
+            Cache::store($primary)->put($probe, 1, 10);
+
+            return null;
+        } catch (Throwable $e) {
+            return "«{$primary}» no responde: {$e->getMessage()}";
         }
     }
 

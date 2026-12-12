@@ -128,18 +128,18 @@ class DashboardSummaryWidget extends Widget
      */
     private function cost(string $tenantId, string $plantId, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $service = app(MaintenanceCostReportService::class);
-        $total = 0.0;
-        $orders = 0;
-        $month = $from->startOfMonth();
+        $months = min(12, max(0, ($to->year - $from->year) * 12 + $to->month - $from->month + 1));
 
-        for ($i = 0; $i < 12 && $month->lte($to); $i++, $month = $month->addMonth()) {
-            $report = $service->monthlyReport($tenantId, $plantId, $month->year, $month->month);
-            $total += (float) $report['total'];
-            $orders += (int) $report['work_order_count'];
+        if ($months === 0) {
+            return ['total' => 0.0, 'orders' => 0];
         }
 
-        return ['total' => $total, 'orders' => $orders];
+        $reports = app(MaintenanceCostReportService::class)->monthlyReports($tenantId, $plantId, $from->year, $from->month, $months);
+
+        return [
+            'total' => (float) array_sum(array_column($reports, 'total')),
+            'orders' => (int) array_sum(array_column($reports, 'work_order_count')),
+        ];
     }
 
     private function plant(string $tenantId): ?Plant

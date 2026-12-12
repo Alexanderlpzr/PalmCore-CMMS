@@ -70,7 +70,8 @@ class AlertKpis extends ListKpis
 
     protected function bars(): ?array
     {
-        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+        $months = $this->lastMonths();
+        $created = $this->monthlyTotals($this->alerts(), 'created_at', 'severity');
         $colors = [
             AlertSeverity::Critical->value => '#dc2626',
             AlertSeverity::Warning->value => '#f59e0b',
@@ -83,10 +84,7 @@ class AlertKpis extends ListKpis
             'series' => collect(AlertSeverity::cases())->map(fn (AlertSeverity $severity): array => [
                 'label' => $severity->label(),
                 'color' => $colors[$severity->value] ?? '#94a3b8',
-                'values' => $months->map(fn (CarbonImmutable $m): int => $this->alerts()
-                    ->where('severity', $severity->value)
-                    ->whereBetween('created_at', [$m, $m->endOfMonth()])
-                    ->count())->all(),
+                'values' => $months->map(fn (CarbonImmutable $m): int => (int) ($created[$severity->value][$m->format('Y-m')] ?? 0))->all(),
             ])->all(),
         ];
     }

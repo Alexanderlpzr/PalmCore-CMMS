@@ -343,7 +343,7 @@ class HoursFactorReport
             }
 
             $supported[$employee->id] = true;
-            $hourValue = (float) $employee->base_salary / ($this->parameter(PayrollParameter::MonthlyHoursDivisor, $day->work_date, $tenantId) ?: 1);
+            $hourValue = (float) $employee->base_salary / ($this->parameter(PayrollParameter::MonthlyHoursDivisor, $day->workDateString(), $tenantId) ?: 1);
 
             foreach ($day->hours()->paidBuckets() as $bucket => $paid) {
                 if ($paid['hours'] <= 0) {
@@ -351,7 +351,7 @@ class HoursFactorReport
                 }
 
                 $kind = in_array($bucket, self::SURCHARGES, true) ? 'surcharge' : 'overtime';
-                $amount = $paid['hours'] * $hourValue * $this->parameter($paid['parameter'], $day->work_date, $tenantId);
+                $amount = $paid['hours'] * $hourValue * $this->parameter($paid['parameter'], $day->workDateString(), $tenantId);
 
                 $rows[$group]["{$kind}_hours"] -= $paid['hours'];
                 $rows[$group]["{$kind}_amount"] -= $amount;
@@ -364,9 +364,9 @@ class HoursFactorReport
     }
 
     /** Como el tablero de costo de personal: con el valor de siembra si falta la vigencia. */
-    private function parameter(PayrollParameter $parameter, CarbonInterface $day, string $tenantId): float
+    private function parameter(PayrollParameter $parameter, string $date, string $tenantId): float
     {
-        return $this->parameters->valueOrDefault($parameter, CarbonImmutable::instance($day), $tenantId, $parameter->seedValue()) ?: $parameter->seedValue();
+        return $this->parameters->valueOrDefaultOn($parameter, $date, $tenantId, $parameter->seedValue()) ?: $parameter->seedValue();
     }
 
     /**

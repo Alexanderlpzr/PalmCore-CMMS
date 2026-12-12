@@ -118,10 +118,12 @@ class LaborCostReport
             ->get()
             ->keyBy('id');
 
+        // Los días del rango, escritos una sola vez: se recorren por cada trabajador.
+        $dates = $this->datesBetween($from, $to);
         $rows = [];
 
         foreach ($employees as $employee) {
-            $rows[$employee->id] = $this->emptyRow($employee) + ['days' => $this->employedDays($employee, $from, $to)];
+            $rows[$employee->id] = $this->emptyRow($employee) + ['days' => $this->employedDays($employee, $dates)];
         }
 
         $this->addAttendance($rows, $employees, $tenant->id, $from, $to);
@@ -130,9 +132,9 @@ class LaborCostReport
         $this->addMeals($rows, $tenant->id, $from, $to, $now);
         $this->addNovelties($rows, $employees, $tenant->id, $from, $to);
 
-        $all = collect($rows)->map(function (array $row) use ($employees, $tenant, $from, $to): array {
+        $all = collect($rows)->map(function (array $row) use ($employees, $tenant, $dates, $to): array {
             $row = $this->chargeNovelties($row, $employees[$row['employee_id']], $tenant->id);
-            $row = $this->chargeJornal($row, $employees[$row['employee_id']], $tenant->id, $from, $to);
+            $row = $this->chargeJornal($row, $employees[$row['employee_id']], $tenant->id, $dates, $to->toDateString());
             $row['total'] = round($row['jornal'] + $row['novelties'] + $row['surcharges'] + $row['overtime'] + $row['meals'], 2);
 
             return $row;
@@ -277,16 +279,30 @@ class LaborCostReport
         ];
     }
 
-    /** Los días del rango en que estuvo contratado: el «de cuántos» de los días que entró. */
-    private function employedDays(Employee $employee, CarbonImmutable $from, CarbonImmutable $to): int
+    /** @return list<string> */
+    private function datesBetween(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $dates = [];
+
+        for ($day = $from; $day->lessThanOrEqualTo($to); $day = $day->addDay()) {
+            $dates[] = $day->toDateString();
+        }
+
+        return $dates;
+    }
+
+    /**
+     * Los días del rango en que estuvo contratado: el «de cuántos» de los días que entró.
+     *
+     * @param  list<string>  $dates
+     */
+    private function employedDays(Employee $employee, array $dates): int
     {
         $hired = $employee->hire_date?->toDateString();
         $terminated = $employee->termination_date?->toDateString();
         $days = 0;
 
-        foreach (CarbonPeriod::create($from, $to) as $day) {
-            $date = $day->toDateString();
-
+        foreach ($dates as $date) {
             if (($hired === null || $date >= $hired) && ($terminated === null || $date <= $terminated)) {
                 $days++;
             }
@@ -301,17 +317,16 @@ class LaborCostReport
      * no remunerada no se paga.
      *
      * @param  array<string, mixed>  $row
+     * @param  list<string>  $dates
      * @return array<string, mixed>
      */
-    private function chargeJornal(array $row, Employee $employee, string $tenantId, CarbonImmutable $from, CarbonImmutable $to): array
+    private function chargeJornal(array $row, Employee $employee, string $tenantId, array $dates, string $until): array
     {
         $salary = (float) $employee->base_salary;
         $hired = $employee->hire_date?->toDateString();
         $terminated = $employee->termination_date?->toDateString();
 
-        foreach (CarbonPeriod::create($from, $to) as $day) {
-            $date = $day->toDateString();
-
+        foreach ($dates as $date) {
             if (($hired !== null && $date < $hired) || ($terminated !== null && $date > $terminated)) {
                 continue;
             }
@@ -320,11 +335,11 @@ class LaborCostReport
                 continue;
             }
 
-            $row['jornal'] += $salary / $this->parameter(PayrollParameter::MonthDays, CarbonImmutable::parse($date), $tenantId);
+            $row['jornal'] += $salary / $this->parameter(PayrollParameter::MonthDays, $date, $tenantId);
         }
 
         $row['jornal'] = round($row['jornal'], 2);
-        $row['day_value'] = round($salary / $this->parameter(PayrollParameter::MonthDays, $to, $tenantId), 2);
+        $row['day_value'] = round($salary / $this->parameter(PayrollParameter::MonthDays, $until, $tenantId), 2);
         $row['present'] = count($row['present_dates']);
         unset($row['present_dates'], $row['novelty_dates']);
 
@@ -406,9 +421,8 @@ class LaborCostReport
                 continue;
             }
 
-            $day = CarbonImmutable::parse($date);
-            $monthDays = $this->parameter(PayrollParameter::MonthDays, $day, $tenantId);
-            $minimumDay = $this->parameter(PayrollParameter::Smlmv, $day, $tenantId) / $monthDays;
+            $monthDays = $this->parameter(PayrollParameter::MonthDays, $date, $tenantId);
+            $minimumDay = $this->parameter(PayrollParameter::Smlmv, $date, $tenantId) / $monthDays;
             $value = $type->dayValueBasis() === NoveltyDayBasis::Smlmv ? $minimumDay : $salary / $monthDays;
 
             $row['novelties'] += $value;
@@ -472,12 +486,13 @@ class LaborCostReport
                 CarbonImmutable::parse($to->toDateString(), $timezone)->endOfDay()->utc(),
             ])
             ->orderByDesc('scanned_at')
+            ->toBase()
             ->get(['employee_id', 'scanned_at']);
 
         $latest = [];
 
         foreach ($scans as $scan) {
-            $at = CarbonImmutable::instance($scan->scanned_at)->setTimezone($timezone);
+            $at = AttendanceScan::plantTime($scan->scanned_at, $timezone);
             $rows[$scan->employee_id]['present_dates'][$at->toDateString()] = true;
 
             $latest[] = [
@@ -505,20 +520,21 @@ class LaborCostReport
             ->whereIn('employee_id', $employees->keys()->all())
             ->between($from->toDateString(), $to->toDateString())
             ->get();
+        $salaries = $employees->map(fn (Employee $employee): float => (float) $employee->base_salary)->all();
 
         foreach ($days as $day) {
-            $employee = $employees[$day->employee_id];
-            $row = &$rows[$employee->id];
+            $date = $day->workDateString();
+            $row = &$rows[$day->employee_id];
 
             if ($day->jornal() > 0) {
-                $row['present_dates'][$day->work_date->toDateString()] = true;
+                $row['present_dates'][$date] = true;
             }
 
             if ($day->status === AttendanceDayStatus::Propuesta) {
                 $row['estimated'] = true;
             }
 
-            $this->addHours($row, $day->hours()->paidBuckets(), $employee, $day->work_date, $tenantId);
+            $this->addHours($row, $day->hours()->paidBuckets(), $salaries[$day->employee_id], $date, $tenantId);
             unset($row);
         }
     }
@@ -567,7 +583,7 @@ class LaborCostReport
 
                 try {
                     $hours = $this->builder->classifyTimes($employees[$employeeId], $workDate, $entry, $now);
-                    $this->addHours($row, $hours->paidBuckets(), $employees[$employeeId], $workDate, $tenantId);
+                    $this->addHours($row, $hours->paidBuckets(), (float) $employees[$employeeId]->base_salary, $workDate->toDateString(), $tenantId);
                 } catch (PayrollParameterException) {
                     // Sin parámetros no hay con qué clasificar: cuenta el jornal y nada más.
                 }
@@ -597,16 +613,16 @@ class LaborCostReport
      * @param  array<string, mixed>  $row
      * @param  array<string, array{hours: float, parameter: PayrollParameter}>  $buckets
      */
-    private function addHours(array &$row, array $buckets, Employee $employee, CarbonInterface $day, string $tenantId): void
+    private function addHours(array &$row, array $buckets, float $salary, string $date, string $tenantId): void
     {
-        $hourValue = (float) $employee->base_salary / $this->parameter(PayrollParameter::MonthlyHoursDivisor, $day, $tenantId);
+        $hourValue = $salary / $this->parameter(PayrollParameter::MonthlyHoursDivisor, $date, $tenantId);
 
         foreach ($buckets as $key => $bucket) {
             if ($bucket['hours'] <= 0) {
                 continue;
             }
 
-            $amount = $bucket['hours'] * $hourValue * $this->parameter($bucket['parameter'], $day, $tenantId);
+            $amount = $bucket['hours'] * $hourValue * $this->parameter($bucket['parameter'], $date, $tenantId);
             $concept = in_array($key, OvertimeSummary::SURCHARGES, true) ? 'surcharge' : 'overtime';
             $total = $concept === 'surcharge' ? 'surcharges' : 'overtime';
 
@@ -619,9 +635,9 @@ class LaborCostReport
      * Los parámetros que valoran se leen con su valor de siembra si la empresa no los
      * tiene: el tablero orienta, no liquida, y no debe caerse por una vigencia que falte.
      */
-    private function parameter(PayrollParameter $parameter, CarbonInterface $day, string $tenantId): float
+    private function parameter(PayrollParameter $parameter, string $date, string $tenantId): float
     {
-        return $this->parameters->valueOrDefault($parameter, CarbonImmutable::instance($day), $tenantId, $parameter->seedValue()) ?: $parameter->seedValue();
+        return $this->parameters->valueOrDefaultOn($parameter, $date, $tenantId, $parameter->seedValue()) ?: $parameter->seedValue();
     }
 
     /**

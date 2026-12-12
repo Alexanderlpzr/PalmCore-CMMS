@@ -17,6 +17,7 @@ use App\Models\SalesDispatch;
 use App\Models\SstFinding;
 use App\Models\Tenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -72,6 +73,7 @@ class DirectionDashboard
             }
         }
 
+        $maintenanceByMonth = $this->maintenanceOfYear($tenantId, $plants, $year);
         $months = [];
 
         foreach (range(1, 12) as $m) {
@@ -80,7 +82,7 @@ class DirectionDashboard
             $monthKpis = $kpis->get($m, collect());
             $tons = (float) $monthKpis->sum('processed_tons');
             $personnel = $isFuture ? null : $this->personnel($tenant, $start, $today)['totals']['total'];
-            $maintenance = $isFuture ? null : $this->maintenance($tenantId, $plants, $year, $m);
+            $maintenance = $isFuture ? null : $maintenanceByMonth[$m];
             $cost = $personnel === null ? null : round($personnel + $maintenance['total'], 2);
 
             $months[$m] = [
@@ -107,7 +109,7 @@ class DirectionDashboard
 
         $selected = CarbonImmutable::create($year, $month, 1);
         $personnelMonth = $selected->greaterThan($today) ? null : $this->personnel($tenant, $selected, $today);
-        $maintenanceMonth = $selected->greaterThan($today) ? null : $this->maintenance($tenantId, $plants, $year, $month);
+        $maintenanceMonth = $selected->greaterThan($today) ? null : $maintenanceByMonth[$month];
         $aging = $this->commercial->aging($tenantId);
         $mix = $this->commercial->marketMix(app(AnnualPlanService::class)->current($tenantId, $year), $tenantId, $year, $month);
         $sstOverdue = SstFinding::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereNull('deleted_at')->overdue($today)->count();
@@ -305,22 +307,31 @@ class DirectionDashboard
         );
     }
 
-    /** @return array{total: float, budget: ?float, labor: float, parts: float, consumables: float, external: float, work_orders: int} */
-    private function maintenance(string $tenantId, $plants, int $year, int $month): array
+    /**
+     * El costo de mantenimiento de cada mes del año, sumadas las plantas.
+     *
+     * @param  Collection<int, Plant>  $plants
+     * @return array<int, array{total: float, budget: ?float, labor: float, parts: float, consumables: float, external: float, work_orders: int}>
+     */
+    private function maintenanceOfYear(string $tenantId, Collection $plants, int $year): array
     {
-        $total = ['total' => 0.0, 'budget' => null, 'labor' => 0.0, 'parts' => 0.0, 'consumables' => 0.0, 'external' => 0.0, 'work_orders' => 0];
+        $empty = ['total' => 0.0, 'budget' => null, 'labor' => 0.0, 'parts' => 0.0, 'consumables' => 0.0, 'external' => 0.0, 'work_orders' => 0];
+        $months = array_fill(1, 12, $empty);
 
         foreach ($plants as $plant) {
-            $report = $this->maintenance->monthlyReport($tenantId, $plant->id, $year, $month);
+            foreach ($this->maintenance->monthlyReports($tenantId, $plant->id, $year, 1, 12) as $report) {
+                $total = &$months[$report['month']];
 
-            foreach (['total', 'labor', 'parts', 'consumables', 'external'] as $key) {
-                $total[$key] = round($total[$key] + $report[$key], 2);
+                foreach (['total', 'labor', 'parts', 'consumables', 'external'] as $key) {
+                    $total[$key] = round($total[$key] + $report[$key], 2);
+                }
+
+                $total['work_orders'] += $report['work_order_count'];
+                $total['budget'] = $report['budget'] === null ? $total['budget'] : round(($total['budget'] ?? 0) + $report['budget'], 2);
+                unset($total);
             }
-
-            $total['work_orders'] += $report['work_order_count'];
-            $total['budget'] = $report['budget'] === null ? $total['budget'] : round(($total['budget'] ?? 0) + $report['budget'], 2);
         }
 
-        return $total;
+        return $months;
     }
 }

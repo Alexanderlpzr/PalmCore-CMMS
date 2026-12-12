@@ -132,11 +132,13 @@ class HumanResourcesDashboard
         $first = explode('|', $ranges[0])[0];
         $last = explode('|', end($ranges))[1];
 
+        // Seis cortes son miles de días: las filas tal como vienen, sin armar modelos.
         $days = AttendanceDay::query()
             ->forTenant($tenant->id)
             ->between($first, $last)
-            ->with('employee:id,area_specific')
-            ->get();
+            ->toBase()
+            ->get(['employee_id', 'work_date', 'maintenance_support', ...self::OVERTIME_COLUMNS]);
+        $areas = Employee::query()->forTenant($tenant->id)->pluck('area_specific', 'id');
 
         $windows = [];
 
@@ -148,14 +150,14 @@ class HumanResourcesDashboard
 
         // Una pasada por los días: cada uno cae en su corte (antes, una pasada por corte).
         foreach ($days as $day) {
-            $date = $day->work_date->toDateString();
+            $date = substr($day->work_date, 0, 10);
 
             foreach ($windows as $index => [$from, $to, $start]) {
                 if ($date < $from || $date > $to) {
                     continue;
                 }
 
-                $group = $day->maintenance_support ? 'apoyo_mantenimiento' : HoursFactorReport::groupOf($day->employee?->area_specific, $start);
+                $group = $day->maintenance_support ? 'apoyo_mantenimiento' : HoursFactorReport::groupOf($areas[$day->employee_id] ?? null, $start);
                 $groups[$group] ??= array_fill(0, count($ranges), 0.0);
                 $groups[$group][$index] += array_sum(array_map(fn (string $column): float => (float) $day->{$column}, self::OVERTIME_COLUMNS));
 
