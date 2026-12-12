@@ -12,6 +12,7 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import '../../fronda-tokens.css';
 @import '../compact-table-filters.css';
+@import '../boton-volver.css';
 
 @source '../../../../app/Filament/Platform/**/*.php';
 @source '../../../../app/Domain/Platform/**/*.php';

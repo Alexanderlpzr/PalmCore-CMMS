@@ -1,7 +1,9 @@
 <?php
 
-use App\Filament\Resources\Employees\Pages\ListEmployees;
+use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\Employees\Pages\ViewEmployee;
 use App\Infrastructure\Tenancy\CurrentTenant;
+use App\Models\Employee;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
@@ -11,12 +13,12 @@ use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 
 /*
- * «Volver» en los listados regresa a la pantalla anterior con JavaScript. La dirección de
- * respaldo iba entre comillas dobles, que llegaban escapadas (\") al x-on:click: Alpine no
- * podía leer la expresión y el botón no hacía nada (reportado el 2026-11-05).
+ * «Volver» lee sus datos de un atributo del botón. La dirección de respaldo iba antes entre
+ * comillas dobles dentro de un x-on:click, que llegaban escapadas (\"), y el botón no hacía
+ * nada (reportado el 2026-11-05). Los nombres con comillas tampoco pueden dañarlo.
  */
 
-it('writes the back button expression so Alpine can read it', function (): void {
+it('writes the back button data so the browser can read it, quotes included', function (): void {
     $this->seed(PermissionSeeder::class);
     $tenant = Tenant::factory()->create();
     app(TenantRolesSeeder::class)->run($tenant);
@@ -31,12 +33,13 @@ it('writes the back button expression so Alpine can read it', function (): void 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Filament::setTenant($tenant);
 
-    $html = Livewire::test(ListEmployees::class)->assertOk()->html();
+    $empleado = Employee::factory()->create(['tenant_id' => $tenant->id, 'first_name' => 'Ana "La Jefa"', 'last_name' => "D'Angelo <b>"]);
+    $html = Livewire::test(ViewEmployee::class, ['record' => $empleado->getKey()])->assertOk()->html();
 
-    preg_match('/window\.history\.back\(\) : \(window\.location\.href = (.*?)\)/', html_entity_decode($html), $match);
+    preg_match('/data-volver="([^"]*)"/', $html, $match);
+    $datos = json_decode(html_entity_decode($match[1] ?? '', ENT_QUOTES), true);
 
-    expect($match)->not->toBeEmpty()
-        ->and($match[1])->toStartWith("'")
-        ->and($match[1])->toEndWith("'")
-        ->and($match[1])->not->toContain('\\');
+    expect($datos)->toBeArray()
+        ->and($datos['destino'])->toBe(EmployeeResource::getUrl('index'))
+        ->and($datos['titulo'])->toContain('"La Jefa"')->toContain("D'Angelo");
 });

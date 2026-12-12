@@ -9,7 +9,6 @@ use App\Domain\Maintenance\Services\WorkOrderService;
 use App\Domain\Reports\DTOs\ReportRequest;
 use App\Domain\Reports\Enums\ReportType;
 use App\Domain\Reports\Services\ReportManager;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Resources\Maintenance\WorkOrder\WorkOrderResource;
 use App\Models\WorkOrder;
 use Filament\Actions\Action;
@@ -30,8 +29,6 @@ use Filament\Support\RawJs;
 
 class ViewWorkOrder extends ViewRecord
 {
-    use HasBackAction;
-
     protected static string $resource = WorkOrderResource::class;
 
     protected function getHeaderActions(): array
@@ -177,7 +174,6 @@ class ViewWorkOrder extends ViewRecord
                 ->visible(fn (): bool => $this->record->isEditable()),
             DeleteAction::make()
                 ->tooltip('Eliminar esta orden de trabajo'),
-            $this->getBackAction(),
         ];
     }
 

@@ -88,7 +88,7 @@ it('el listado tiene botón Volver y botón de Excel, y ya no el de PDF', functi
     personalUser('talento-humano', $this->tenant);
 
     Livewire::test(ListEmployees::class)
-        ->assertActionVisible('back')
+        ->assertSeeHtml('data-volver')
         ->assertActionVisible('exportarExcel')
         ->assertActionDoesNotExist('descargarPersonal');
 });

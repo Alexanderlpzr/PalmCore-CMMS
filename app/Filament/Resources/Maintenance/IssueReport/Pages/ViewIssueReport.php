@@ -8,7 +8,6 @@ use App\Domain\Maintenance\Enums\PlantProcess;
 use App\Domain\Maintenance\Enums\WorkOrderPriority;
 use App\Domain\Maintenance\Enums\WorkOrderType;
 use App\Domain\Maintenance\Services\WorkOrderService;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Resources\Maintenance\IssueReport\IssueReportResource;
 use App\Models\EquipmentIssueReport;
 use Filament\Actions\Action;
@@ -24,8 +23,6 @@ use Filament\Support\Icons\Heroicon;
 
 class ViewIssueReport extends ViewRecord
 {
-    use HasBackAction;
-
     protected static string $resource = IssueReportResource::class;
 
     protected function getHeaderActions(): array
@@ -143,7 +140,6 @@ class ViewIssueReport extends ViewRecord
                 ->modalDescription('El reporte dejará de aparecer en el listado. Puedes recuperarlo luego con el filtro "Papelera".')
                 ->visible(fn (): bool => $this->record->status !== IssueReportStatus::Open),
 
-            $this->getBackAction(),
         ];
     }
 }

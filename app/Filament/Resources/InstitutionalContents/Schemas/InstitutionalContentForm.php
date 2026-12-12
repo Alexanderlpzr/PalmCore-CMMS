@@ -90,7 +90,7 @@ class InstitutionalContentForm
                             ->multiple()
                             ->relationship('tenants', 'name')
                             ->searchable()
-                            ->preloadOptionLabels()
+                            ->preload()
                             ->helperText('Solo aplica cuando "Visible para todos los tenants" está desactivado.'),
                     ]),
             ]);

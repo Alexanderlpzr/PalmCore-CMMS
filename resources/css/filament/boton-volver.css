@@ -1,0 +1,72 @@
+/*
+ * El botón «Volver» de todas las pantallas (resources/views/filament/boton-volver.blade.php).
+ * Lo importan los temas de los dos paneles. Va en su propia línea, encima del título, y le
+ * quita al encabezado el espacio que ocupa para no bajar el contenido.
+ */
+.fronda-volver {
+    display: flex;
+    padding-top: 1.25rem;
+}
+
+.fronda-volver[hidden] {
+    display: none;
+}
+
+.fronda-volver a {
+    display: inline-flex;
+    max-width: min(100%, 26rem);
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--gray-200);
+    background-color: white;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.fronda-volver a:hover {
+    background-color: var(--gray-50);
+    color: var(--primary-700);
+}
+
+.fronda-volver a:focus-visible {
+    outline: 2px solid var(--primary-600);
+    outline-offset: 2px;
+}
+
+.fronda-volver svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.fronda-volver span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fronda-volver:not([hidden]) ~ .fi-page-header-main-ctn {
+    padding-top: 1rem;
+}
+
+.fronda-volver a:where(.dark, .dark *) {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.05);
+    color: var(--gray-200);
+}
+
+.fronda-volver a:where(.dark, .dark *):hover {
+    background-color: rgb(255 255 255 / 0.1);
+    color: white;
+}
+
+@media print {
+    .fronda-volver {
+        display: none;
+    }
+}

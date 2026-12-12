@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Employees\Pages;
 
 use App\Domain\Reports\Excel\PersonalExcelExport;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Widgets\Lists\EmployeeKpis;
 use App\Models\Employee;
@@ -17,8 +16,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListEmployees extends ListRecords
 {
-    use HasBackAction;
-
     protected static string $resource = EmployeeResource::class;
 
     /** Lo que dice la tabla en cuatro tarjetas; cada una filtra la lista al tocarla. */
@@ -46,7 +43,6 @@ class ListEmployees extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            $this->getHistoryBackAction(),
             $this->exportarExcelAction(),
             CreateAction::make(),
         ];

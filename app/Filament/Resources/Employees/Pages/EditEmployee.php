@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Employees\Pages;
 
 use App\Filament\Pages\Certificados;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Resources\Employees\Concerns\ShowsEmployeeFile;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Models\Employee;
@@ -24,7 +23,6 @@ use Filament\Support\Icons\Heroicon;
  */
 class EditEmployee extends EditRecord
 {
-    use HasBackAction;
     use ShowsEmployeeFile;
 
     protected static string $resource = EmployeeResource::class;
@@ -32,7 +30,6 @@ class EditEmployee extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            $this->getBackAction(),
             $this->hoursFormAction(),
             Action::make('certificados')
                 ->label('Certificados')

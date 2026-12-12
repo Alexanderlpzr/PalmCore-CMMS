@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Home\Services\HomePageService;
+use App\Filament\Resources\Commercial\SalesDispatch\Pages\ListSalesDispatches;
 use App\Filament\Resources\Commercial\SalesDispatch\SalesDispatchResource;
 use App\Models\Equipment;
 use App\Models\Role;
@@ -69,6 +70,46 @@ class Inicio extends Page
     }
 
     /**
+     * La pantalla con la que abre el sistema quien no trabaja en mantenimiento, o null si
+     * es este portal. No solo al entrar: Inicio es la raíz del panel y a ella se vuelve
+     * cada vez que se pulsa el logo. También es a donde lleva «Volver» cuando no hay
+     * pantalla anterior (App\Support\BackNavigation).
+     *
+     * El orden importa: hay cuentas que pueden abrir varias de estas pantallas.
+     *
+     * @return class-string<Page>|null
+     */
+    public static function landingPage(): ?string
+    {
+        $user = auth()->user();
+
+        if ($user === null || self::isForMaintenance()) {
+            return null;
+        }
+
+        return match (true) {
+            // El vigilante, directo en la puerta: es lo único que hace en el día.
+            Porteria::canAccess() => Porteria::class,
+            // La cuenta de talento humano. El portal abre con lo que requiere atención en
+            // la planta, que son equipos y órdenes: aquí no tiene nada que hacer.
+            ! CuadroCruce::canAccess() && TableroTalentoHumano::canAccess() => TableroTalentoHumano::class,
+            TableroAlmacen::canAccess() => TableroAlmacen::class,
+            // La Dirección de Producción, que solo consulta: al Dashboard, con la producción
+            // del mes arriba (antes que los hallazgos, que también ve).
+            ! $user->is_super_admin && $user->checkPermissionTo('production.view') => Dashboard::class,
+            // Las cuentas de SST y de producción: a su tablero de hallazgos.
+            TableroSst::canAccess() => TableroSst::class,
+            // La gerencia: a su tablero de Dirección.
+            ! $user->is_super_admin && TableroDireccion::canAccess() => TableroDireccion::class,
+            // La Directora Administrativa: a su cuadro cruce, el resumen de su Excel.
+            CuadroCruce::canAccess() => CuadroCruce::class,
+            // Su auxiliar: a los despachos, donde lleva las facturas.
+            SalesDispatchResource::canViewAny() => ListSalesDispatches::class,
+            default => null,
+        };
+    }
+
+    /**
      * Role-based landing: the first time a Dashboard-oriented role (maintenance
      * engineer / supervisor) reaches the portal root after logging in, bounce
      * them to the analytics Dashboard — that is where their day starts. A
@@ -77,63 +118,10 @@ class Inicio extends Page
     public function mount(): void
     {
         $user = auth()->user();
+        $landingPage = self::landingPage();
 
-        // El vigilante abre directo en la puerta: es lo único que hace en el día.
-        if ($user !== null && ! self::isForMaintenance() && Porteria::canAccess()) {
-            $this->redirect(Porteria::getUrl());
-
-            return;
-        }
-
-        // Quien no trabaja en mantenimiento —la cuenta de talento humano— no tiene nada
-        // que hacer aquí: el portal abre con lo que requiere atención en la planta, que
-        // son equipos y órdenes. Se le lleva a su tablero siempre, no solo al entrar,
-        // porque Inicio es la raíz del panel y a ella vuelve cada vez que pulsa el logo.
-        if ($user !== null && ! self::isForMaintenance() && ! CuadroCruce::canAccess() && TableroTalentoHumano::canAccess()) {
-            $this->redirect(TableroTalentoHumano::getUrl());
-
-            return;
-        }
-
-        // La cuenta de almacén, igual: a su tablero.
-        if ($user !== null && ! self::isForMaintenance() && TableroAlmacen::canAccess()) {
-            $this->redirect(TableroAlmacen::getUrl());
-
-            return;
-        }
-
-        // La Dirección de Producción, que solo consulta: al Dashboard, con la producción
-        // del mes arriba (antes que los hallazgos, que también ve).
-        if ($user !== null && ! self::isForMaintenance() && ! $user->is_super_admin && $user->checkPermissionTo('production.view')) {
-            $this->redirect(Dashboard::getUrl());
-
-            return;
-        }
-
-        // Las cuentas de SST y de producción: a su tablero de hallazgos.
-        if ($user !== null && ! self::isForMaintenance() && TableroSst::canAccess()) {
-            $this->redirect(TableroSst::getUrl());
-
-            return;
-        }
-
-        // La gerencia: a su tablero de Dirección.
-        if ($user !== null && ! self::isForMaintenance() && ! $user->is_super_admin && TableroDireccion::canAccess()) {
-            $this->redirect(TableroDireccion::getUrl());
-
-            return;
-        }
-
-        // La Directora Administrativa: a su cuadro cruce, el resumen de su Excel.
-        if ($user !== null && ! self::isForMaintenance() && CuadroCruce::canAccess()) {
-            $this->redirect(CuadroCruce::getUrl());
-
-            return;
-        }
-
-        // Su auxiliar: a los despachos, donde lleva las facturas.
-        if ($user !== null && ! self::isForMaintenance() && SalesDispatchResource::canViewAny()) {
-            $this->redirect(SalesDispatchResource::getUrl('index'));
+        if ($landingPage !== null) {
+            $this->redirect($landingPage::getUrl());
 
             return;
         }

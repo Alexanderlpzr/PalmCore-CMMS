@@ -7,7 +7,7 @@
         >
             <button
                 v-if="showBack"
-                @click="router.back()"
+                @click="goBack"
                 class="p-2 -ml-2 rounded-xl hover:bg-zinc-800 transition shrink-0"
                 aria-label="Volver"
             >
@@ -61,6 +61,16 @@ defineProps({
 const router = useRouter()
 const auth = useAuthStore()
 const push = usePushNotifications()
+
+// Quien abre la ficha desde una notificación o un código QR no tiene pantalla anterior, y
+// la flecha no hacía nada: se le lleva a su inicio.
+function goBack() {
+    if (window.history.state?.back) {
+        router.back()
+    } else {
+        router.push({ name: auth.homeRoute })
+    }
+}
 
 async function handleLogout() {
     await push.deactivate()

@@ -51,6 +51,7 @@ use App\Observers\UserObserver;
 use App\Observers\WorkOrderObserver;
 use App\Observers\WorkOrderPartObserver;
 use App\Security\SsrfValidator;
+use App\Support\BackNavigation;
 use Carbon\CarbonImmutable;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
@@ -58,12 +59,14 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as FilamentLoginResponse;
 use Filament\Facades\Filament;
+use Filament\Pages\BasePage;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -235,6 +238,17 @@ class AppServiceProvider extends ServiceProvider
             ]),
             scopes: ListEquipment::class,
         );
+
+        // «Volver», arriba a la izquierda de todas las pantallas de los dos paneles.
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_START,
+            function (): ?View {
+                $page = Livewire::current();
+                $back = $page instanceof BasePage ? BackNavigation::for($page) : null;
+
+                return $back !== null ? view('filament.boton-volver', ['volver' => $back]) : null;
+            },
+        );
     }
 
     private function configureDefaults(): void
@@ -395,7 +409,7 @@ class AppServiceProvider extends ServiceProvider
         $sensitiveKeys = ['password', 'token', 'secret', 'api_key', 'webhook_secret', 'authorization', 'current_password', 'new_password'];
 
         app('sentry')->getClient()?->getOptions()->setBeforeSendCallback(
-            static function (Event $event, ?EventHint $hint) use ($sensitiveKeys): ?\Sentry\Event {
+            static function (Event $event, ?EventHint $hint) use ($sensitiveKeys): ?Event {
                 $breadcrumbs = $event->getBreadcrumbs();
 
                 $sanitized = array_map(static function (Breadcrumb $breadcrumb) use ($sensitiveKeys): Breadcrumb {

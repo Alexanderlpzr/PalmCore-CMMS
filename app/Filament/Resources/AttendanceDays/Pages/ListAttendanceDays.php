@@ -4,7 +4,6 @@ namespace App\Filament\Resources\AttendanceDays\Pages;
 
 use App\Domain\HumanResources\Services\AttendanceDayBuilder;
 use App\Filament\Resources\AttendanceDays\AttendanceDayResource;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Widgets\Lists\AttendanceDayKpis;
 use App\Models\AttendanceDay;
 use Filament\Actions\Action;
@@ -16,8 +15,6 @@ use Illuminate\Support\Carbon;
 
 class ListAttendanceDays extends ListRecords
 {
-    use HasBackAction;
-
     protected static string $resource = AttendanceDayResource::class;
 
     /** Lo que dice la tabla en cuatro tarjetas; cada una filtra la lista al tocarla. */
@@ -29,7 +26,6 @@ class ListAttendanceDays extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            $this->getHistoryBackAction(),
             Action::make('reconstruir')
                 ->label('Reconstruir período')
                 ->icon('heroicon-o-arrow-path')

@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Equipment\Pages;
 
 use App\Domain\Assets\Services\QrCodeService;
-use App\Filament\Resources\Concerns\HasBackAction;
 use App\Filament\Resources\Equipment\EquipmentResource;
 use App\Models\Equipment;
 use Filament\Actions\Action;
@@ -17,8 +16,6 @@ use Illuminate\Contracts\View\View;
 
 class EditEquipment extends EditRecord
 {
-    use HasBackAction;
-
     protected static string $resource = EquipmentResource::class;
 
     protected function getHeaderActions(): array
@@ -70,7 +67,6 @@ class EditEquipment extends EditRecord
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),
-            $this->getBackAction(),
         ];
     }
 }
