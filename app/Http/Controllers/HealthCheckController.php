@@ -21,9 +21,10 @@ class HealthCheckController extends Controller
         // ── Cache ────────────────────────────────────────────────────────────
         $checks['cache'] = $this->check(function () {
             $key = 'health:ping:'.now()->timestamp;
-            Cache::put($key, 1, 5);
+            // Texto y no número: Redis devuelve los números como texto.
+            Cache::put($key, 'pong', 5);
 
-            return Cache::get($key) === 1;
+            return Cache::get($key) === 'pong';
         });
 
         // ── Queue ────────────────────────────────────────────────────────────

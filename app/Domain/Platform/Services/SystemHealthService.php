@@ -99,8 +99,10 @@ class SystemHealthService
     {
         try {
             $probe = 'platform.health.probe';
-            Cache::put($probe, 1, 10);
-            $alive = Cache::get($probe) === 1;
+            // Un texto y no un número: Redis devuelve los números como texto («1»), y
+            // compararlos con `===` daba la caché por muerta estando viva.
+            Cache::put($probe, 'ok', 10);
+            $alive = Cache::get($probe) === 'ok';
 
             if ($alive && ($down = $this->cacheOnBackup($probe)) !== null) {
                 return $this->check('cache', 'Caché', HealthStatus::Warning, 'Con el respaldo', $down);
@@ -130,7 +132,7 @@ class SystemHealthService
         $primary = config('cache.stores.'.config('cache.default').'.stores')[0];
 
         try {
-            Cache::store($primary)->put($probe, 1, 10);
+            Cache::store($primary)->put($probe, 'ok', 10);
 
             return null;
         } catch (Throwable $e) {

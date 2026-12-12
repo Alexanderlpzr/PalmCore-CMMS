@@ -16,6 +16,7 @@ use App\Models\Plant;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WorkOrder;
+use Illuminate\Cache\ArrayStore;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -82,6 +83,26 @@ it('keeps the cache working on its backup when the main store is down, and says 
     Cache::forgetDriver('failover');
 
     expect(collect($this->health->checks())->firstWhere('key', 'cache')['status'])->toBe(HealthStatus::Ok);
+});
+
+it('sees the cache alive when the store gives numbers back as text, as Redis does', function (): void {
+    $likeRedis = new class extends ArrayStore
+    {
+        public function get($key): mixed
+        {
+            $value = parent::get($key);
+
+            return is_numeric($value) ? (string) $value : $value;
+        }
+    };
+    Cache::extend('como-redis', fn () => Cache::repository($likeRedis));
+    config(['cache.default' => 'como-redis', 'cache.stores.como-redis' => ['driver' => 'como-redis']]);
+
+    Cache::put('numero', 1, 10);
+    expect(Cache::get('numero'))->toBe('1')
+        ->and(collect($this->health->checks())->firstWhere('key', 'cache')['status'])->toBe(HealthStatus::Ok);
+
+    $this->getJson('/health')->assertOk()->assertJsonPath('checks.cache.status', 'ok');
 });
 
 it('raises a critical check when a job failed in the last day', function (): void {
