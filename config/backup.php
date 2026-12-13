@@ -195,8 +195,11 @@ return [
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
+             *
+             * Encendido: si un destino falla, la copia sigue hacia el otro, y el aviso dice cuál
+             * falló. Apagado, una falla en el servidor dejaba a Cloudflare sin copia.
              */
-            'continue_on_failure' => false,
+            'continue_on_failure' => true,
         ],
 
         /*

@@ -27,7 +27,7 @@ class NotifyBackupFailure
     public function handle(BackupHasFailed $event): void
     {
         $where = $event->diskName === null
-            ? 'No quedó guardada en ningún lado.'
+            ? 'No se pudo completar.'
             : 'No quedó guardada en «'.BackupService::diskLabel($event->diskName).'».';
 
         Notification::send(Recipients::superAdmins(), new InboxNotification(

@@ -101,3 +101,22 @@ it('shows each destination on the backups page', function (): void {
         ->assertSeeInOrder(['Servidor', 'hace 2 h', 'Cloudflare', 'hace 80 h'])
         ->assertDontSee('no de perder la máquina');
 });
+
+it('still keeps the copy on the server when Cloudflare is down, and names the one that failed', function (): void {
+    Storage::fake('local');
+    $carpeta = sys_get_temp_dir().'/respaldo-'.uniqid();
+    mkdir($carpeta);
+    file_put_contents($carpeta.'/foto.txt', 'x');
+
+    config([
+        'backup.backup.destination.disks' => ['r2', 'local'],
+        'backup.backup.source.files.include' => [$carpeta],
+        // Un puerto cerrado de esta misma máquina: se cae al instante y sin salir a internet.
+        'filesystems.disks.r2' => [...config('filesystems.disks.r2'), 'key' => 'x', 'secret' => 'x', 'bucket' => 'x', 'endpoint' => 'http://127.0.0.1:1', 'retries' => 0],
+    ]);
+
+    $this->artisan('backup:run', ['--only-files' => true])->assertSuccessful();
+
+    expect(Storage::disk('local')->files(config('backup.backup.name')))->toHaveCount(1)
+        ->and($this->superAdmin->notifications()->sole()->data['body'])->toContain('«Cloudflare»');
+});
