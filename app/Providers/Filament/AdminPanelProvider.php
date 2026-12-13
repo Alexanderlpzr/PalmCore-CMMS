@@ -25,6 +25,7 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -120,6 +121,11 @@ class AdminPanelProvider extends PanelProvider
                     ->visible(fn (): bool => Filament::getTenant() !== null)
                     ->url(fn (): ?string => Filament::getTenant() !== null ? Notificaciones::getUrl() : null),
             ])
+            // El menú se pliega a iconos para que las tablas tengan todo el ancho (2026-12-12).
+            // Plegado queda un icono por módulo —por eso cada grupo lleva el suyo, sin
+            // repetir—: el nombre sale al pasar el mouse y un clic abre sus opciones. Cada
+            // navegador recuerda cómo se dejó.
+            ->sidebarCollapsibleOnDesktop()
             // Orden maestro del menú (UX-3). Ordenado por frecuencia de uso
             // operativo real: el ciclo de mantenimiento diario primero, la
             // administración esporádica al final.
@@ -131,31 +137,34 @@ class AdminPanelProvider extends PanelProvider
             // Mantenimiento porque aquí figuraba «Estructura Operativa», un nombre que
             // ningún recurso usaba ya. Hay un test que vigila que no vuelva a pasar.
             ->navigationGroups([
-                NavigationGroup::make('Portal de Inicio'),
-                NavigationGroup::make('Dirección'),
-                NavigationGroup::make('Mantenimiento'),
-                NavigationGroup::make('Centro de Alertas'),
-                NavigationGroup::make('Indicadores'),
-                NavigationGroup::make('Gestión de Activos'),
-                NavigationGroup::make('Inventario'),
-                NavigationGroup::make('Seguridad y Salud en el Trabajo'),
-                NavigationGroup::make('Comercial'),
-                NavigationGroup::make('Producción'),
+                NavigationGroup::make('Portal de Inicio')->icon(Heroicon::OutlinedPhoto),
+                NavigationGroup::make('Dirección')->icon(Heroicon::OutlinedBuildingLibrary),
+                NavigationGroup::make('Mantenimiento')->icon(Heroicon::OutlinedWrenchScrewdriver),
+                NavigationGroup::make('Centro de Alertas')->icon(Heroicon::OutlinedBellAlert),
+                NavigationGroup::make('Indicadores')->icon(Heroicon::OutlinedChartBar),
+                NavigationGroup::make('Gestión de Activos')->icon(Heroicon::OutlinedCog6Tooth),
+                NavigationGroup::make('Inventario')->icon(Heroicon::OutlinedArchiveBox),
+                NavigationGroup::make('Seguridad y Salud en el Trabajo')->icon(Heroicon::OutlinedShieldCheck),
+                NavigationGroup::make('Comercial')->icon(Heroicon::OutlinedTruck),
+                NavigationGroup::make('Producción')->icon(Heroicon::OutlinedBeaker),
                 // Talento Humano por momento del trabajo: lo de cada día, el cierre del corte y
                 // lo que se configura una vez.
-                NavigationGroup::make('Talento Humano · Día a día'),
-                NavigationGroup::make('Talento Humano · Cierre del corte'),
-                NavigationGroup::make('Talento Humano · Personal y ajustes'),
-                NavigationGroup::make('Administración'),
+                NavigationGroup::make('Talento Humano · Día a día')->icon(Heroicon::OutlinedClock),
+                NavigationGroup::make('Talento Humano · Cierre del corte')->icon(Heroicon::OutlinedBanknotes),
+                NavigationGroup::make('Talento Humano · Personal y ajustes')->icon(Heroicon::OutlinedUsers),
+                NavigationGroup::make('Administración')->icon(Heroicon::OutlinedKey),
             ])
             // Acceso rápido a la puerta, arriba del menú, para quien marca entradas y
             // salidas. El superadministrador ya tiene «Portería» en el menú.
             ->renderHook(
                 PanelsRenderHook::SIDEBAR_NAV_START,
-                fn (): string => Porteria::canAccess() && ! auth()->user()?->is_super_admin
-                    ? '<div class="px-2 pb-2"><a href="'.e(Porteria::getUrl()).'" class="flex items-center justify-center gap-2 rounded-lg bg-primary-600 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:bg-primary-500 dark:hover:bg-primary-400">'
-                        .'<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"/></svg>'
-                        .'Escanear carné</a></div>'
+                fn (): View|string => Porteria::canAccess() && ! auth()->user()?->is_super_admin
+                    ? view('filament.menu-acceso', [
+                        'label' => 'Escanear carné',
+                        'url' => Porteria::getUrl(),
+                        'icon' => Heroicon::OutlinedQrCode,
+                        'class' => 'bg-primary-600 px-3 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:bg-primary-500 dark:hover:bg-primary-400',
+                    ])
                     : '',
             )
             // Abre solo el grupo de la pantalla donde se está: son 66 opciones.
@@ -167,8 +176,13 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::SIDEBAR_NAV_END,
                 // El enlace se pinta con el color del panel al que lleva (petróleo),
                 // no con un violeta que no está en el logo.
-                fn (): string => auth()->user()?->is_super_admin
-                    ? '<div class="p-2"><a href="/platform" class="block text-xs text-center text-petrol-700 hover:text-petrol-800 dark:text-petrol-200 dark:hover:text-white font-medium py-2 px-3 bg-petrol-50 hover:bg-petrol-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-lg transition-colors">→ Panel de Plataforma</a></div>'
+                fn (): View|string => auth()->user()?->is_super_admin
+                    ? view('filament.menu-acceso', [
+                        'label' => 'Panel de Plataforma',
+                        'url' => url('/platform'),
+                        'icon' => Heroicon::OutlinedArrowRightEndOnRectangle,
+                        'class' => 'bg-petrol-50 px-3 py-2 text-xs font-medium text-petrol-700 hover:bg-petrol-100 hover:text-petrol-800 dark:bg-white/5 dark:text-petrol-200 dark:hover:bg-white/10 dark:hover:text-white',
+                    ])
                     : '',
             )
             ->tenant(Tenant::class, slugAttribute: 'slug')

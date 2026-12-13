@@ -2,7 +2,10 @@
 
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\TenantRolesSeeder;
 use Filament\Facades\Filament;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * El orden maestro del menú tiene que nombrar todos los grupos que se usan.
@@ -105,4 +108,31 @@ it('no repite ningún nombre en el menú', function (): void {
 
     expect($nombres->count())->toBeGreaterThan(40)
         ->and($nombres->duplicates()->values()->all())->toBe([]);
+});
+
+it('da a cada módulo un icono propio para el menú plegado', function (): void {
+    // Plegado, el icono es lo único que distingue un módulo de otro.
+    $panel = Filament::getPanel('admin');
+    $iconos = collect($panel->getNavigationGroups())->mapWithKeys(fn ($grupo): array => [$grupo->getLabel() => $grupo->getIcon()]);
+
+    expect($panel->isSidebarCollapsibleOnDesktop())->toBeTrue()
+        ->and($iconos->filter(fn ($icono): bool => blank($icono))->keys()->all())->toBe([])
+        ->and($iconos->duplicates()->keys()->all())->toBe([]);
+});
+
+it('deja los accesos sueltos del menú con nombre aunque solo se vea el icono', function (): void {
+    $this->seed(PermissionSeeder::class);
+    $tenant = Tenant::factory()->create();
+    app(TenantRolesSeeder::class)->run($tenant);
+
+    $portero = User::factory()->create(['is_active' => true]);
+    $portero->tenants()->attach($tenant->id, ['joined_at' => now()]);
+    setPermissionsTeamId($tenant->id);
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    $portero->assignRole('porteria');
+
+    $this->actingAs($portero->fresh())->get(route('filament.admin.pages.notificaciones', ['tenant' => $tenant]))
+        ->assertOk()
+        ->assertSee("x-tooltip=\"getTooltip({ content: 'Escanear carné'", false)
+        ->assertDontSee('Panel de Plataforma');
 });
