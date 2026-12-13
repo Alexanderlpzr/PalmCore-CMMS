@@ -42,17 +42,10 @@ class AuditLogResource extends Resource
         return false;
     }
 
+    /** Solo lo de la empresa en la que se está, también para el superadministrador. */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
-
-        // Super admins see all audit logs; tenant admins only see their own tenant's logs.
-        if (! auth()->user()?->is_super_admin) {
-            $tenantId = Filament::getTenant()?->id;
-            $query->where('tenant_id', $tenantId);
-        }
-
-        return $query;
+        return parent::getEloquentQuery()->ofCompany(Filament::getTenant()?->getKey());
     }
 
     public static function infolist(Schema $schema): Schema

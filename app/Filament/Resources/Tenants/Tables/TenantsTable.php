@@ -101,14 +101,7 @@ class TenantsTable
             // En un menú y no en línea: cinco acciones a la vista se salían de la
             // pantalla («Entrar c…»), y «Suspender» quedaba en rojo junto a «Editar».
             ->recordActions([
-                // El atajo del superadministrador: entrar al panel de la empresa.
-                Action::make('enter')
-                    ->label('Entrar')
-                    ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
-                    ->button()
-                    ->size('sm')
-                    ->hidden(fn (Tenant $record): bool => $record->trashed())
-                    ->url(fn (Tenant $record): string => url('/admin/'.$record->slug)),
+                self::enterAction()->button()->size('sm'),
                 ActionGroup::make([
                     ViewAction::make()->label('Ver ficha'),
                     EditAction::make()->label('Editar datos'),
@@ -138,6 +131,20 @@ class TenantsTable
                 ]),
             ])
             ->defaultSort('name');
+    }
+
+    /**
+     * El atajo del superadministrador: entrar al panel de la empresa sin dejar de serlo,
+     * con todos los módulos. «Entrar como el dueño» es lo contrario: ver solo lo suyo.
+     */
+    public static function enterAction(): Action
+    {
+        return Action::make('enter')
+            ->label('Entrar')
+            ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
+            ->tooltip('Como superadministrador, con todos los módulos')
+            ->hidden(fn (Tenant $record): bool => $record->trashed())
+            ->url(fn (Tenant $record): string => url('/admin/'.$record->slug));
     }
 
     /**
@@ -193,7 +200,7 @@ class TenantsTable
             ->requiresConfirmation()
             ->modalHeading('Entrar como el dueño de la empresa')
             ->modalDescription(fn (Tenant $record): string => ($owner = app(TenantAccessService::class)->owner($record)) !== null
-                ? "Ingresarás como {$owner->name}. Toda la sesión queda auditada."
+                ? "Ingresarás como {$owner->name} y verás solo lo que ve esa persona, no todos los módulos: para eso usa «Entrar». Toda la sesión queda auditada."
                 : 'Esta empresa no tiene un dueño activo a quien suplantar.')
             ->schema([
                 Textarea::make('reason')

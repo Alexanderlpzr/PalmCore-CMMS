@@ -192,7 +192,7 @@ class Inicio extends Page
         return [
             'greeting' => $greeting,
             'name' => $firstName,
-            'role' => $this->humanizeRole($user?->getRoleNames()->first()),
+            'role' => $user?->is_super_admin ? 'Superadministrador' : $this->humanizeRole($user?->getRoleNames()->first()),
             'company' => $tenant->name,
             'date_human' => now()->translatedFormat('l, d \d\e F \d\e Y'),
             'iso_time' => now()->toIso8601String(),

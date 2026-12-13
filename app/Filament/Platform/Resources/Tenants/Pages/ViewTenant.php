@@ -27,7 +27,8 @@ class ViewTenant extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()->label('Editar datos'),
+            TenantsTable::enterAction(),
+            EditAction::make()->label('Editar datos')->color('gray'),
             ActionGroup::make([
                 TenantsTable::impersonateOwnerAction(),
                 TenantsTable::suspendAction(),

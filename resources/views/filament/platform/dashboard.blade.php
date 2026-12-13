@@ -1,5 +1,6 @@
 @php
     use App\Domain\Platform\Enums\HealthStatus;
+    use App\Domain\Shared\Enums\SubscriptionStatus;
 
     $statusClasses = [
         'success' => 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-900/30',
@@ -11,7 +12,48 @@
 
 <x-filament-panels::page>
 
-    {{-- El semáforo: lo primero que se ve al entrar --}}
+    {{-- A qué extractora entrar: es a lo que más se viene aquí. Las archivadas no abren. --}}
+    @php($companies = collect($tenants)->reject(fn (array $row): bool => $row['tenant']->trashed()))
+    <section>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Entrar a una extractora</h2>
+        <p class="mb-3 mt-0.5 text-sm text-gray-600 dark:text-gray-400">
+            Se entra como superadministrador, con todos los módulos de todos sus usuarios a la vista.
+        </p>
+
+        @if ($companies->isEmpty())
+            <p class="rounded-xl border border-dashed border-gray-300 p-5 text-sm text-gray-600 dark:border-gray-700 dark:text-gray-400">
+                Todavía no hay ninguna. Se crean en «Empresas».
+            </p>
+        @else
+            <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($companies as $row)
+                    @php($access = $row['tenant']->effectiveSubscriptionStatus())
+                    <li class="flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-gray-900 dark:text-white">{{ $row['tenant']->name }}</p>
+                            <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400">
+                                {{ $row['users'] }} {{ $row['users'] === 1 ? 'usuario' : 'usuarios' }}
+                                @if ($access !== SubscriptionStatus::Active)
+                                    <span class="whitespace-nowrap">· {{ $access->label() }}</span>
+                                @endif
+                            </p>
+                        </div>
+                        <x-filament::button
+                            tag="a"
+                            :href="url('/admin/'.$row['tenant']->slug)"
+                            icon="heroicon-o-arrow-right-end-on-rectangle"
+                            :aria-label="'Entrar a '.$row['tenant']->name"
+                            class="shrink-0"
+                        >
+                            Entrar
+                        </x-filament::button>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    {{-- El semáforo: cómo está la plataforma --}}
     <div class="rounded-xl border p-5 shadow-sm
         {{ $overall === HealthStatus::Ok
             ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20'
@@ -113,9 +155,13 @@
                     @foreach ($tenants as $row)
                         <tr class="border-b border-gray-100 last:border-0 dark:border-gray-800">
                             <td class="p-3">
-                                {{-- El nombre entra al panel de la empresa: es lo que el superadministrador viene a hacer aquí. --}}
-                                <a href="{{ url('/admin/'.$row['tenant']->slug) }}" class="font-medium text-gray-900 hover:text-primary-600 hover:underline dark:text-white dark:hover:text-primary-400" title="Entrar al panel de {{ $row['tenant']->name }}">{{ $row['tenant']->name }} →</a>
-                                @if ($row['is_dormant'])
+                                @if ($row['tenant']->trashed())
+                                    <span class="font-medium text-gray-500 dark:text-gray-400">{{ $row['tenant']->name }}</span>
+                                    <span class="ml-2 whitespace-nowrap rounded-lg bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">Archivada</span>
+                                @else
+                                    <a href="{{ url('/admin/'.$row['tenant']->slug) }}" class="font-medium text-gray-900 hover:text-primary-600 hover:underline dark:text-white dark:hover:text-primary-400" title="Entrar al panel de {{ $row['tenant']->name }}">{{ $row['tenant']->name }} →</a>
+                                @endif
+                                @if ($row['is_dormant'] && ! $row['tenant']->trashed())
                                     {{-- «Sin uso reciente» y no «Inactiva»: la tarjeta de arriba ya usa
                                          «Activas» para el estado de la suscripción, y una empresa
                                          activa sin ingresos se leía como una contradicción. --}}

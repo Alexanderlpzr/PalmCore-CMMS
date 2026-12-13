@@ -47,18 +47,18 @@ class UserResource extends Resource
         return UsersTable::configure($table);
     }
 
+    /**
+     * Solo la gente de la empresa en la que se está, también para el superadministrador:
+     * las cuentas de todas las empresas se manejan en la plataforma. Antes las veía todas
+     * aquí, y al editar a alguien de otra empresa le ponía un rol de esta.
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()
-            ->withoutGlobalScopes([SoftDeletingScope::class]);
+        $tenantId = Filament::getTenant()?->id;
 
-        // Super admins see all users; regular admins only see users in their tenant.
-        if (! auth()->user()?->is_super_admin) {
-            $tenantId = Filament::getTenant()?->id;
-            $query->whereHas('tenants', fn (Builder $q) => $q->where('tenants.id', $tenantId));
-        }
-
-        return $query;
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([SoftDeletingScope::class])
+            ->whereHas('tenants', fn (Builder $query) => $query->where('tenants.id', $tenantId));
     }
 
     public static function getRelations(): array

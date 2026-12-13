@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Audit\Tables;
 
 use App\Domain\Reports\Excel\TableExcelExport;
 use App\Filament\Filters\PeriodFilter;
+use App\Filament\Resources\Audit\AuditLogResource;
 use App\Models\AuditLog;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -43,11 +44,6 @@ class AuditLogTable
                     ->placeholder('Sistema')
                     ->searchable(),
 
-                TextColumn::make('tenant.name')
-                    ->label('Empresa')
-                    ->placeholder('—')
-                    ->toggleable(isToggledHiddenByDefault: false),
-
                 TextColumn::make('ip_address')
                     ->label('IP')
                     ->placeholder('—')
@@ -73,17 +69,13 @@ class AuditLogTable
                 SelectFilter::make('auditable_type')
                     ->label('Modelo')
                     ->options(
-                        fn (): array => AuditLog::query()
+                        fn (): array => AuditLogResource::getEloquentQuery()
                             ->select('auditable_type')
                             ->distinct()
                             ->pluck('auditable_type')
                             ->mapWithKeys(fn (string $type): array => [$type => class_basename($type)])
                             ->toArray()
                     ),
-
-                SelectFilter::make('tenant_id')
-                    ->label('Empresa')
-                    ->relationship('tenant', 'name'),
             ])
             ->actions([
                 ViewAction::make(),

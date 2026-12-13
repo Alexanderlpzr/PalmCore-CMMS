@@ -24,7 +24,7 @@ class AuditLogExportController extends Controller
         }
 
         if ($request->filled('tenant_id')) {
-            $query->where('tenant_id', $request->tenant_id);
+            $query->ofCompany($request->string('tenant_id')->toString());
         }
 
         if ($request->filled('date_from')) {

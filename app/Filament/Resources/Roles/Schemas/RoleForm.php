@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Roles\Schemas;
 
 use App\Models\Permission;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Unique;
 
 class RoleForm
 {
@@ -20,7 +22,11 @@ class RoleForm
                             ->label('Nombre del rol')
                             ->required()
                             ->maxLength(100)
-                            ->unique(ignoreRecord: true),
+                            // Cada empresa tiene sus roles con los mismos nombres.
+                            ->unique(
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('team_id', Filament::getTenant()?->getKey()),
+                            ),
                     ]),
 
                 Section::make('Permisos')

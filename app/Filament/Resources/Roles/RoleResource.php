@@ -56,15 +56,11 @@ class RoleResource extends Resource
         return RolesTable::configure($table);
     }
 
+    /** Solo los roles de la empresa en la que se está: cada una tiene los suyos. */
     public static function getEloquentQuery(): Builder
     {
         $tenantId = Filament::getTenant()?->id;
         setPermissionsTeamId($tenantId);
-
-        // Super admins see roles across all tenants.
-        if (auth()->user()?->is_super_admin) {
-            return parent::getEloquentQuery();
-        }
 
         return parent::getEloquentQuery()->where('team_id', $tenantId);
     }

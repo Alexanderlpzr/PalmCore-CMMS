@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,21 @@ class AuditLog extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    // ── Scopes ────────────────────────────────────────────────────────────────
+
+    /**
+     * Lo de una empresa. Lo que se le cambia a la empresa misma —plan, suspensión, datos—
+     * se guarda sin `tenant_id`, porque esa tabla no lo tiene: se reconoce por ser su ficha.
+     */
+    public function scopeOfCompany(Builder $query, ?string $tenantId): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('tenant_id', $tenantId)
+            ->orWhere(fn (Builder $query) => $query
+                ->where('auditable_type', Tenant::class)
+                ->where('auditable_id', $tenantId)));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
