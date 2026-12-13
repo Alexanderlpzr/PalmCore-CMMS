@@ -170,6 +170,22 @@ class Certificados extends Page
                             }
                         })
                         ->visible(fn (Get $get): bool => $type($get)?->isForExit() ?? false),
+                    TextInput::make('position')
+                        ->label('Cargo')
+                        ->required()
+                        ->maxLength(120),
+                    Select::make('contract_type')
+                        ->label('Tipo de contrato')
+                        ->options(CertificateWordService::contractTypes())
+                        ->native(false)
+                        ->helperText('Marca la casilla del formato. Sin elegir, salen las cuatro vacías.')
+                        ->visible(fn (Get $get): bool => $type($get)?->statesContract() ?? false),
+                    TextInput::make('document_issue_place')
+                        ->label('Cédula expedida en')
+                        ->placeholder('Yopal (Casanare)')
+                        ->helperText(fn (Get $get): ?string => blank($get('document_issue_place')) ? 'No está en la ficha: si lo deja vacío, sale la raya para escribirlo a mano.' : null)
+                        ->maxLength(120)
+                        ->visible(fn (Get $get): bool => $type($get)?->statesIssuePlace() ?? false),
                     Radio::make('salary_mode')
                         ->label('Salario en la certificación')
                         ->options(fn (Get $get): array => $this->salaryOptions($this->employee($get('employee_id'))))

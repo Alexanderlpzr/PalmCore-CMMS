@@ -5,6 +5,7 @@ namespace App\Domain\Reports\Services;
 use App\Domain\HumanResources\Enums\CertificateType;
 use App\Domain\HumanResources\Enums\EmployeeDocumentType;
 use App\Domain\HumanResources\Enums\PayrollRunStatus;
+use App\Domain\HumanResources\Support\EmployeeProfileOptions;
 use App\Domain\HumanResources\Support\SpanishWords as W;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Employee;
@@ -75,6 +76,16 @@ class CertificateWordService
     ];
 
     /**
+     * Los contratos que tienen casilla en las certificaciones: la prestación de servicios no.
+     *
+     * @return array<string, string>
+     */
+    public static function contractTypes(): array
+    {
+        return array_intersect_key(EmployeeProfileOptions::CONTRACT_TYPES, array_flip(['indefinido', 'fijo', 'obra_labor', 'aprendizaje']));
+    }
+
+    /**
      * Lo que el formulario trae puesto para ese certificado, sacado de la ficha.
      *
      * @return array<string, mixed>
@@ -87,6 +98,9 @@ class CertificateWordService
             'issued_on' => $today->toDateString(),
             'start_date' => $employee->hire_date?->toDateString(),
             'end_date' => $end?->toDateString(),
+            'position' => $employee->position,
+            'contract_type' => array_key_exists((string) $employee->contract_type, self::contractTypes()) ? $employee->contract_type : null,
+            'document_issue_place' => $employee->document_issue_place,
             'salary_mode' => (float) $employee->base_salary > 0 ? 'basic' : 'none',
             'salary' => null,
             'salary_note' => null,
@@ -284,13 +298,13 @@ class CertificateWordService
         $start = $o['start_date'];
         $end = $o['end_date'];
         $issued = $o['issued_on'];
-        $contract = $employee->contract_type;
+        $contract = $o['contract_type'];
 
         return [
             'nombre' => $employee->fullName(),
             'cedula' => $cc($employee->document_number),
-            'expedida_en' => $employee->document_issue_place ?: '________________',
-            'cargo' => $employee->position ?: '________________',
+            'expedida_en' => $o['document_issue_place'] ?: '________________',
+            'cargo' => $o['position'] ?: '________________',
             'tratamiento' => match ($employee->sex) {
                 'F' => 'la señora', 'M' => 'el señor', default => 'el (la) señor(a)'
             },
@@ -355,6 +369,12 @@ class CertificateWordService
         $options['start_date'] = $date($options['start_date'] ?? null) ?? ($employee->hire_date ? CarbonImmutable::parse($employee->hire_date->toDateString()) : null);
         $options['end_date'] = $date($options['end_date'] ?? null);
         $options['exit_exam_deadline'] = $date($options['exit_exam_deadline'] ?? null);
+
+        // Lo que se escriba al expedir manda sobre la ficha; lo que no venga sale de ella.
+        foreach (['position', 'contract_type', 'document_issue_place'] as $field) {
+            $options[$field] = trim((string) (array_key_exists($field, $options) ? $options[$field] : $employee->{$field}));
+        }
+
         $options['delivered'] = array_values(array_intersect(array_keys(self::DELIVERED_DOCUMENTS), (array) ($options['delivered'] ?? [])));
 
         $mode = $type === CertificateType::ActiveEmployment ? ($options['salary_mode'] ?? 'basic') : 'none';

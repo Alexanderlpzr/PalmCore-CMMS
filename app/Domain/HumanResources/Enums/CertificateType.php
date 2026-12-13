@@ -57,6 +57,18 @@ enum CertificateType: string
         return $this !== self::ActiveEmployment;
     }
 
+    /** Los que marcan el tipo de contrato en una casilla: las dos certificaciones laborales. */
+    public function statesContract(): bool
+    {
+        return in_array($this, [self::ActiveEmployment, self::FormerEmployment], true);
+    }
+
+    /** Los que dicen dónde se expidió la cédula: todos menos el examen de egreso. */
+    public function statesIssuePlace(): bool
+    {
+        return $this !== self::ExitExam;
+    }
+
     /**
      * Los que aplican a la persona: el de activa a quien sigue, los de egreso a quien se
      * retiró o tiene fecha de retiro.

@@ -302,6 +302,54 @@ it('lets human resources choose who signs and issue from the page', function ():
         ->and(CertificateType::options(false))->toHaveKeys([CertificateType::ActiveEmployment->value]);
 });
 
+it('prints the job, contract and issue place written when issuing, without touching the record', function (): void {
+    ponerQuienExpide($this->tenant, $this->director);
+    $rrhh = User::factory()->create(['is_active' => true]);
+    $rrhh->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
+    $rrhh->assignRole('talento-humano');
+    $this->actingAs($rrhh);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Filament::setTenant($this->tenant);
+
+    Livewire::test(Certificados::class)
+        ->fillForm(['employee_id' => $this->carlos->id])
+        ->fillForm(['type' => CertificateType::FormerEmployment->value])
+        ->assertFormSet(['position' => 'Mecánico I', 'contract_type' => 'indefinido', 'document_issue_place' => 'Santa María (Boyacá)'])
+        ->fillForm(['position' => ''])
+        ->call('expedir')
+        ->assertHasFormErrors(['position' => 'required'])
+        ->fillForm(['position' => 'Mecánico II', 'contract_type' => 'fijo', 'document_issue_place' => 'Tunja (Boyacá)'])
+        ->call('expedir')
+        ->assertHasNoFormErrors()
+        ->assertFileDownloaded('TH-EGR-F-001-068. Certificación laboral Carlos Enrique Arévalo Cano.docx');
+
+    $documento = EmployeeDocument::query()->where('employee_id', $this->carlos->id)->sole();
+
+    expect(textoDe(Storage::disk(private_files_disk())->get($documento->file_path)))
+        ->toContain('expedida en Tunja (Boyacá)')
+        ->toContain('desempeñando el cargo de Mecánico II')
+        ->toContain('☐ Indefinido')
+        ->toContain('☒ Fijo');
+
+    expect($this->carlos->fresh())
+        ->position->toBe('Mecánico I')
+        ->contract_type->toBe('indefinido')
+        ->document_issue_place->toBe('Santa María (Boyacá)');
+});
+
+it('leaves the line to fill by hand, and no box checked, for what is not on the record', function (): void {
+    ponerQuienExpide($this->tenant, $this->director);
+    // La prestación de servicios no tiene casilla en el formato.
+    $this->carlos->update(['document_issue_place' => null, 'contract_type' => 'prestacion_servicios']);
+    $opciones = $this->service->defaults(CertificateType::FormerEmployment, $this->carlos, $this->tenant, Carbon::today()->toImmutable());
+
+    $texto = textoDe($this->service->render(CertificateType::FormerEmployment, $this->carlos, $this->tenant, $opciones));
+
+    expect($opciones['contract_type'])->toBeNull()
+        ->and($texto)->toContain('expedida en ________________, laboró')
+        ->and($texto)->not->toContain('☒');
+});
+
 it('stays closed to whoever cannot see salaries', function (): void {
     $porteria = User::factory()->create(['is_active' => true]);
     $porteria->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
