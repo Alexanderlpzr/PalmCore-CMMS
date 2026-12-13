@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Platform\Services\ServerProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -27,6 +28,12 @@ pest()->extend(TestCase::class)
     ->beforeEach(function (): void {
         Storage::fake(persistent_disk());
         Storage::fake(private_files_disk());
+
+        // Un disco con espacio: si no, la salud de la plataforma dependería de qué tan
+        // lleno esté el equipo donde corre la suite.
+        $this->partialMock(ServerProbe::class, fn ($probe) => $probe
+            ->shouldReceive('disk')
+            ->andReturn(['total' => 48 * 1024 ** 3, 'used' => 20 * 1024 ** 3]));
     })
     ->in('Feature');
 

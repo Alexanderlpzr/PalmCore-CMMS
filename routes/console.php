@@ -8,6 +8,7 @@ use App\Domain\Reports\Services\ReportManager;
 use App\Jobs\DetectStaleMeterReadingsJob;
 use App\Jobs\EvaluateAutomationRulesJob;
 use App\Jobs\GeneratePreventiveWorkOrdersJob;
+use App\Jobs\MeasureServerUsageJob;
 use App\Jobs\PresumeAdministrativeWorkdaysJob;
 use App\Jobs\RecalculateAllEquipmentKpisJob;
 use App\Jobs\SnapshotPlantKpisJob;
@@ -40,6 +41,13 @@ Schedule::call(fn () => Cache::forever('platform.scheduler.heartbeat', now()->to
 // no sirve de nada un viernes por la noche.
 Schedule::job(new WatchPlatformHealthJob)
     ->hourly()
+    ->onOneServer();
+
+// Disco, memoria y procesador, para la página «Servidor». Dos minutos después del cuarto
+// de hora: el programa que mide desde afuera (deploy/scripts/medir-servidor.sh) corre en
+// punto, y así se lee su informe recién hecho y no el anterior.
+Schedule::job(new MeasureServerUsageJob)
+    ->cron('2-59/15 * * * *')
     ->onOneServer();
 
 Schedule::job(new RecalculateAllEquipmentKpisJob)

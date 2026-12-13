@@ -190,6 +190,18 @@ docker builder prune -f --filter until=168h || log "WARNING: build cache prune f
 log "Disk usage after cleanup"
 df -h / | tail -1
 
+# ─── Medición del servidor ──────────────────────────────────────────────────────
+# La página «Servidor» de la plataforma necesita lo que la aplicación no ve desde su
+# contenedor. Se deja en el crontab de este usuario una sola vez. Si algo de esto falla, la
+# página lo dice y el despliegue sigue: medir nunca puede impedir publicar.
+MEASURE_SCRIPT="${APP_DIR}/deploy/scripts/medir-servidor.sh"
+log "Ensuring the server measurement is scheduled"
+if ! crontab -l 2>/dev/null | grep -qF "$MEASURE_SCRIPT"; then
+    { crontab -l 2>/dev/null || true; echo "*/15 * * * * /bin/bash ${MEASURE_SCRIPT} >/dev/null 2>&1"; } | crontab - \
+        || log "WARNING: could not schedule ${MEASURE_SCRIPT}"
+fi
+bash "$MEASURE_SCRIPT" || log "WARNING: the server measurement failed"
+
 # ─── Healthcheck ────────────────────────────────────────────────────────────────
 log "Waiting ${HEALTHCHECK_INITIAL_WAIT}s before healthcheck"
 sleep "$HEALTHCHECK_INITIAL_WAIT"

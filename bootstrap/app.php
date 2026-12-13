@@ -4,6 +4,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\IdempotencyMiddleware;
 use App\Http\Middleware\LogApiRequest;
+use App\Http\Middleware\RecordUserActivity;
 use App\Http\Middleware\RedirectToCanonicalDomain;
 use App\Http\Middleware\ResolveApiTenant;
 use App\Http\Middleware\SecurityHeaders;
@@ -27,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trust Railway's load balancer so Laravel reads X-Forwarded-Proto: https
         // and generates https:// URLs for assets, redirects, and cookies.
         $middleware->trustProxies(at: '*');
+
+        // De primero: lo que le pide cada persona al servidor incluye a los demás middleware.
+        $middleware->prepend(RecordUserActivity::class);
 
         // www → dominio pelado. Va con append (no prepend) para correr DESPUÉS de
         // TrustProxies: así ve el X-Forwarded-Proto y arma el destino en https,

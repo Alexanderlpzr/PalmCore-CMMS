@@ -102,7 +102,8 @@ it('encuentra las tablas del proyecto', function (): void {
     // los despachos.
     // 102 con los proveedores de fruta del plan anual.
     // 105 con los tanques, la maquila y el inventario de palmiste.
-    expect(tableFiles())->toHaveCount(105);
+    // 106 con el uso del servidor por persona.
+    expect(tableFiles())->toHaveCount(106);
 });
 
 it('alinea a la derecha toda columna de dinero o cantidad', function (): void {

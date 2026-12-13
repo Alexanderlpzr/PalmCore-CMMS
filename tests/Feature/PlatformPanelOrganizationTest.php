@@ -65,7 +65,7 @@ it('organizes the menu in five groups with plain names', function (): void {
         'Clientes' => ['Empresas', 'Usuarios'],
         'Palmo' => ['Precio, uso e interesados', 'Ver la calculadora'],
         'Seguridad' => ['Ingresos', 'Suplantaciones'],
-        'Sistema' => ['Tareas en segundo plano', 'Errores', 'Respaldos'],
+        'Sistema' => ['Servidor', 'Tareas en segundo plano', 'Errores', 'Respaldos'],
         'Contenido' => ['Portada del inicio', 'Fondos del login'],
     ]);
 });

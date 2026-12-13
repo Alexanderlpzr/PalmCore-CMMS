@@ -3,6 +3,7 @@
 namespace App\Domain\Platform\Services;
 
 use App\Domain\Platform\Enums\HealthStatus;
+use App\Support\ServerUnits;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,13 @@ class SystemHealthService
 
     private const SCHEDULER_STALE_MINUTES = 15;
 
+    /** Con el disco lleno la base deja de guardar. Al 80 % quedan semanas para actuar; al 95 %, horas. */
+    public const DISK_WARNING_PERCENT = 80;
+
+    public const DISK_CRITICAL_PERCENT = 95;
+
+    public function __construct(private readonly ServerProbe $server) {}
+
     /**
      * @return list<array{
      *     key: string,
@@ -47,6 +55,7 @@ class SystemHealthService
             $this->orphanQueues(),
             $this->backups(),
             $this->storage(),
+            $this->diskSpace(),
         ];
     }
 
@@ -316,6 +325,31 @@ class SystemHealthService
             'Almacenamiento',
             $readable ? HealthStatus::Ok : HealthStatus::Critical,
             $readable ? 'Escribe y lee' : 'Escribe pero no lee',
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function diskSpace(): array
+    {
+        $disk = $this->server->disk();
+
+        if ($disk === null) {
+            return $this->check('disk_space', 'Espacio en disco', HealthStatus::Unknown, 'No se pudo leer');
+        }
+
+        $percent = (int) round($disk['used'] / $disk['total'] * 100);
+
+        return $this->check(
+            'disk_space',
+            'Espacio en disco',
+            match (true) {
+                $percent >= self::DISK_CRITICAL_PERCENT => HealthStatus::Critical,
+                $percent >= self::DISK_WARNING_PERCENT => HealthStatus::Warning,
+                default => HealthStatus::Ok,
+            },
+            "{$percent} % usado",
+            'Quedan '.ServerUnits::bytes($disk['total'] - $disk['used']).' libres.'
+                .($percent >= self::DISK_WARNING_PERCENT ? ' En «Servidor» se ve en qué se va.' : ''),
         );
     }
 
