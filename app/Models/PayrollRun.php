@@ -127,7 +127,7 @@ class PayrollRun extends BaseModel
      */
     public static function recentHoursWindows(int $cutoffDay, int $count = 6, ?CarbonInterface $today = null): array
     {
-        [$from, $to] = self::hoursWindowContaining($today ?? CarbonImmutable::today(), $cutoffDay);
+        [$from, $to] = self::hoursWindowContaining($today ?? plant_today()->toImmutable(), $cutoffDay);
         $options = [];
 
         for ($i = 0; $i < $count; $i++) {

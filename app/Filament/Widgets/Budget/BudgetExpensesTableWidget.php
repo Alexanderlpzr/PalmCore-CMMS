@@ -109,8 +109,8 @@ class BudgetExpensesTableWidget extends BaseWidget
         $plant = $plantId !== null ? Plant::find($plantId) : Plant::orderBy('name')->first();
 
         $from = Carbon::create(
-            (int) ($this->pageFilters['year'] ?? now()->year),
-            (int) ($this->pageFilters['month'] ?? now()->month),
+            (int) ($this->pageFilters['year'] ?? plant_now()->year),
+            (int) ($this->pageFilters['month'] ?? plant_now()->month),
             1,
         )->startOfMonth();
 

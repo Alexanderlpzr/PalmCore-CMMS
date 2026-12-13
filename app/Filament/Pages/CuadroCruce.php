@@ -68,7 +68,7 @@ class CuadroCruce extends Page
 
     public function mount(): void
     {
-        $this->year ??= (int) now()->format('Y');
+        $this->year ??= (int) plant_now()->format('Y');
 
         if (! in_array($this->against, [PlanVersion::Original->value, PlanVersion::Reproyeccion->value], true)) {
             $this->against = PlanVersion::Reproyeccion->value;

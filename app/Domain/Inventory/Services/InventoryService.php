@@ -19,7 +19,7 @@ class InventoryService
 
     public function generateTransactionNumber(string $tenantId): string
     {
-        $year = date('Y');
+        $year = plant_now()->format('Y');
 
         $last = InventoryTransaction::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)

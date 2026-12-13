@@ -106,13 +106,13 @@ class Presupuesto extends BaseDashboard
             Select::make('year')
                 ->label('Año')
                 ->options(DashboardPeriod::yearOptions())
-                ->default(now()->year)
+                ->default(plant_now()->year)
                 ->live()
                 ->selectablePlaceholder(false),
             Select::make('month')
                 ->label('Mes')
                 ->options(DashboardPeriod::monthOptions())
-                ->default(now()->month)
+                ->default(plant_now()->month)
                 ->live()
                 ->selectablePlaceholder(false),
         ]);
@@ -158,8 +158,8 @@ class Presupuesto extends BaseDashboard
             ->modalHeading('Presupuesto del mes')
             ->fillForm(fn (): array => [
                 'amount' => MaintenanceBudget::where('plant_id', $this->filters['plant_id'] ?? null)
-                    ->where('year', (int) ($this->filters['year'] ?? now()->year))
-                    ->where('month', (int) ($this->filters['month'] ?? now()->month))
+                    ->where('year', (int) ($this->filters['year'] ?? plant_now()->year))
+                    ->where('month', (int) ($this->filters['month'] ?? plant_now()->month))
                     ->value('amount'),
             ])
             ->schema([
@@ -183,8 +183,8 @@ class Presupuesto extends BaseDashboard
                 MaintenanceBudget::updateOrCreate(
                     [
                         'plant_id' => $plantId,
-                        'year' => (int) ($this->filters['year'] ?? now()->year),
-                        'month' => (int) ($this->filters['month'] ?? now()->month),
+                        'year' => (int) ($this->filters['year'] ?? plant_now()->year),
+                        'month' => (int) ($this->filters['month'] ?? plant_now()->month),
                     ],
                     [
                         'tenant_id' => Filament::getTenant()->id,

@@ -114,7 +114,7 @@ final class FrondaWorkbook
 
         $this->merged([...$lead, 'fronda.app', ...array_fill(0, $width - $first - 1, ''), $company ?? ''], $first, $width - 1, fn (int $c): Style => $blank($c, $this->style(bold: true, fill: self::PETROL, color: 'FFFFFF', size: 10, align: $c === $width ? CellAlignment::RIGHT : CellAlignment::LEFT, border: false)), $this->logo ? 22 : null);
         $this->merged([...$lead, $title, ...array_fill(0, $width - $first, '')], $first, $width, fn (int $c): Style => $blank($c, $this->style(bold: true, fill: self::GREEN, color: 'FFFFFF', size: 14, align: CellAlignment::LEFT, border: false)), $this->logo ? 26 : null);
-        $this->merged([...$lead, trim(($detail ? $detail.' · ' : '').'Generado el '.now()->format('d/m/Y h:i a')), ...array_fill(0, $width - $first, '')], $first, $width, fn (int $c): Style => $blank($c, $this->style(fill: self::MIST, color: self::PETROL, size: 9, align: CellAlignment::LEFT, border: false)), $this->logo ? 22 : null);
+        $this->merged([...$lead, trim(($detail ? $detail.' · ' : '').'Generado el '.plant_now()->format('d/m/Y h:i a')), ...array_fill(0, $width - $first, '')], $first, $width, fn (int $c): Style => $blank($c, $this->style(fill: self::MIST, color: self::PETROL, size: 9, align: CellAlignment::LEFT, border: false)), $this->logo ? 22 : null);
 
         return $this->blank();
     }

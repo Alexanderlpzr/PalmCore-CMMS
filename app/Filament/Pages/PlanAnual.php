@@ -81,7 +81,7 @@ class PlanAnual extends Page
 
     public function mount(): void
     {
-        $this->year ??= (int) now()->format('Y');
+        $this->year ??= (int) plant_now()->format('Y');
 
         if (! in_array($this->version, [PlanVersion::Original->value, PlanVersion::Reproyeccion->value], true)
             || $this->service()->find($this->tenantId(), $this->year, PlanVersion::from($this->version)) === null) {
@@ -340,7 +340,7 @@ class PlanAnual extends Page
     public function years(): array
     {
         $years = AnnualPlan::query()->distinct()->pluck('year')->map(fn ($year): int => (int) $year)->all();
-        $current = (int) now()->format('Y');
+        $current = (int) plant_now()->format('Y');
 
         return collect([...$years, $current - 1, $current, $current + 1, (int) $this->year])->unique()->sort()->values()->all();
     }

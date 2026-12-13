@@ -35,8 +35,8 @@ trait ResolvesCostReportFilters
      */
     protected function resolvePeriod(): array
     {
-        $year = (int) ($this->pageFilters['year'] ?? now()->year);
-        $month = (int) ($this->pageFilters['month'] ?? now()->month);
+        $year = (int) ($this->pageFilters['year'] ?? plant_now()->year);
+        $month = (int) ($this->pageFilters['month'] ?? plant_now()->month);
 
         return [$year, $month];
     }

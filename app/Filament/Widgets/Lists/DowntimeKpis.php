@@ -16,7 +16,7 @@ class DowntimeKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $events = EquipmentDowntimeEvent::query()->where('started_at', '>=', $month);
         $count = (clone $events)->count();
         $hours = (float) (clone $events)->sum('duration_minutes') / 60;

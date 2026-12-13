@@ -54,7 +54,7 @@ class RefreshPlantMonthJob implements ShouldBeUniqueUntilProcessing, ShouldQueue
         // Por año y mes, no por instante: la fecha del día viene en otra zona que «ahora»
         // y el 1.º de octubre a medianoche no era el mismo momento en las dos.
         $month = Carbon::instance($date);
-        $current = Carbon::now();
+        $current = plant_today();
         $months = fn (CarbonInterface $day): int => $day->year * 12 + $day->month;
 
         if ($months($month) < $months($current) - 1 || $months($month) > $months($current)) {

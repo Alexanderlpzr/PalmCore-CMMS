@@ -40,7 +40,7 @@ class BudgetStatsWidget extends BaseWidget
             return null;
         }
 
-        $month = ucfirst(now()->setDate((int) ($this->pageFilters['year'] ?? now()->year), (int) ($this->pageFilters['month'] ?? now()->month), 1)->locale('es')->translatedFormat('F \d\e Y'));
+        $month = ucfirst(now()->setDate((int) ($this->pageFilters['year'] ?? plant_now()->year), (int) ($this->pageFilters['month'] ?? plant_now()->month), 1)->locale('es')->translatedFormat('F \d\e Y'));
         $percent = $report['percent_used'];
 
         return [
@@ -105,8 +105,8 @@ class BudgetStatsWidget extends BaseWidget
 
         return $this->report ??= app(BudgetTrackingService::class)->monthlyReport(
             $plant,
-            (int) ($this->pageFilters['year'] ?? now()->year),
-            (int) ($this->pageFilters['month'] ?? now()->month),
+            (int) ($this->pageFilters['year'] ?? plant_now()->year),
+            (int) ($this->pageFilters['month'] ?? plant_now()->month),
         );
     }
 

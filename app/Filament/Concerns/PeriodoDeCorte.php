@@ -66,7 +66,7 @@ trait PeriodoDeCorte
     {
         return (int) app(PayrollParameterService::class)->valueOrDefault(
             PayrollParameter::HoursCutoffDay,
-            CarbonImmutable::today(),
+            plant_today()->toImmutable(),
             Filament::getTenant()?->getKey() ?? '',
         );
     }
@@ -74,6 +74,6 @@ trait PeriodoDeCorte
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} el corte que corre hoy */
     protected function currentCutoff(): array
     {
-        return PayrollRun::hoursWindowContaining(CarbonImmutable::today(), $this->cutoffDay());
+        return PayrollRun::hoursWindowContaining(plant_today()->toImmutable(), $this->cutoffDay());
     }
 }

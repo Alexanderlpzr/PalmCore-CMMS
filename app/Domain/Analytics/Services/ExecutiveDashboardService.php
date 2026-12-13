@@ -32,8 +32,8 @@ class ExecutiveDashboardService
     private function resolveCostPeriod(?CarbonInterface $from, ?CarbonInterface $to): array
     {
         return [
-            $from !== null ? Carbon::parse($from)->startOfMonth() : Carbon::now()->startOfMonth(),
-            $to !== null ? Carbon::parse($to)->endOfMonth() : Carbon::now()->endOfMonth(),
+            $from !== null ? Carbon::parse($from)->startOfMonth() : plant_today()->startOfMonth(),
+            $to !== null ? Carbon::parse($to)->endOfMonth() : plant_today()->endOfMonth(),
         ];
     }
 
@@ -75,7 +75,7 @@ class ExecutiveDashboardService
 
         $monthlyCost = WorkOrder::where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$periodStart, $periodEnd])
+            ->whereBetween('completed_at', [plant_instant($periodStart), plant_instant($periodEnd)])
             ->sum('actual_cost_total');
 
         return [
@@ -119,7 +119,7 @@ class ExecutiveDashboardService
         // Monthly costs per area in a single grouped query
         $costByArea = WorkOrder::where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$periodStart, $periodEnd])
+            ->whereBetween('completed_at', [plant_instant($periodStart), plant_instant($periodEnd)])
             ->whereIn('area_id', $areaIds)
             ->groupBy('area_id')
             ->select('area_id', DB::raw('SUM(actual_cost_total) as total_cost'))
@@ -160,7 +160,7 @@ class ExecutiveDashboardService
         // Monthly cost per equipment in a single query
         $costByEquipment = WorkOrder::where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$periodStart, $periodEnd])
+            ->whereBetween('completed_at', [plant_instant($periodStart), plant_instant($periodEnd)])
             ->whereIn('equipment_id', $equipmentIds)
             ->groupBy('equipment_id')
             ->select('equipment_id', DB::raw('SUM(actual_cost_total) as total_cost'))
@@ -194,7 +194,7 @@ class ExecutiveDashboardService
 
         $rows = WorkOrder::where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$periodStart, $periodEnd])
+            ->whereBetween('completed_at', [plant_instant($periodStart), plant_instant($periodEnd)])
             ->selectRaw('work_order_type, SUM(actual_cost_total) as total')
             ->groupBy('work_order_type')
             ->get()
@@ -229,7 +229,7 @@ class ExecutiveDashboardService
         $kpiRows = DB::table('equipment_kpis')
             ->where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
-            ->where('period_start', '>=', Carbon::now()->startOfMonth()->subMonths(11))
+            ->where('period_start', '>=', plant_today()->startOfMonth()->subMonths(11))
             ->selectRaw("TO_CHAR(period_start, 'YYYY-MM') as month, AVG(availability_percentage) as avg_availability, AVG(mtbf_hours) as avg_mtbf, AVG(mttr_hours) as avg_mttr")
             ->groupByRaw("TO_CHAR(period_start, 'YYYY-MM')")
             ->get()
@@ -239,9 +239,9 @@ class ExecutiveDashboardService
         $costRows = DB::table('work_orders')
             ->where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->where('completed_at', '>=', Carbon::now()->startOfMonth()->subMonths(11))
-            ->selectRaw("TO_CHAR(completed_at, 'YYYY-MM') as month, SUM(actual_cost_total) as total_cost")
-            ->groupByRaw("TO_CHAR(completed_at, 'YYYY-MM')")
+            ->where('completed_at', '>=', plant_instant(plant_today()->startOfMonth()->subMonths(11)))
+            ->selectRaw("TO_CHAR(completed_at at time zone ?, 'YYYY-MM') as month, SUM(actual_cost_total) as total_cost", [plant_timezone()])
+            ->groupByRaw('month')
             ->get()
             ->keyBy('month');
 
@@ -254,7 +254,7 @@ class ExecutiveDashboardService
         // que el mes más viejo de la serie salía vacío.
         $months = [];
         for ($i = 11; $i >= 0; $i--) {
-            $months[] = Carbon::now()->startOfMonth()->subMonths($i)->format('Y-m');
+            $months[] = plant_today()->startOfMonth()->subMonths($i)->format('Y-m');
         }
 
         return array_map(function (string $month) use ($kpiRows, $costRows): array {
@@ -281,16 +281,16 @@ class ExecutiveDashboardService
      */
     public function costTrend(string $tenantId, ?CarbonInterface $from = null, ?CarbonInterface $to = null): array
     {
-        $to = CarbonImmutable::parse($to ?? now())->startOfMonth();
+        $to = CarbonImmutable::parse($to ?? plant_today())->startOfMonth();
         $from = CarbonImmutable::parse($from ?? $to->subMonths(11))->startOfMonth();
 
         $costRows = DB::table('work_orders')
             ->where('tenant_id', $tenantId)
             ->whereNotNull('completed_at')
-            ->where('completed_at', '>=', $from)
-            ->where('completed_at', '<', $to->addMonth())
-            ->selectRaw("TO_CHAR(completed_at, 'YYYY-MM') as month, SUM(actual_cost_total) as total_cost")
-            ->groupByRaw("TO_CHAR(completed_at, 'YYYY-MM')")
+            ->where('completed_at', '>=', plant_instant($from))
+            ->where('completed_at', '<', plant_instant($to->addMonth()))
+            ->selectRaw("TO_CHAR(completed_at at time zone ?, 'YYYY-MM') as month, SUM(actual_cost_total) as total_cost", [plant_timezone()])
+            ->groupByRaw('month')
             ->get()
             ->keyBy('month');
 

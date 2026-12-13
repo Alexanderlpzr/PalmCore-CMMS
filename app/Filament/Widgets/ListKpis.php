@@ -58,7 +58,7 @@ abstract class ListKpis extends Widget
     protected function lastMonths(int $count = 6): Collection
     {
         return collect(range($count - 1, 0))
-            ->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+            ->map(fn (int $i): CarbonImmutable => plant_today()->toImmutable()->startOfMonth()->subMonthsNoOverflow($i));
     }
 
     /**
@@ -66,18 +66,22 @@ abstract class ListKpis extends Widget
      * serie y por mes: dieciocho en las órdenes, veinticuatro en las paradas.
      *
      * @param  literal-string  $aggregate
+     * @param  bool  $isInstant  la columna la pone el servidor (creado, cerrado), no una persona:
+     *                           el mes se corta a medianoche de la planta
      * @return array<string, array<string, float>> serie => «2026-07» => valor
      */
-    protected function monthlyTotals(Builder $query, string $dateColumn, string $seriesColumn, string $aggregate = 'count(*)', int $months = 6): array
+    protected function monthlyTotals(Builder $query, string $dateColumn, string $seriesColumn, string $aggregate = 'count(*)', int $months = 6, bool $isInstant = false): array
     {
         $first = $this->lastMonths($months)->first();
+        $last = plant_today()->toImmutable()->endOfMonth();
+        $period = $isInstant ? "to_char({$dateColumn} at time zone ?, 'YYYY-MM')" : "to_char({$dateColumn}, 'YYYY-MM')";
         $totals = [];
 
         $rows = $query
-            ->whereBetween($dateColumn, [$first, CarbonImmutable::now()->endOfMonth()])
-            ->groupByRaw("{$seriesColumn}, to_char({$dateColumn}, 'YYYY-MM')")
+            ->whereBetween($dateColumn, $isInstant ? [plant_instant($first), plant_instant($last)] : [$first, $last])
+            ->groupByRaw('series, period')
             ->toBase()
-            ->selectRaw("{$seriesColumn} as series, to_char({$dateColumn}, 'YYYY-MM') as period, {$aggregate} as value")
+            ->selectRaw("{$seriesColumn} as series, {$period} as period, {$aggregate} as value", $isInstant ? [plant_timezone()] : [])
             ->get();
 
         foreach ($rows as $row) {

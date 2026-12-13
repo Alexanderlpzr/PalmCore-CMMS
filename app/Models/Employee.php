@@ -237,7 +237,7 @@ class Employee extends BaseModel
     {
         return $this->contract_type === 'fijo'
             && $this->contract_end_date !== null
-            && $this->contract_end_date->between(now()->startOfDay(), now()->addDays($days)->endOfDay());
+            && $this->contract_end_date->between(plant_today()->startOfDay(), plant_today()->addDays($days)->endOfDay());
     }
 
     public function earnsOvertime(): bool

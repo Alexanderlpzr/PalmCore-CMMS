@@ -6,18 +6,17 @@ use App\Domain\Assets\Enums\IssueSeverity;
 use App\Filament\Resources\Maintenance\IssueReport\IssueReportResource;
 use App\Filament\Widgets\ListKpis;
 use App\Models\EquipmentIssueReport;
-use Carbon\CarbonImmutable;
 
 /** Encima de los reportes de novedad: los que nadie ha visto y los críticos entre ellos. */
 class IssueReportKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $open = EquipmentIssueReport::query()->open()->count();
         $critical = EquipmentIssueReport::query()->open()->whereIn('severity', [IssueSeverity::Critical->value, IssueSeverity::High->value])->count();
-        $received = EquipmentIssueReport::query()->where('created_at', '>=', $month)->count();
-        $attended = EquipmentIssueReport::query()->attended()->where('created_at', '>=', $month)->count();
+        $received = EquipmentIssueReport::query()->where('created_at', '>=', plant_instant($month))->count();
+        $attended = EquipmentIssueReport::query()->attended()->where('created_at', '>=', plant_instant($month))->count();
 
         return [
             [

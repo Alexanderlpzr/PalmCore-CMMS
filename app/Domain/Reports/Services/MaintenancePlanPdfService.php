@@ -55,6 +55,6 @@ class MaintenancePlanPdfService implements PdfReport
             ->where('id', $recordId)
             ->value('plan_number') ?? $recordId;
 
-        return 'PM-'.str_replace('/', '-', (string) $number).'-'.now()->format('Ymd').'.pdf';
+        return 'PM-'.str_replace('/', '-', (string) $number).'-'.plant_now()->format('Ymd').'.pdf';
     }
 }

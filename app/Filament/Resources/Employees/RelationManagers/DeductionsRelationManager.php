@@ -42,7 +42,7 @@ class DeductionsRelationManager extends RelationManager
             DatePicker::make('effective_from')
                 ->label('Vigente desde')
                 ->required()
-                ->default(now()->startOfMonth()),
+                ->default(plant_today()->startOfMonth()),
             DatePicker::make('effective_to')
                 ->label('Vigente hasta')
                 ->helperText('Un descuento que terminó se cierra, no se borra: reabrir una nómina pasada tiene que volver a aplicarlo.'),

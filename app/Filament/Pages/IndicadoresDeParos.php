@@ -103,13 +103,13 @@ class IndicadoresDeParos extends BaseDashboard
             Select::make('year')
                 ->label('Año')
                 ->options(DashboardPeriod::yearOptions())
-                ->default(now()->year)
+                ->default(plant_now()->year)
                 ->visible(fn (Get $get): bool => in_array($get('preset'), ['year', 'month'], strict: true)),
 
             Select::make('month')
                 ->label('Mes')
                 ->options(DashboardPeriod::monthOptions())
-                ->default(now()->month)
+                ->default(plant_now()->month)
                 ->visible(fn (Get $get): bool => $get('preset') === 'month'),
         ]);
     }

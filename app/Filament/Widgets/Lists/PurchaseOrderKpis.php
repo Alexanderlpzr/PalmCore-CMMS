@@ -6,18 +6,17 @@ use App\Domain\Inventory\Enums\PurchaseOrderStatus;
 use App\Filament\Resources\Inventory\PurchaseOrder\PurchaseOrderResource;
 use App\Filament\Widgets\ListKpis;
 use App\Models\PurchaseOrder;
-use Carbon\CarbonImmutable;
 
 /** Encima de las órdenes de compra: lo que está por llegar, lo atrasado y lo comprometido. */
 class PurchaseOrderKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $today = CarbonImmutable::today();
+        $today = plant_today()->toImmutable();
         $open = PurchaseOrder::query()->open()->count();
         $overdue = PurchaseOrder::query()->open()->whereNotNull('expected_at')->whereDate('expected_at', '<', $today)->count();
         $committed = (float) PurchaseOrder::query()->open()->sum('total');
-        $received = PurchaseOrder::query()->where('status', PurchaseOrderStatus::Received->value)->where('received_at', '>=', $today->startOfMonth())->count();
+        $received = PurchaseOrder::query()->where('status', PurchaseOrderStatus::Received->value)->where('received_at', '>=', plant_instant($today->startOfMonth()))->count();
 
         return [
             [

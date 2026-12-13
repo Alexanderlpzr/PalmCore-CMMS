@@ -56,7 +56,7 @@ class DateRangeFilter
      */
     private static function atajos(): array
     {
-        $hoy = Carbon::today();
+        $hoy = plant_today();
         $mes = $hoy->copy()->startOfMonth();
 
         return [
@@ -92,13 +92,13 @@ class DateRangeFilter
      */
     public static function periodOptions(?int $cutoffDay = null): array
     {
-        $month = CarbonImmutable::today()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $options = [];
 
         if ($cutoffDay) {
             // El corte en curso puede ser el del mes que viene: con corte 26, el 27 de
             // noviembre ya corre el de diciembre.
-            $current = PayrollRun::hoursWindowContaining(CarbonImmutable::today(), $cutoffDay);
+            $current = PayrollRun::hoursWindowContaining(plant_today()->toImmutable(), $cutoffDay);
             $cutoffMonth = $current[1]->startOfMonth();
 
             for ($i = 0; $i < self::MONTHS_BACK; $i++) {
@@ -309,7 +309,7 @@ class DateRangeFilter
     {
         $day = (int) app(PayrollParameterService::class)->valueOrDefault(
             PayrollParameter::HoursCutoffDay,
-            CarbonImmutable::today(),
+            plant_today()->toImmutable(),
             (string) Filament::getTenant()?->getKey(),
         );
 

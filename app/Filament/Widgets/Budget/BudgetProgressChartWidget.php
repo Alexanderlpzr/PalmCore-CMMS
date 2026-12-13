@@ -43,8 +43,8 @@ class BudgetProgressChartWidget extends ChartWidget
 
         $weekly = app(BudgetTrackingService::class)->monthlyReport(
             $plant,
-            (int) ($this->pageFilters['year'] ?? now()->year),
-            (int) ($this->pageFilters['month'] ?? now()->month),
+            (int) ($this->pageFilters['year'] ?? plant_now()->year),
+            (int) ($this->pageFilters['month'] ?? plant_now()->month),
         )['weekly'];
 
         return [

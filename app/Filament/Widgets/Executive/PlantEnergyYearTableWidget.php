@@ -226,7 +226,7 @@ class PlantEnergyYearTableWidget extends Widget implements HasActions, HasSchema
                 Select::make('month')
                     ->label('Mes')
                     ->options(fn (): array => $this->monthOptions())
-                    ->default((int) now()->month)
+                    ->default((int) plant_now()->month)
                     ->required()
                     ->native(false)
                     ->live()
@@ -278,7 +278,7 @@ class PlantEnergyYearTableWidget extends Widget implements HasActions, HasSchema
 
                 Text::make('KWh TOTAL, KWh/RFF y ENERGÍA LIMPIA no se teclean: el sistema los calcula con estas cuatro cifras.'),
             ])
-            ->fillForm(fn (): array => ['month' => (int) now()->month] + $this->currentValues((int) now()->month))
+            ->fillForm(fn (): array => ['month' => (int) plant_now()->month] + $this->currentValues((int) plant_now()->month))
             ->action(function (array $data): void {
                 $plant = $this->selectedPlant();
 
@@ -459,7 +459,7 @@ class PlantEnergyYearTableWidget extends Widget implements HasActions, HasSchema
         $filters = $this->pageFilters;
 
         if (($filters['preset'] ?? null) === 'range') {
-            return (int) ($filters['range_year'] ?? now()->year);
+            return (int) ($filters['range_year'] ?? plant_now()->year);
         }
 
         if (isset($filters['year']) && $filters['year'] !== null) {

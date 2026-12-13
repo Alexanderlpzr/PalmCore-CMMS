@@ -8,7 +8,6 @@ use App\Filament\Resources\Maintenance\MaintenancePlan\MaintenancePlanResource;
 use App\Filament\Widgets\ListKpis;
 use App\Models\MaintenancePlan;
 use App\Models\WorkOrder;
-use Carbon\CarbonImmutable;
 
 /** Encima de los planes: los activos, los vencidos, los de la semana y lo preventivo cerrado en el mes. */
 class MaintenancePlanKpis extends ListKpis
@@ -21,7 +20,7 @@ class MaintenancePlanKpis extends ListKpis
         $done = WorkOrder::query()
             ->whereIn('work_order_type', [WorkOrderType::Preventive->value, WorkOrderType::Predictive->value])
             ->where('status', WorkOrderStatus::Closed->value)
-            ->where('closed_at', '>=', CarbonImmutable::now()->startOfMonth())
+            ->where('closed_at', '>=', plant_instant(plant_today()->startOfMonth()))
             ->count();
 
         return [

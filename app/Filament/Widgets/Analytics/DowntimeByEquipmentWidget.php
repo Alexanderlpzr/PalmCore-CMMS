@@ -47,8 +47,8 @@ class DowntimeByEquipmentWidget extends ChartWidget
         }
 
         [$from, $to] = DashboardPeriod::resolve($this->pageFilters);
-        $from = $from !== null ? Carbon::parse($from)->startOfMonth() : Carbon::now()->startOfMonth();
-        $to = $to !== null ? Carbon::parse($to)->endOfMonth() : Carbon::now()->endOfMonth();
+        $from = $from !== null ? Carbon::parse($from)->startOfMonth() : plant_today()->startOfMonth();
+        $to = $to !== null ? Carbon::parse($to)->endOfMonth() : plant_today()->endOfMonth();
 
         // Fuera el comodín «PLANTA GENERAL»: es el equipo ficticio donde se anotan los
         // paros de toda la planta, y en una gráfica de «dónde se pierden las horas» no se

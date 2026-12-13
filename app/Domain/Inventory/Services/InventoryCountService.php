@@ -207,7 +207,7 @@ class InventoryCountService
 
     private function nextNumber(string $tenantId): string
     {
-        $year = date('Y');
+        $year = plant_now()->format('Y');
 
         $last = InventoryCount::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)

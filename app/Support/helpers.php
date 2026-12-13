@@ -2,6 +2,8 @@
 
 use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\Tenant;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -19,15 +21,22 @@ if (! function_exists('current_tenant')) {
     }
 }
 
+if (! function_exists('plant_timezone')) {
+    function plant_timezone(): string
+    {
+        $tenant = filament()->getTenant() ?? CurrentTenant::get();
+
+        return $tenant instanceof Tenant ? $tenant->plantTimezone() : 'America/Bogota';
+    }
+}
+
 if (! function_exists('plant_now')) {
     /**
      * La hora de la planta: la de la empresa a la vista, o la de Colombia si no hay ninguna.
      */
     function plant_now(): Carbon
     {
-        $tenant = filament()->getTenant() ?? CurrentTenant::get();
-
-        return Carbon::now($tenant instanceof Tenant ? $tenant->plantTimezone() : 'America/Bogota');
+        return Carbon::now(plant_timezone());
     }
 }
 
@@ -41,6 +50,18 @@ if (! function_exists('plant_today')) {
     function plant_today(): Carbon
     {
         return Carbon::parse(plant_now()->toDateString());
+    }
+}
+
+if (! function_exists('plant_instant')) {
+    /**
+     * El momento exacto en que el reloj de la planta marca esa fecha y hora. Es con lo que se
+     * comparan los momentos que pone el servidor (creado, cerrado, completado): lo cerrado la
+     * noche del 31 está guardado con fecha del 1.
+     */
+    function plant_instant(CarbonInterface $date): CarbonImmutable
+    {
+        return CarbonImmutable::parse($date->format('Y-m-d H:i:s.u'), plant_timezone())->utc();
     }
 }
 

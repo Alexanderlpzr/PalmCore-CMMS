@@ -53,6 +53,6 @@ class ReliabilityPdfService implements PdfReport
 
     public function filename(string $tenantId, ?string $recordId = null): string
     {
-        return 'CONFIABILIDAD-'.now()->format('Ymd').'.pdf';
+        return 'CONFIABILIDAD-'.plant_now()->format('Ymd').'.pdf';
     }
 }

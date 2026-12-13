@@ -371,7 +371,7 @@ class CertificateWordService
     {
         $date = fn (?string $value): ?CarbonImmutable => filled($value) ? CarbonImmutable::parse($value) : null;
 
-        $options['issued_on'] = $date($options['issued_on'] ?? null) ?? CarbonImmutable::today();
+        $options['issued_on'] = $date($options['issued_on'] ?? null) ?? plant_today()->toImmutable();
         $options['start_date'] = $date($options['start_date'] ?? null) ?? ($employee->hire_date ? CarbonImmutable::parse($employee->hire_date->toDateString()) : null);
         $options['end_date'] = $date($options['end_date'] ?? null);
         $options['exit_exam_deadline'] = $date($options['exit_exam_deadline'] ?? null);

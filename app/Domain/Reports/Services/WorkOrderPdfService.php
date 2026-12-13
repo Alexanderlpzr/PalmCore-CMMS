@@ -65,7 +65,7 @@ class WorkOrderPdfService implements PdfReport
             ->where('id', $recordId)
             ->value('work_order_number') ?? $recordId;
 
-        return 'OT-'.str_replace('/', '-', (string) $number).'-'.now()->format('Ymd').'.pdf';
+        return 'OT-'.str_replace('/', '-', (string) $number).'-'.plant_now()->format('Ymd').'.pdf';
     }
 
     /**

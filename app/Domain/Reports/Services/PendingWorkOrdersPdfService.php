@@ -55,6 +55,6 @@ class PendingWorkOrdersPdfService implements PdfReport
 
     public function filename(string $tenantId, ?string $recordId = null): string
     {
-        return 'OT-PENDIENTES-'.now()->format('Ymd-His').'.pdf';
+        return 'OT-PENDIENTES-'.plant_now()->format('Ymd-His').'.pdf';
     }
 }

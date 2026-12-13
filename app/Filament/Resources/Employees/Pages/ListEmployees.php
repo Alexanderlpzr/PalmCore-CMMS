@@ -32,7 +32,7 @@ class ListEmployees extends ListRecords
         $count = Employee::query()
             ->active()
             ->where('contract_type', 'fijo')
-            ->whereBetween('contract_end_date', [now()->toDateString(), now()->addDays(30)->toDateString()])
+            ->whereBetween('contract_end_date', [plant_today()->toDateString(), plant_today()->addDays(30)->toDateString()])
             ->count();
 
         return match ($count) {
@@ -80,7 +80,7 @@ class ListEmployees extends ListRecords
                 Select::make('mes')
                     ->label('Horas del mes')
                     ->options(self::lastTwelveMonths())
-                    ->default(now()->format('Y-m'))
+                    ->default(plant_now()->format('Y-m'))
                     ->required()
                     ->native(false),
             ])
@@ -114,7 +114,7 @@ class ListEmployees extends ListRecords
         $months = [];
 
         for ($i = 0; $i < 12; $i++) {
-            $month = now()->startOfMonth()->subMonths($i);
+            $month = plant_today()->startOfMonth()->subMonths($i);
             $months[$month->format('Y-m')] = ucfirst($month->translatedFormat('F \d\e Y'));
         }
 

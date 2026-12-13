@@ -48,7 +48,7 @@ final class TableExcelExport
     {
         $libro = $this->build($livewire, $title);
 
-        return $libro?->download(Str::upper(Str::slug($title, '-')).'-'.now()->format('Ymd-Hi').'.xlsx');
+        return $libro?->download(Str::upper(Str::slug($title, '-')).'-'.plant_now()->format('Ymd-Hi').'.xlsx');
     }
 
     /** El libro con lo que muestra la tabla, o null si la tabla no tiene consulta. */

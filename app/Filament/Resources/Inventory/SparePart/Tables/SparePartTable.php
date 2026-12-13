@@ -129,7 +129,7 @@ class SparePartTable
                         $tenant = Filament::getTenant();
                         $pdf = app(SparePartLabelsPdfService::class)->generate($records, $tenant);
 
-                        return response()->streamDownload(fn () => print ($pdf), 'ETIQUETAS-REPUESTOS-'.now()->format('Ymd').'.pdf');
+                        return response()->streamDownload(fn () => print ($pdf), 'ETIQUETAS-REPUESTOS-'.plant_now()->format('Ymd').'.pdf');
                     }),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

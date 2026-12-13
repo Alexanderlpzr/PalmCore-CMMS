@@ -65,7 +65,7 @@ class ReportBrandingService
      */
     public function generateDocumentNumber(string $prefix): string
     {
-        return sprintf('%s-%s-%s', $prefix, now()->format('Ymd'), strtoupper(Str::random(5)));
+        return sprintf('%s-%s-%s', $prefix, plant_now()->format('Ymd'), strtoupper(Str::random(5)));
     }
 
     /**
@@ -78,7 +78,7 @@ class ReportBrandingService
             'PAJUIL CMMS',
             $tenant?->name,
             "Doc: {$documentNumber}",
-            'Emitido: '.now()->format('d/m/Y H:i'),
+            'Emitido: '.plant_now()->format('d/m/Y H:i'),
         ]));
     }
 

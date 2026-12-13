@@ -38,7 +38,7 @@ class PayrollParameterForm
             DatePicker::make('effective_from')
                 ->label('Vigente desde')
                 ->required()
-                ->default(now()->startOfMonth())
+                ->default(plant_today()->startOfMonth())
                 ->helperText('El primer día en que este valor se aplica. No se puede abrir una vigencia por detrás de otra que ya exista.'),
 
             Textarea::make('notes')

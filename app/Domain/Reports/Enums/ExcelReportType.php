@@ -23,7 +23,7 @@ enum ExcelReportType: string
 
     public function filename(): string
     {
-        $date = now()->format('Ymd-His');
+        $date = plant_now()->format('Ymd-His');
 
         return match ($this) {
             self::Inventory => "INV-{$date}.xlsx",

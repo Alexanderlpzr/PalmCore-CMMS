@@ -72,7 +72,7 @@ class ParadasPdfService
 
     public function filename(): string
     {
-        return 'PAROS-'.now()->format('Y-m-d').'.pdf';
+        return 'PAROS-'.plant_now()->format('Y-m-d').'.pdf';
     }
 
     /** Las horas que duró un paro; los que siguen abiertos cuentan hasta ahora. */

@@ -104,8 +104,8 @@ class ReportController extends Controller
             ->where('tenant_id', CurrentTenant::id())
             ->findOrFail($plant);
 
-        $from = isset($validated['from']) ? Carbon::parse($validated['from']) : now()->startOfMonth();
-        $to = isset($validated['to']) ? Carbon::parse($validated['to']) : now()->endOfMonth();
+        $from = isset($validated['from']) ? Carbon::parse($validated['from']) : plant_today()->startOfMonth();
+        $to = isset($validated['to']) ? Carbon::parse($validated['to']) : plant_today()->endOfMonth();
 
         return response($service->generate($plant, $from, $to), 200, [
             'Content-Type' => 'application/pdf',

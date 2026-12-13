@@ -43,7 +43,7 @@ class ListPayrollParameters extends ListRecords
                 ->action(function (): void {
                     $created = app(PayrollParameterService::class)->seedDefaults(
                         Filament::getTenant()->id,
-                        Carbon::parse(now()->year.'-01-01'),
+                        Carbon::parse(plant_now()->year.'-01-01'),
                         auth()->id(),
                     );
 

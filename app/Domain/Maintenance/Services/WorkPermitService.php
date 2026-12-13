@@ -226,7 +226,7 @@ class WorkPermitService
     /** PT-{AÑO}-{SECUENCIAL}, secuencial por tenant y año. */
     private function generatePermitNumber(string $tenantId): string
     {
-        $year = now()->year;
+        $year = plant_now()->year;
 
         $last = WorkPermit::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)

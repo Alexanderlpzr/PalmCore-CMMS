@@ -66,9 +66,9 @@ class DashboardPeriod
             return ($value < $min || $value > $max) ? $fallback : $value;
         };
 
-        $anioActual = (int) now()->year;
+        $anioActual = (int) plant_now()->year;
         $from = $entero('range_from_month', 1, 1, 12);
-        $to = $entero('range_to_month', (int) now()->month, 1, 12);
+        $to = $entero('range_to_month', (int) plant_now()->month, 1, 12);
 
         if ($from > $to) {
             [$from, $to] = [$to, $from];
@@ -79,7 +79,7 @@ class DashboardPeriod
                 ? $filters['preset']
                 : self::DEFAULT_PRESET,
             'year' => $entero('year', $anioActual, 2000, $anioActual + 1),
-            'month' => $entero('month', (int) now()->month, 1, 12),
+            'month' => $entero('month', (int) plant_now()->month, 1, 12),
             'range_year' => $entero('range_year', $anioActual, 2000, $anioActual + 1),
             'range_from_month' => $from,
             'range_to_month' => $to,
@@ -103,8 +103,8 @@ class DashboardPeriod
         [$from, $to] = self::resolve($filters);
 
         if ($from === null || $to === null) {
-            $from = CarbonImmutable::now()->startOfMonth()->subMonths(11);
-            $to = CarbonImmutable::now()->startOfMonth();
+            $from = plant_today()->toImmutable()->startOfMonth()->subMonths(11);
+            $to = plant_today()->toImmutable()->startOfMonth();
         }
 
         // resolve() alinea al primer día del mes; una foto necesita el mes completo.
@@ -163,7 +163,7 @@ class DashboardPeriod
     /** @return array<int, string> */
     public static function yearOptions(int $span = 5): array
     {
-        $currentYear = (int) now()->year;
+        $currentYear = (int) plant_now()->year;
 
         return collect(range($currentYear, $currentYear - ($span - 1)))
             ->mapWithKeys(fn (int $year) => [$year => (string) $year])

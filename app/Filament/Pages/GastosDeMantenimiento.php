@@ -84,8 +84,8 @@ class GastosDeMantenimiento extends BaseDashboard
                     return app(MonthlyMaintenanceCostExcelExport::class)->download(
                         Filament::getTenant()->id,
                         $plantId,
-                        (int) ($filters['year'] ?? now()->year),
-                        (int) ($filters['month'] ?? now()->month),
+                        (int) ($filters['year'] ?? plant_now()->year),
+                        (int) ($filters['month'] ?? plant_now()->month),
                     );
                 }),
         ];
@@ -108,10 +108,10 @@ class GastosDeMantenimiento extends BaseDashboard
                     ->selectablePlaceholder(false),
                 Select::make('year')
                     ->label('Año')
-                    ->options(collect(range((int) now()->year, (int) now()->year - 3))
+                    ->options(collect(range((int) plant_now()->year, (int) plant_now()->year - 3))
                         ->mapWithKeys(fn (int $y): array => [$y => (string) $y])
                         ->all())
-                    ->default((int) now()->year)
+                    ->default((int) plant_now()->year)
                     ->live()
                     ->selectablePlaceholder(false),
                 Select::make('month')
@@ -121,7 +121,7 @@ class GastosDeMantenimiento extends BaseDashboard
                         5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
                         9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
                     ])
-                    ->default((int) now()->month)
+                    ->default((int) plant_now()->month)
                     ->live()
                     ->selectablePlaceholder(false),
             ]);

@@ -24,7 +24,7 @@ class MaintenanceRequestService
      */
     public function generateRequestNumber(string $tenantId): string
     {
-        $year = date('Y');
+        $year = plant_now()->format('Y');
 
         $lastNumber = MaintenanceRequest::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)

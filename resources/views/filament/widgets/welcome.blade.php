@@ -16,7 +16,7 @@
                     {{ $userName }}
                 </h1>
                 <p style="color: rgba(255,255,255,0.55); font-size: 0.8rem; margin: 0;">
-                    {{ $tenantName }} &mdash; {{ now()->isoFormat('dddd, D [de] MMMM [de] YYYY') }}
+                    {{ $tenantName }} &mdash; {{ plant_now()->isoFormat('dddd, D [de] MMMM [de] YYYY') }}
                 </p>
             </div>
 

@@ -309,7 +309,7 @@ class FormatoHorasExtrasExcel
 
         // Que quede escrito de dónde salió.
         $rows[] = [[], []];
-        $rows[] = $line(['Generado con fronda.app el '.now()->format('d/m/Y h:i a')], [], fn (): Style => (new Style)->setFontSize(8)->setFontColor(FrondaWorkbook::GREEN));
+        $rows[] = $line(['Generado con fronda.app el '.plant_now()->format('d/m/Y h:i a')], [], fn (): Style => (new Style)->setFontSize(8)->setFontColor(FrondaWorkbook::GREEN));
 
         return $rows;
     }

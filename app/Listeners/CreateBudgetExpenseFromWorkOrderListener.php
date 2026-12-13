@@ -49,7 +49,8 @@ class CreateBudgetExpenseFromWorkOrderListener
         MaintenanceBudgetExpense::create([
             'tenant_id' => $workOrder->tenant_id,
             'plant_id' => $workOrder->plant_id,
-            'expense_date' => $workOrder->closed_at ?? now(),
+            // El día en la planta: lo cerrado la noche del 31 es gasto de ese mes, no del siguiente.
+            'expense_date' => ($workOrder->closed_at ?? now())->copy()->setTimezone(plant_timezone())->toDateString(),
             'amount' => $amount,
             'category' => $category->value,
             'description' => "OT {$workOrder->work_order_number} — {$workOrder->title}",

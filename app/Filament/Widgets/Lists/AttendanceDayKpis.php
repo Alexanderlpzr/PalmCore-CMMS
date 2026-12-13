@@ -43,9 +43,9 @@ class AttendanceDayKpis extends ListKpis
             [
                 'label' => 'El más antiguo',
                 'value' => $oldestDate ? $oldestDate->format('d/m/Y') : '—',
-                'detail' => $oldestDate ? 'Hace '.(int) $oldestDate->diffInDays(CarbonImmutable::today()).' días sin confirmar' : 'No hay días pendientes',
+                'detail' => $oldestDate ? 'Hace '.(int) $oldestDate->diffInDays(plant_today()->toImmutable()).' días sin confirmar' : 'No hay días pendientes',
                 'icon' => 'heroicon-o-clock',
-                'tone' => $oldestDate && $oldestDate->lt(CarbonImmutable::today()->subDays(7)) ? 'warning' : 'neutral',
+                'tone' => $oldestDate && $oldestDate->lt(plant_today()->toImmutable()->subDays(7)) ? 'warning' : 'neutral',
             ],
             [
                 'label' => 'Horas por confirmar',

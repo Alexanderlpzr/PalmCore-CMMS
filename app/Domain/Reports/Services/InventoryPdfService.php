@@ -43,6 +43,6 @@ class InventoryPdfService implements PdfReport
 
     public function filename(string $tenantId, ?string $recordId = null): string
     {
-        return 'INV-'.now()->format('Ymd-His').'.pdf';
+        return 'INV-'.plant_now()->format('Ymd-His').'.pdf';
     }
 }

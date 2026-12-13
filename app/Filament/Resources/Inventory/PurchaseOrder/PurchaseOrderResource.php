@@ -191,7 +191,7 @@ class PurchaseOrderResource extends Resource
                 Filter::make('vencidas')
                     ->label('Entrega vencida')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->open()->whereNotNull('expected_at')->whereDate('expected_at', '<', today())),
+                    ->query(fn (Builder $query): Builder => $query->open()->whereNotNull('expected_at')->whereDate('expected_at', '<', plant_today())),
                 SelectFilter::make('status')
                     ->label('Estado')
                     ->options(collect(PurchaseOrderStatus::cases())->mapWithKeys(fn (PurchaseOrderStatus $s): array => [$s->value => $s->label()])->all()),

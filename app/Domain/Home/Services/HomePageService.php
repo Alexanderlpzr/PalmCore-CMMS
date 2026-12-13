@@ -341,7 +341,7 @@ class HomePageService
      */
     private function budgetUsedPercent(): ?int
     {
-        $now = Carbon::now();
+        $now = plant_today();
 
         $budget = (float) MaintenanceBudget::query()
             ->where('year', $now->year)

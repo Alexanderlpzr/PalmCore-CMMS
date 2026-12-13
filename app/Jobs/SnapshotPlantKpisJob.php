@@ -62,7 +62,7 @@ class SnapshotPlantKpisJob implements ShouldQueue
             return [Carbon::create($this->year, $this->month, 1)->startOfMonth()];
         }
 
-        $current = Carbon::now()->startOfMonth();
+        $current = plant_today()->startOfMonth();
 
         return [$current->copy()->subMonthNoOverflow(), $current];
     }

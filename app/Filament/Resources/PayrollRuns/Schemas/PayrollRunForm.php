@@ -22,12 +22,12 @@ class PayrollRunForm
                 ->label('Nombre del período')
                 ->required()
                 ->maxLength(120)
-                ->default(fn (): string => 'Nómina de '.now()->translatedFormat('F \d\e Y')),
+                ->default(fn (): string => 'Nómina de '.plant_now()->translatedFormat('F \d\e Y')),
 
             DatePicker::make('period_start')
                 ->label('Desde')
                 ->required()
-                ->default(now()->startOfMonth())
+                ->default(plant_today()->startOfMonth())
                 ->live()
                 // La ventana de horas se mueve con el período: la de noviembre es del 27
                 // de octubre al 26 de noviembre.
@@ -44,19 +44,19 @@ class PayrollRunForm
                 ->afterOrEqual('period_start')
                 // El día 30 y no el 31: la nómina colombiana liquida sobre meses de 30
                 // días, y así lo hace el libro actual sin excepciones.
-                ->default(fn (): string => now()->startOfMonth()->addDays(29)->toDateString())
+                ->default(fn (): string => plant_today()->startOfMonth()->addDays(29)->toDateString())
                 ->helperText('La nómina se liquida sobre meses de 30 días, como el libro actual.'),
 
             DatePicker::make('hours_from')
                 ->label('Horas desde')
-                ->default(fn (): ?string => self::defaultHoursWindow(now()->startOfMonth())[0] ?? null)
+                ->default(fn (): ?string => self::defaultHoursWindow(plant_today()->startOfMonth())[0] ?? null)
                 ->helperText('Con día de corte, las horas van del día siguiente al corte del mes anterior al día de corte de este. Vacío: las horas del período.'),
 
             DatePicker::make('hours_to')
                 ->label('Horas hasta')
                 ->afterOrEqual('hours_from')
                 ->requiredWith('hours_from')
-                ->default(fn (): ?string => self::defaultHoursWindow(now()->startOfMonth())[1] ?? null),
+                ->default(fn (): ?string => self::defaultHoursWindow(plant_today()->startOfMonth())[1] ?? null),
 
             Textarea::make('notes')->label('Notas')->rows(2),
         ]);

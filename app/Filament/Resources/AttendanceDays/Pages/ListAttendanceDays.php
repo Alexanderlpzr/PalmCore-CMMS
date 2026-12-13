@@ -34,11 +34,11 @@ class ListAttendanceDays extends ListRecords
                     DatePicker::make('desde')
                         ->label('Desde')
                         ->required()
-                        ->default(now()->startOfMonth()),
+                        ->default(plant_today()->startOfMonth()),
                     DatePicker::make('hasta')
                         ->label('Hasta')
                         ->required()
-                        ->default(now()->endOfMonth())
+                        ->default(plant_today()->endOfMonth())
                         ->afterOrEqual('desde'),
                 ])
                 ->modalHeading('Volver a calcular las horas desde la portería')

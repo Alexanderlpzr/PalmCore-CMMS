@@ -220,12 +220,12 @@ class EmployeesTable
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $query
                         ->where('contract_type', 'fijo')
-                        ->whereBetween('contract_end_date', [now()->toDateString(), now()->addDays(30)->toDateString()])),
+                        ->whereBetween('contract_end_date', [plant_today()->toDateString(), plant_today()->addDays(30)->toDateString()])),
 
                 Filter::make('cumple_este_mes')
                     ->label('Cumple años este mes')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->whereMonth('birth_date', now()->month)),
+                    ->query(fn (Builder $query): Builder => $query->whereMonth('birth_date', plant_now()->month)),
             ])
             ->recordActions([
                 ViewAction::make()->visible(fn (Employee $record): bool => ! EmployeeResource::canEdit($record) && EmployeeResource::can('viewFile', $record)),

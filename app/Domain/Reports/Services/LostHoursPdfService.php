@@ -33,8 +33,8 @@ class LostHoursPdfService
         CarbonInterface|string|null $from = null,
         CarbonInterface|string|null $to = null,
     ): string {
-        $from = $from !== null ? Carbon::parse($from) : now()->startOfMonth();
-        $to = $to !== null ? Carbon::parse($to) : now()->endOfMonth();
+        $from = $from !== null ? Carbon::parse($from) : plant_today()->startOfMonth();
+        $to = $to !== null ? Carbon::parse($to) : plant_today()->endOfMonth();
 
         $byEquipment = $this->downtime->lostHoursByEquipment($plant->id, $from, $to);
         $byCategory = $this->downtime->lostHoursByCategory($plant->id, $from, $to);

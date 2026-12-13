@@ -15,10 +15,10 @@ class WorkOrderKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $open = WorkOrder::query()->open()->count();
         $overdue = WorkOrder::query()->open()->whereNotNull('planned_end_at')->where('planned_end_at', '<', now())->count();
-        $closed = WorkOrder::query()->where('status', WorkOrderStatus::Closed->value)->where('closed_at', '>=', $month);
+        $closed = WorkOrder::query()->where('status', WorkOrderStatus::Closed->value)->where('closed_at', '>=', plant_instant($month));
         $closedCount = (clone $closed)->count();
         $cost = (float) (clone $closed)->sum('actual_cost_total');
 
@@ -60,7 +60,7 @@ class WorkOrderKpis extends ListKpis
     protected function bars(): ?array
     {
         $months = $this->lastMonths();
-        $created = $this->monthlyTotals(WorkOrder::query(), 'created_at', 'work_order_type');
+        $created = $this->monthlyTotals(WorkOrder::query(), 'created_at', 'work_order_type', isInstant: true);
         $corrective = [WorkOrderType::Corrective->value, WorkOrderType::Emergency->value];
         $preventive = [WorkOrderType::Preventive->value, WorkOrderType::Predictive->value];
         $count = fn (CarbonImmutable $m, array $types): int => (int) array_sum(array_map(fn (string $type): float => $created[$type][$m->format('Y-m')] ?? 0, $types));

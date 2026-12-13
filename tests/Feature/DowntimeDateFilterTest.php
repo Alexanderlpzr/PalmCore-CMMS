@@ -162,7 +162,7 @@ it('el mes anterior elegido un 31 de mayo es abril entero', function (): void {
 });
 
 it('«últimos 7 días» incluye hoy y el séptimo día hacia atrás', function (): void {
-    Carbon::setTestNow('2026-08-14');
+    Carbon::setTestNow('2026-08-14 12:00');
 
     $hoy = paroEl('2026-08-14 06:00');
     $septimo = paroEl('2026-08-08 23:00');

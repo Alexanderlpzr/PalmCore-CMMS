@@ -23,7 +23,7 @@ class PurchaseOrderService
      */
     public function generateNumber(string $tenantId): string
     {
-        $year = date('Y');
+        $year = plant_now()->format('Y');
 
         $last = PurchaseOrder::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)

@@ -137,9 +137,10 @@ it('draws the bars of the last six months with one query for all the series', fu
     ]);
     $orden(WorkOrderType::Corrective, '2026-10-02 08:00');
     $orden(WorkOrderType::Emergency, '2026-10-16 09:00');
-    $orden(WorkOrderType::Preventive, '2026-05-01 00:00');
+    // El mes empieza a la medianoche de la planta, que son las 5 a. m. en el servidor.
+    $orden(WorkOrderType::Preventive, '2026-05-01 05:00');
     // Un mes antes de la primera barra: no cuenta.
-    $orden(WorkOrderType::Preventive, '2026-04-30 23:59');
+    $orden(WorkOrderType::Preventive, '2026-05-01 04:59');
 
     $paro = fn (ReportedStoppageType $type, string $at, int $minutes): EquipmentDowntimeEvent => EquipmentDowntimeEvent::factory()->create([
         'tenant_id' => $this->tenant->id, 'equipment_id' => $this->equipo->id, 'reported_type' => $type,

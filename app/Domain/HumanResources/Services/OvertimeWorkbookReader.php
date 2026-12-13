@@ -179,7 +179,7 @@ final class OvertimeWorkbookReader
             return null;
         }
 
-        $year = preg_match('/(\d{4})/', $text, $y) ? (int) $y[1] : ($previous?->year ?? (int) date('Y'));
+        $year = preg_match('/(\d{4})/', $text, $y) ? (int) $y[1] : ($previous?->year ?? (int) plant_now()->format('Y'));
 
         return CarbonImmutable::create($year, self::MONTHS[$m[2]], (int) $m[1]);
     }

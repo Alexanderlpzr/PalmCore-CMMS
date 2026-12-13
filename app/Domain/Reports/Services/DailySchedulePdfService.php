@@ -26,7 +26,7 @@ class DailySchedulePdfService
 
     public function generate(string $tenantId, CarbonInterface|string|null $day = null, ?string $plantId = null): string
     {
-        $day = $day !== null ? Carbon::parse($day)->startOfDay() : now()->startOfDay();
+        $day = $day !== null ? Carbon::parse($day)->startOfDay() : plant_today()->startOfDay();
 
         $schedule = $this->schedule->forDay($tenantId, $day, $plantId);
 

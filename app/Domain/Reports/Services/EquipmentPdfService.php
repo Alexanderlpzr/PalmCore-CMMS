@@ -57,6 +57,6 @@ class EquipmentPdfService implements PdfReport
             ->where('id', $recordId)
             ->value('code') ?? $recordId;
 
-        return 'EQ-'.str_replace('/', '-', (string) $code).'-'.now()->format('Ymd').'.pdf';
+        return 'EQ-'.str_replace('/', '-', (string) $code).'-'.plant_now()->format('Ymd').'.pdf';
     }
 }

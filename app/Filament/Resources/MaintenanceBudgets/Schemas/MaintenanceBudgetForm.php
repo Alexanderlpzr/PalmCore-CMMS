@@ -28,10 +28,10 @@ class MaintenanceBudgetForm
                     ->native(false),
                 Select::make('year')
                     ->label('Año')
-                    ->options(fn (): array => collect(range((int) now()->year + 1, (int) now()->year - 3))
+                    ->options(fn (): array => collect(range((int) plant_now()->year + 1, (int) plant_now()->year - 3))
                         ->mapWithKeys(fn (int $y): array => [$y => (string) $y])
                         ->all())
-                    ->default((int) now()->year)
+                    ->default((int) plant_now()->year)
                     ->required()
                     ->native(false),
                 Select::make('month')
@@ -41,7 +41,7 @@ class MaintenanceBudgetForm
                         5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
                         9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
                     ])
-                    ->default((int) now()->month)
+                    ->default((int) plant_now()->month)
                     ->required()
                     ->native(false),
                 TextInput::make('amount')

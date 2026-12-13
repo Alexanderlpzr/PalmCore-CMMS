@@ -6,17 +6,16 @@ use App\Domain\Maintenance\Enums\MaintenanceRequestStatus;
 use App\Filament\Resources\Maintenance\MaintenanceRequest\MaintenanceRequestResource;
 use App\Filament\Widgets\ListKpis;
 use App\Models\MaintenanceRequest;
-use Carbon\CarbonImmutable;
 
 /** Encima de las solicitudes: lo que espera revisión, lo aprobado sin OT y qué tan rápido se responde. */
 class MaintenanceRequestKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $toReview = MaintenanceRequest::query()->whereIn('status', [MaintenanceRequestStatus::Submitted->value, MaintenanceRequestStatus::UnderReview->value])->count();
         $approvedWithoutOrder = MaintenanceRequest::query()->where('status', MaintenanceRequestStatus::Approved->value)->whereNull('work_order_id')->count();
-        $converted = MaintenanceRequest::query()->where('status', MaintenanceRequestStatus::Converted->value)->where('updated_at', '>=', $month)->count();
+        $converted = MaintenanceRequest::query()->where('status', MaintenanceRequestStatus::Converted->value)->where('updated_at', '>=', plant_instant($month))->count();
 
         $reviewed = MaintenanceRequest::query()
             ->whereNotNull('reviewed_at')

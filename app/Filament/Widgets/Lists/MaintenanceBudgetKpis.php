@@ -25,7 +25,7 @@ class MaintenanceBudgetKpis extends ListKpis
 
     protected function kpis(): array
     {
-        $month = $this->monthTotals(CarbonImmutable::now()->startOfMonth());
+        $month = $this->monthTotals(plant_today()->toImmutable()->startOfMonth());
         $percent = $month['budget'] > 0 ? $month['spent'] * 100 / $month['budget'] : null;
         $remaining = $month['budget'] - $month['spent'];
 

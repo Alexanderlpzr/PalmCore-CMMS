@@ -56,19 +56,19 @@ class EquipmentReliabilityTrendWidget extends ChartWidget
                 Select::make('year')
                     ->label('Año')
                     ->options(DashboardPeriod::yearOptions())
-                    ->default(now()->year)
+                    ->default(plant_now()->year)
                     ->visible(fn (Get $get): bool => $get('preset') === 'year'),
 
                 Select::make('month')
                     ->label('Mes')
                     ->options(DashboardPeriod::monthOptions())
-                    ->default(now()->month)
+                    ->default(plant_now()->month)
                     ->visible(fn (Get $get): bool => $get('preset') === 'month'),
 
                 Select::make('range_year')
                     ->label('Año')
                     ->options(DashboardPeriod::yearOptions())
-                    ->default(now()->year)
+                    ->default(plant_now()->year)
                     ->visible(fn (Get $get): bool => $get('preset') === 'range'),
 
                 Select::make('range_from_month')
@@ -80,7 +80,7 @@ class EquipmentReliabilityTrendWidget extends ChartWidget
                 Select::make('range_to_month')
                     ->label('Hasta')
                     ->options(DashboardPeriod::monthOptions())
-                    ->default(now()->month)
+                    ->default(plant_now()->month)
                     ->visible(fn (Get $get): bool => $get('preset') === 'range'),
             ]);
     }

@@ -48,7 +48,7 @@ class FrutaRecibida extends Page
 
     public function mount(): void
     {
-        $this->year ??= (int) now()->format('Y');
+        $this->year ??= (int) plant_now()->format('Y');
     }
 
     protected function getHeaderActions(): array

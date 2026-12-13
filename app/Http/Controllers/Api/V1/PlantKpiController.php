@@ -28,10 +28,10 @@ class PlantKpiController extends Controller
 
         $from = $request->filled('from')
             ? Carbon::parse($request->query('from'))
-            : now()->startOfMonth();
+            : plant_today()->startOfMonth();
         $to = $request->filled('to')
             ? Carbon::parse($request->query('to'))
-            : now()->endOfMonth();
+            : plant_today()->endOfMonth();
 
         return response()->json([
             'data' => [
@@ -87,7 +87,7 @@ class PlantKpiController extends Controller
 
         $month = $request->filled('month')
             ? Carbon::parse($request->query('month'))->startOfMonth()
-            : now()->startOfMonth();
+            : plant_today()->startOfMonth();
 
         $days = ProductionCalendarDay::where('plant_id', $plant->id)
             ->whereBetween('calendar_date', [

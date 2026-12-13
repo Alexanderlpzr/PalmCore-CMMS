@@ -55,6 +55,6 @@ class KardexExcel
             ->totals(['Entró', '', '', '', '', '', '', '', $value($in), '', '', '', ''], $formats)
             ->totals(['Salió', '', '', '', '', '', '', '', $value($out), '', '', '', ''], $formats)
             ->footer()
-            ->download('KARDEX-'.now()->format('Ymd').'.xlsx');
+            ->download('KARDEX-'.plant_now()->format('Ymd').'.xlsx');
     }
 }

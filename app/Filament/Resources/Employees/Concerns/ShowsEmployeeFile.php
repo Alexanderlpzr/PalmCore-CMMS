@@ -75,10 +75,10 @@ trait ShowsEmployeeFile
             ->fillForm(function (): array {
                 $cutoffDay = (int) app(PayrollParameterService::class)->valueOrDefault(
                     PayrollParameter::HoursCutoffDay,
-                    CarbonImmutable::today(),
+                    plant_today()->toImmutable(),
                     $this->record->tenant_id,
                 );
-                [$from, $to] = PayrollRun::hoursWindowContaining(CarbonImmutable::today(), $cutoffDay);
+                [$from, $to] = PayrollRun::hoursWindowContaining(plant_today()->toImmutable(), $cutoffDay);
 
                 return ['desde' => $from->toDateString(), 'hasta' => $to->toDateString()];
             })

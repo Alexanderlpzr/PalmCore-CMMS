@@ -27,11 +27,11 @@ class AlertKpis extends ListKpis
 
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $open = $this->alerts()->where('status', AlertStatus::Open->value)->count();
         $critical = $this->alerts()->where('status', AlertStatus::Open->value)->where('severity', AlertSeverity::Critical->value)->count();
-        $created = $this->alerts()->where('created_at', '>=', $month)->count();
-        $closed = $this->alerts()->where('status', '!=', AlertStatus::Open->value)->where('closed_at', '>=', $month)->count();
+        $created = $this->alerts()->where('created_at', '>=', plant_instant($month))->count();
+        $closed = $this->alerts()->where('status', '!=', AlertStatus::Open->value)->where('closed_at', '>=', plant_instant($month))->count();
 
         return [
             [
@@ -71,7 +71,7 @@ class AlertKpis extends ListKpis
     protected function bars(): ?array
     {
         $months = $this->lastMonths();
-        $created = $this->monthlyTotals($this->alerts(), 'created_at', 'severity');
+        $created = $this->monthlyTotals($this->alerts(), 'created_at', 'severity', isInstant: true);
         $colors = [
             AlertSeverity::Critical->value => '#dc2626',
             AlertSeverity::Warning->value => '#f59e0b',

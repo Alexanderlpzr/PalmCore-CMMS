@@ -172,8 +172,9 @@ it('never counts spend from another plant or tenant', function (): void {
 // ── Varios meses de una vez ───────────────────────────────────────────────────
 
 it('adds up several months in one go, each with its own budget', function (): void {
-    completedWo(['completed_at' => '2025-12-31 23:59:00', 'work_order_type' => WorkOrderType::Corrective, 'actual_cost_labor' => 100.10, 'actual_cost_parts' => 0]);
-    completedWo(['completed_at' => '2026-01-01 00:00:00', 'work_order_type' => WorkOrderType::Preventive, 'actual_cost_labor' => 0, 'actual_cost_parts' => 40]);
+    // El mes cambia a la medianoche de la planta, que son las 5 a. m. en el servidor.
+    completedWo(['completed_at' => '2026-01-01 04:59:00', 'work_order_type' => WorkOrderType::Corrective, 'actual_cost_labor' => 100.10, 'actual_cost_parts' => 0]);
+    completedWo(['completed_at' => '2026-01-01 05:00:00', 'work_order_type' => WorkOrderType::Preventive, 'actual_cost_labor' => 0, 'actual_cost_parts' => 40]);
     completedWo(['completed_at' => '2026-01-20 08:00:00', 'work_order_type' => WorkOrderType::Emergency, 'actual_cost_labor' => 60, 'actual_cost_parts' => 0]);
     completedWo(['completed_at' => '2026-03-02 08:00:00', 'actual_cost_labor' => 999, 'actual_cost_parts' => 0]);
     MaintenanceBudget::factory()->create(['tenant_id' => $this->tenant->id, 'plant_id' => $this->plant->id, 'year' => 2026, 'month' => 1, 'amount' => 80]);

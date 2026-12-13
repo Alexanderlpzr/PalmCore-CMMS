@@ -28,7 +28,7 @@ class MonthlyProductionComparison
      */
     public function forYear(string $tenantId, string $plantId, int $year, ?CarbonImmutable $today = null): array
     {
-        $today ??= CarbonImmutable::today();
+        $today ??= plant_today()->toImmutable();
 
         $kpis = PlantMonthlyKpi::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)
@@ -106,7 +106,7 @@ class MonthlyProductionComparison
      */
     public function forWindow(string $tenantId, string $plantId, CarbonImmutable $from, CarbonImmutable $to, ?CarbonImmutable $today = null): array
     {
-        $today ??= CarbonImmutable::today();
+        $today ??= plant_today()->toImmutable();
         $months = [];
 
         for ($month = $from->startOfMonth(); $month->lte($to) && $month->lte($today); $month = $month->addMonth()) {

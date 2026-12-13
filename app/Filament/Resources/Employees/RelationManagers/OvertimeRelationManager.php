@@ -157,7 +157,7 @@ class OvertimeRelationManager extends RelationManager
     private function windowOptions(): array
     {
         return PayrollRun::recentHoursWindows(
-            (int) app(PayrollParameterService::class)->valueOrDefault(PayrollParameter::HoursCutoffDay, CarbonImmutable::today(), $this->employee()->tenant_id),
+            (int) app(PayrollParameterService::class)->valueOrDefault(PayrollParameter::HoursCutoffDay, plant_today()->toImmutable(), $this->employee()->tenant_id),
         );
     }
 

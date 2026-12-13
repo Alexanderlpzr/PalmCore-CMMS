@@ -47,7 +47,7 @@ class OrdenesTrabajoPdfService
 
     public function filename(): string
     {
-        return 'OT-'.now()->format('Y-m-d').'.pdf';
+        return 'OT-'.plant_now()->format('Y-m-d').'.pdf';
     }
 
     /**

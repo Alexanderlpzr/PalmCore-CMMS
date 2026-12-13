@@ -117,15 +117,15 @@ class PayrollPeriodFilter
      */
     public static function window(array $data, ?int $cutoffDay = null): array
     {
-        $year = (int) ($data['anio'] ?? 0) ?: (int) now()->year;
-        $month = (int) ($data['mes'] ?? 0) ?: (int) now()->month;
+        $year = (int) ($data['anio'] ?? 0) ?: (int) plant_now()->year;
+        $month = (int) ($data['mes'] ?? 0) ?: (int) plant_now()->month;
         $first = CarbonImmutable::create($year, $month, 1);
 
         $window = match ($data['preset'] ?? null) {
             'corte' => $cutoffDay ? PayrollRun::hoursWindowFor($first, $cutoffDay) : null,
             'mes' => [$first, $first->endOfMonth()->startOfDay()],
             'anio' => [CarbonImmutable::create($year, 1, 1), CarbonImmutable::create($year, 12, 31)],
-            'ultimos_7' => [CarbonImmutable::today()->subDays(6), CarbonImmutable::today()],
+            'ultimos_7' => [plant_today()->toImmutable()->subDays(6), plant_today()->toImmutable()],
             'rango' => [
                 filled($data['desde'] ?? null) ? CarbonImmutable::parse($data['desde']) : null,
                 filled($data['hasta'] ?? null) ? CarbonImmutable::parse($data['hasta']) : null,
@@ -140,7 +140,7 @@ class PayrollPeriodFilter
     public static function label(array $data, ?int $cutoffDay = null): ?string
     {
         [$desde, $hasta] = self::window($data, $cutoffDay);
-        $year = (int) ($data['anio'] ?? 0) ?: (int) now()->year;
+        $year = (int) ($data['anio'] ?? 0) ?: (int) plant_now()->year;
         $month = DashboardPeriod::monthOptions()[(int) ($data['mes'] ?? 0)] ?? null;
         $fecha = fn (?string $d): string => CarbonImmutable::parse((string) $d)->format('d/m/Y');
 
@@ -162,7 +162,7 @@ class PayrollPeriodFilter
      */
     private static function currentCutoffMonth(?int $cutoffDay): CarbonImmutable
     {
-        $today = CarbonImmutable::today();
+        $today = plant_today()->toImmutable();
 
         return $cutoffDay ? PayrollRun::hoursWindowContaining($today, $cutoffDay)[1]->startOfMonth() : $today->startOfMonth();
     }
@@ -170,7 +170,7 @@ class PayrollPeriodFilter
     /** @return array<int, string> del año del corte en curso hacia atrás, cinco años */
     private static function yearOptions(CarbonImmutable $current): array
     {
-        return collect(range(max($current->year, (int) now()->year), (int) now()->year - 4))
+        return collect(range(max($current->year, (int) plant_now()->year), (int) plant_now()->year - 4))
             ->mapWithKeys(fn (int $year): array => [$year => (string) $year])
             ->all();
     }

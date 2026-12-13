@@ -315,7 +315,7 @@ class SnapshotPlantKpis extends Command
         $from = $this->parseMonth((string) $this->option('from'));
         $to = $this->option('to') !== null
             ? $this->parseMonth((string) $this->option('to'))
-            : Carbon::now()->startOfMonth();
+            : plant_today()->startOfMonth();
 
         if ($from === null || $to === null) {
             $this->components->error('Los meses se escriben YYYY-MM, por ejemplo 2026-09.');

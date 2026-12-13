@@ -237,7 +237,7 @@ class HumanResourcesDashboard
 
     private function cutoffDay(Tenant $tenant): int
     {
-        return (int) $this->parameters->valueOrDefault(PayrollParameter::HoursCutoffDay, CarbonImmutable::today(), $tenant->id);
+        return (int) $this->parameters->valueOrDefault(PayrollParameter::HoursCutoffDay, plant_today()->toImmutable(), $tenant->id);
     }
 
     /**

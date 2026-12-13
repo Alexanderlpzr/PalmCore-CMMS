@@ -148,7 +148,7 @@ class DowntimeEventController extends Controller
 
         $plant = Plant::findOrFail($plant);
 
-        $from = $request->filled('from') ? Carbon::parse($request->query('from')) : now()->startOfMonth();
+        $from = $request->filled('from') ? Carbon::parse($request->query('from')) : plant_today()->startOfMonth();
         $to = $request->filled('to') ? Carbon::parse($request->query('to')) : now();
 
         $byCategory = $this->service->lostHoursByCategory($plant->id, $from, $to);
@@ -184,7 +184,7 @@ class DowntimeEventController extends Controller
 
         $plant = Plant::findOrFail($plant);
 
-        $from = $request->filled('from') ? Carbon::parse($request->query('from')) : now()->startOfMonth();
+        $from = $request->filled('from') ? Carbon::parse($request->query('from')) : plant_today()->startOfMonth();
         $to = $request->filled('to') ? Carbon::parse($request->query('to')) : now();
 
         return response()->json([

@@ -59,10 +59,10 @@ class BonusesRelationManager extends RelationManager
             DatePicker::make('effective_from')
                 ->label('Vigente desde')
                 ->required()
-                ->default(now()->startOfMonth()),
+                ->default(plant_today()->startOfMonth()),
             DatePicker::make('effective_to')
                 ->label('Vigente hasta')
-                ->default(now()->endOfMonth())
+                ->default(plant_today()->endOfMonth())
                 ->helperText('Para una bonificación de un solo mes, del 1 al 31. Déjelo vacío si se repite indefinidamente.'),
 
             Textarea::make('notes')->label('Notas')->rows(2),

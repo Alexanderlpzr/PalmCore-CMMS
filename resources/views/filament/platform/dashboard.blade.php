@@ -72,7 +72,7 @@
                     @endswitch
                 </p>
                 <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Última comprobación: {{ now()->format('d/m/Y H:i') }}
+                    Última comprobación: {{ plant_now()->format('d/m/Y H:i') }}
                 </p>
                 {{-- Qué falla, sin tener que buscar el renglón en rojo en la lista de abajo. --}}
                 @php($pendientes = collect($checks)->reject(fn (array $check): bool => $check['status'] === HealthStatus::Ok))

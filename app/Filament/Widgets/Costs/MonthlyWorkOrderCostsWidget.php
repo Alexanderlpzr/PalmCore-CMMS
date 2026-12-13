@@ -95,7 +95,7 @@ class MonthlyWorkOrderCostsWidget extends BaseWidget
         return WorkOrder::query()
             ->where('plant_id', $this->resolvePlantId())
             ->whereNotNull('completed_at')
-            ->whereBetween('completed_at', [$from, $to])
+            ->whereBetween('completed_at', [plant_instant($from), plant_instant($to)])
             ->with('equipment');
     }
 }

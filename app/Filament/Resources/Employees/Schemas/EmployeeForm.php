@@ -45,7 +45,7 @@ class EmployeeForm
     /** «Vence en 12 días», o «Venció hace 3 días». */
     private static function contractEndHint(Carbon $end): string
     {
-        $days = (int) now()->startOfDay()->diffInDays($end->copy()->startOfDay(), false);
+        $days = (int) plant_today()->startOfDay()->diffInDays($end->copy()->startOfDay(), false);
 
         return match (true) {
             $days < 0 => 'Venció hace '.abs($days).' días.',
