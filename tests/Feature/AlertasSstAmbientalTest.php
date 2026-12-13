@@ -80,7 +80,7 @@ it('files the alerts of the findings apart from the maintenance ones, with their
     Filament::setTenant($this->tenant);
 
     $menu = collect(AlertResource::getNavigationItems())->mapWithKeys(fn (NavigationItem $item): array => [$item->getLabel() => $item->getBadge()]);
-    expect($menu->all())->toBe(['Alertas' => '1', 'SST y Ambiental' => '1']);
+    expect($menu->all())->toBe(['Alertas' => '1', 'Alertas SST y Ambiental' => '1']);
 
     Livewire::test(ListAlerts::class)
         ->assertCanSeeTableRecords([$deMantenimiento])

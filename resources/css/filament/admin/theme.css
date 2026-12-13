@@ -12,6 +12,7 @@
 @import '../compact-table-filters.css';
 @import '../boton-volver.css';
 @import '../listas-en-el-celular.css';
+@import '../menu-lateral.css';
 
 @source '../../../../app/Filament/**/*.php';
 @source '../../../../resources/views/filament/**/*.blade.php';
@@ -85,56 +86,6 @@
 }
 
 /*
- * Un grupo plegado avisa si adentro hay algo contado (alertas, horas por confirmar): sin el
- * punto, plegar el menú escondería lo que espera respuesta (2026-12-12).
- */
-.fi-sidebar-group.fi-collapsed:has(.fi-sidebar-item .fi-badge) .fi-sidebar-group-label::after {
-    content: '';
-    display: inline-block;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-inline-start: 0.5rem;
-    border-radius: 9999px;
-    background-color: var(--danger-500);
-    vertical-align: middle;
-}
-
-/*
- * El menú plegado a iconos (2026-12-12): apretados, para que los módulos quepan en un portátil
- * con poco o nada de desplazamiento. El punto rojo pasa del nombre del grupo a su icono.
- */
-@media (width >= 64rem) {
-    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav {
-        row-gap: 0;
-        padding-block: 0.5rem;
-        scrollbar-width: thin;
-    }
-
-    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups {
-        row-gap: 0;
-    }
-
-    .fi-sidebar:not(.fi-sidebar-open) :is(.fi-sidebar-item-btn, .fi-sidebar-group-dropdown-trigger-btn) {
-        padding-block: 0.375rem;
-    }
-
-    .fi-sidebar:not(.fi-sidebar-open) .fronda-menu-acceso > a {
-        padding: 0.375rem 0;
-    }
-}
-
-.fi-sidebar-group:has(.fi-sidebar-item .fi-badge) .fi-sidebar-group-dropdown-trigger-btn::after {
-    content: '';
-    position: absolute;
-    top: 0.375rem;
-    inset-inline-end: 0.375rem;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background-color: var(--danger-500);
-}
-
-/*
  * Las pantallas con tablas usan todo el ancho (2026-12-12). Filament corta el contenido en
  * 1.280 px, y en un monitor grande plegar el menú no ensanchaba nada. Entran las listas y las
  * páginas propias con tabla; las fichas y los formularios se quedan con el tope, que estirados
@@ -144,9 +95,4 @@
 .fi-main:has(.fi-resource-list-records-page),
 .fi-main:has(.fi-page:not([class*='fi-resource-']) :is(.fi-ta-ctn, table):not(.fi-wi *, .fi-fo-field *, .fi-modal *)) {
     max-width: none;
-}
-
-/* Plegados, los títulos de los grupos caben casi todos en una pantalla. */
-.fi-sidebar-nav-groups {
-    row-gap: 0.75rem;
 }

@@ -75,8 +75,8 @@ it('keeps maintenance away from inventory, payroll and user management', functio
         ->and(PurchaseOrderResource::canAccess())->toBeFalse()
         // Lo suyo, y lo que comparte con el almacén.
         ->and($pantallas)->toContain('Indicadores / Dashboard')
-        ->and($pantallas)->toContain('Gestión de Activos / SupplierResource')
-        ->and($pantallas)->toContain('Gestión de Activos / ManufacturerResource');
+        ->and($pantallas)->toContain('Equipos y planta / SupplierResource')
+        ->and($pantallas)->toContain('Equipos y planta / ManufacturerResource');
 });
 
 it('lets work orders keep taking spare parts from the warehouse', function (): void {
@@ -92,7 +92,7 @@ it('shows the warehouse account only the inventory and what it shares', function
 
     // Notificaciones es la bandeja propia de cada persona: solo muestra sus avisos.
     $ajenas = array_values(array_filter(pantallasVisibles(), fn (string $p): bool => ! str_starts_with($p, 'Inventario')
-        && ! in_array($p, ['Sin grupo / Inicio', 'Sin grupo / Notificaciones', 'Gestión de Activos / SupplierResource', 'Gestión de Activos / ManufacturerResource'], true)));
+        && ! in_array($p, ['Sin grupo / Inicio', 'Sin grupo / Notificaciones', 'Equipos y planta / SupplierResource', 'Equipos y planta / ManufacturerResource'], true)));
 
     expect($ajenas)->toBe([])
         ->and(SparePartResource::canAccess())->toBeTrue();

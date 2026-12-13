@@ -80,7 +80,7 @@ it('lo marcado al crear un rol es lo que el usuario puede hacer', function (): v
     Livewire::test(CreateRole::class)
         ->fillForm([
             'name' => 'comunicaciones',
-            'permissions_portal_de_inicio' => [$id('announcements.create')],
+            'permissions_administracion' => [$id('announcements.create')],
             'permissions_mantenimiento' => [$id('work-orders.view')],
         ])
         ->call('create')

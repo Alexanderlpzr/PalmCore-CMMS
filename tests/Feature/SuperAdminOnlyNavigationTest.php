@@ -2,14 +2,13 @@
 
 use App\Actions\Tenants\ProvisionTenantBaseStructure;
 use App\Filament\Pages\DataAudit;
+use App\Filament\Pages\TanquesAceite;
 use App\Filament\Resources\Areas\AreaResource;
 use App\Filament\Resources\Automation\AutomationRule\AutomationRuleResource;
 use App\Filament\Resources\Contractors\ContractorResource;
-use App\Filament\Resources\Downtime\DowntimeEventResource;
 use App\Filament\Resources\Equipment\EquipmentResource;
 use App\Filament\Resources\EquipmentCategories\EquipmentCategoryResource;
 use App\Filament\Resources\Manufacturers\ManufacturerResource;
-use App\Filament\Resources\MeterReadings\MeterReadingResource;
 use App\Filament\Resources\Permissions\PermissionResource;
 use App\Filament\Resources\Plants\PlantResource;
 use App\Filament\Resources\ProductionCalendar\ProductionCalendarResource;
@@ -110,26 +109,21 @@ it('leaves the daily work reachable for the tenant', function (string $screen): 
 it('gathers the plant structure in the same group as Equipos', function (): void {
     $grupo = EquipmentResource::getNavigationGroup();
 
-    expect($grupo)->toBe('Gestión de Activos')
+    expect($grupo)->toBe('Equipos y planta')
         ->and(PlantResource::getNavigationGroup())->toBe($grupo)
         ->and(AreaResource::getNavigationGroup())->toBe($grupo);
 });
 
 // La producción salió de aquí: no es estructura. Plantas, Secciones y Equipos se
 // definen una vez; la producción se captura cada semana, como los paros y los
-// horómetros. Archivarla entre los catálogos era la razón de que nadie la
-// encontrara al buscar dónde registrar el dato.
-it('files production capture with the other periodic captures', function (): void {
+// horómetros. Desde 2026-12-13 abre el módulo Producción: había un «Producción» que
+// era módulo y otro que era una opción de Mantenimiento.
+it('files production capture first in the production module', function (): void {
     $grupo = ProductionCalendarResource::getNavigationGroup();
 
-    expect($grupo)->toBe('Mantenimiento')
-        ->and(DowntimeEventResource::getNavigationGroup())->toBe($grupo)
-        ->and(MeterReadingResource::getNavigationGroup())->toBe($grupo);
-
-    // Detrás de sus dos hermanas, que es el orden en que la planta las usa.
-    expect(ProductionCalendarResource::getNavigationSort())
-        ->toBeGreaterThan(DowntimeEventResource::getNavigationSort())
-        ->toBeGreaterThan(MeterReadingResource::getNavigationSort());
+    expect($grupo)->toBe('Producción')
+        ->and(TanquesAceite::getNavigationGroup())->toBe($grupo)
+        ->and(ProductionCalendarResource::getNavigationSort())->toBeLessThan(TanquesAceite::getNavigationSort());
 });
 
 it('orders that group by the real hierarchy, with no ties', function (): void {

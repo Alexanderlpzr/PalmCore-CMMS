@@ -26,7 +26,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 class AlertResource extends Resource
 {
@@ -42,9 +41,8 @@ class AlertResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Centro de Alertas';
-
-    protected static ?int $navigationSort = 1;
+    // Suelta, arriba del menú: era un módulo de una sola pantalla (2026-12-13).
+    protected static ?int $navigationSort = -95;
 
     protected static bool $isScopedToTenant = true;
 
@@ -90,8 +88,8 @@ class AlertResource extends Resource
     }
 
     /**
-     * Dos entradas en el menú: «Alertas» —las de mantenimiento, inventario, OT…— y «SST y
-     * Ambiental», las de los hallazgos que esperan a mantenimiento. Cada una con su número
+     * Dos entradas en el menú: «Alertas» —las de mantenimiento, inventario, OT…— y «Alertas
+     * SST y Ambiental», las de los hallazgos que esperan a mantenimiento. Cada una con su número
      * (pedido 2026-11-19); las dos abren la misma lista, en su pestaña.
      *
      * @return array<NavigationItem>
@@ -105,8 +103,7 @@ class AlertResource extends Resource
                 fn (NavigationItem $item): NavigationItem => $item->isActiveWhen(fn (): bool => $isList() && request()->query('tab') !== ListAlerts::SAFETY_TAB),
                 parent::getNavigationItems(),
             ),
-            NavigationItem::make('SST y Ambiental')
-                ->group(static::getNavigationGroup())
+            NavigationItem::make('Alertas SST y Ambiental')
                 ->icon(Heroicon::OutlinedShieldExclamation)
                 ->sort(static::getNavigationSort() + 1)
                 ->badge(self::openCount(safety: true), 'warning')

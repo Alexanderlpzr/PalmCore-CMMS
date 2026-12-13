@@ -11,9 +11,11 @@ use App\Http\Middleware\CheckTenantSubscription;
 use App\Http\Middleware\EnforceTwoFactor;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\SyncSpatieTeamId;
+use App\Livewire\MenuLateral;
 use App\Livewire\Notifications\Campana;
 use App\Models\Tenant;
 use App\Support\FrondaPalette;
+use App\Support\MainMenu;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
@@ -21,7 +23,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -126,34 +127,10 @@ class AdminPanelProvider extends PanelProvider
             // repetir—: el nombre sale al pasar el mouse y un clic abre sus opciones. Cada
             // navegador recuerda cómo se dejó.
             ->sidebarCollapsibleOnDesktop()
-            // Orden maestro del menú (UX-3). Ordenado por frecuencia de uso
-            // operativo real: el ciclo de mantenimiento diario primero, la
-            // administración esporádica al final.
-            //
-            // La lista tiene que nombrar **todos** los grupos que use algún recurso.
-            // Filament pinta los no declarados *antes* de los declarados, así que un
-            // grupo olvidado no cae al final: se cuela arriba del todo y deshace este
-            // orden. Es lo que pasó con «Gestión de Activos», que quedó por delante de
-            // Mantenimiento porque aquí figuraba «Estructura Operativa», un nombre que
-            // ningún recurso usaba ya. Hay un test que vigila que no vuelva a pasar.
-            ->navigationGroups([
-                NavigationGroup::make('Portal de Inicio')->icon(Heroicon::OutlinedPhoto),
-                NavigationGroup::make('Dirección')->icon(Heroicon::OutlinedBuildingLibrary),
-                NavigationGroup::make('Mantenimiento')->icon(Heroicon::OutlinedWrenchScrewdriver),
-                NavigationGroup::make('Centro de Alertas')->icon(Heroicon::OutlinedBellAlert),
-                NavigationGroup::make('Indicadores')->icon(Heroicon::OutlinedChartBar),
-                NavigationGroup::make('Gestión de Activos')->icon(Heroicon::OutlinedCog6Tooth),
-                NavigationGroup::make('Inventario')->icon(Heroicon::OutlinedArchiveBox),
-                NavigationGroup::make('Seguridad y Salud en el Trabajo')->icon(Heroicon::OutlinedShieldCheck),
-                NavigationGroup::make('Comercial')->icon(Heroicon::OutlinedTruck),
-                NavigationGroup::make('Producción')->icon(Heroicon::OutlinedBeaker),
-                // Talento Humano por momento del trabajo: lo de cada día, el cierre del corte y
-                // lo que se configura una vez.
-                NavigationGroup::make('Talento Humano · Día a día')->icon(Heroicon::OutlinedClock),
-                NavigationGroup::make('Talento Humano · Cierre del corte')->icon(Heroicon::OutlinedBanknotes),
-                NavigationGroup::make('Talento Humano · Personal y ajustes')->icon(Heroicon::OutlinedUsers),
-                NavigationGroup::make('Administración')->icon(Heroicon::OutlinedKey),
-            ])
+            // El menú es el de Fronda: tres secciones, favoritos, buscador y números. El orden y
+            // el icono de cada módulo salen de MainMenu.
+            ->sidebarLivewireComponent(MenuLateral::class)
+            ->navigationGroups(MainMenu::groups())
             // Acceso rápido a la puerta, arriba del menú, para quien marca entradas y
             // salidas. El superadministrador ya tiene «Portería» en el menú.
             ->renderHook(
@@ -166,11 +143,6 @@ class AdminPanelProvider extends PanelProvider
                         'class' => 'bg-primary-600 px-3 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:bg-primary-500 dark:hover:bg-primary-400',
                     ])
                     : '',
-            )
-            // Abre solo el grupo de la pantalla donde se está: son 66 opciones.
-            ->renderHook(
-                PanelsRenderHook::SIDEBAR_NAV_END,
-                fn (): View => view('filament.menu-plegado'),
             )
             ->renderHook(
                 PanelsRenderHook::SIDEBAR_NAV_END,

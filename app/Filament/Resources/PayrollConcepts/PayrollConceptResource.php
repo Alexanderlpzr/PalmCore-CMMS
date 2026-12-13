@@ -30,12 +30,12 @@ class PayrollConceptResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Conceptos de nómina';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Personal y ajustes';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     /** «Horas por confirmar», no «Horas Por Confirmar». */
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 25;
 
     /**
      * Fuera del menú mientras la liquidación no lea esta tabla: hoy las bases salen de

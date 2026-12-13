@@ -35,7 +35,7 @@ class EquipmentResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
+    protected static string|UnitEnum|null $navigationGroup = 'Equipos y planta';
 
     protected static ?int $navigationSort = 3;
 
@@ -44,7 +44,7 @@ class EquipmentResource extends Resource
     public static function shouldRegisterNavigation(): bool
     {
         // Equipos SÍ lo ve el admin de tenant (necesita el catálogo de máquinas para
-        // el día a día); el resto de Gestión de Activos sigue oculto. Se muestra a
+        // el día a día); el resto de Equipos y planta sigue oculto. Se muestra a
         // quien pueda ver equipos, no solo al superadministrador.
         return (bool) (auth()->user()?->is_super_admin || auth()->user()?->can('equipment.view'));
     }

@@ -29,7 +29,7 @@ class ContractorResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
+    protected static string|UnitEnum|null $navigationGroup = 'Equipos y planta';
 
     protected static ?int $navigationSort = 8;
 

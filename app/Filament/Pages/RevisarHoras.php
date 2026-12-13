@@ -38,7 +38,7 @@ class RevisarHoras extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     protected static ?string $navigationLabel = 'Revisar semana';
 

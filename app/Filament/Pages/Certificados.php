@@ -51,13 +51,13 @@ class Certificados extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Personal y ajustes';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     protected static ?string $navigationLabel = 'Certificados';
 
     protected static ?string $title = 'Certificados';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 22;
 
     protected static ?string $slug = 'certificados';
 

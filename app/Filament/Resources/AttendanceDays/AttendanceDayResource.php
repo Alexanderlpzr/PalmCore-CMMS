@@ -29,7 +29,7 @@ class AttendanceDayResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Horas por confirmar';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     protected static ?string $navigationLabel = 'Horas por confirmar';
 

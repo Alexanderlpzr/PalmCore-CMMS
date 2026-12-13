@@ -37,7 +37,7 @@ class HorasConfirmadas extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     protected static ?string $navigationLabel = 'Horas confirmadas';
 

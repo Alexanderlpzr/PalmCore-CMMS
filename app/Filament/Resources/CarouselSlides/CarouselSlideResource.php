@@ -23,11 +23,11 @@ class CarouselSlideResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?string $navigationLabel = 'Carrusel';
+    protected static ?string $navigationLabel = 'Carrusel de la portada';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Portal de Inicio';
+    protected static string|UnitEnum|null $navigationGroup = 'Administración';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $modelLabel = 'imagen del carrusel';
 
@@ -37,7 +37,7 @@ class CarouselSlideResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        // Portal de Inicio: oculto para los roles de tenant; solo el superadministrador de plataforma lo ve.
+        // La portada: oculto para los roles de tenant; solo el superadministrador de plataforma lo ve.
         return auth()->user()?->is_super_admin ?? false;
     }
 

@@ -31,7 +31,7 @@ class TableroTalentoHumano extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
 
     protected static ?string $navigationLabel = 'Tablero de personal';
 
