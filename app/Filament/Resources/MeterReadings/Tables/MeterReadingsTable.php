@@ -28,7 +28,7 @@ class MeterReadingsTable
             ->columns([
                 TextColumn::make('recorded_at')
                     ->label('Fecha')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime('d/m/Y H:i', 'UTC')
                     ->sortable(),
                 TextColumn::make('equipment.code')
                     ->label('Equipo')

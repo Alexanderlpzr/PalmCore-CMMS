@@ -87,7 +87,7 @@ class AttachmentsRelationManager extends RelationManager
                     ->label('Subido por'),
                 TextColumn::make('created_at')
                     ->label('Fecha')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable(),
             ])
             ->headerActions([

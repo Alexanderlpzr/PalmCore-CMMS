@@ -99,7 +99,7 @@ class MaintenancePlanInfolist
                     ->schema([
                         TextEntry::make('schedule.next_due_at')
                             ->label('Próximo vencimiento')
-                            ->dateTime('d/m/Y H:i')
+                            ->dateTime('d/m/Y H:i', 'UTC')
                             ->placeholder('Sin programar'),
                         TextEntry::make('schedule.next_due_meter')
                             ->label('Próximo horómetro')
@@ -107,7 +107,7 @@ class MaintenancePlanInfolist
                             ->placeholder('—'),
                         TextEntry::make('schedule.last_completed_at')
                             ->label('Última ejecución')
-                            ->dateTime('d/m/Y H:i')
+                            ->dateTime('d/m/Y H:i', 'UTC')
                             ->placeholder('Nunca ejecutado'),
                         TextEntry::make('schedule.last_completed_meter')
                             ->label('Horómetro en última ej.')

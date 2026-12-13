@@ -28,14 +28,14 @@ class AuditLogExportController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->where('created_at', '>=', $request->date('date_from')->startOfDay());
+            $query->where('created_at', '>=', plant_instant($request->date('date_from')->startOfDay()));
         }
 
         if ($request->filled('date_to')) {
-            $query->where('created_at', '<=', $request->date('date_to')->endOfDay());
+            $query->where('created_at', '<=', plant_instant($request->date('date_to')->endOfDay()));
         }
 
-        $filename = 'audit_logs_'.now()->format('Ymd_His').'.csv';
+        $filename = 'audit_logs_'.plant_now()->format('Ymd_His').'.csv';
 
         return response()->streamDownload(function () use ($query): void {
             $handle = fopen('php://output', 'w');
@@ -55,7 +55,7 @@ class AuditLogExportController extends Controller
             $query->chunk(500, function ($records) use ($handle): void {
                 foreach ($records as $record) {
                     fputcsv($handle, [
-                        $record->created_at?->format('Y-m-d H:i:s'),
+                        plant_local($record->created_at)?->format('Y-m-d H:i:s'),
                         $record->event,
                         class_basename($record->auditable_type),
                         $record->auditable_id,

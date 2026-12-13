@@ -43,8 +43,8 @@ class WorkOrderExcelExport
             'Horas MO Reales' => $workOrder->actualHours(),
             'Costo Total' => $workOrder->actual_cost_total !== null ? round((float) $workOrder->actual_cost_total, 2) : null,
             'Moneda' => $workOrder->currency_code,
-            'Fecha Creación' => $workOrder->created_at?->format('Y-m-d H:i'),
-            'Fecha Cierre' => $workOrder->closed_at?->format('Y-m-d H:i'),
+            'Fecha Creación' => plant_local($workOrder->created_at)?->format('Y-m-d H:i'),
+            'Fecha Cierre' => plant_local($workOrder->closed_at)?->format('Y-m-d H:i'),
         ];
     }
 

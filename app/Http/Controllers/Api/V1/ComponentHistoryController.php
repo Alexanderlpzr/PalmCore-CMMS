@@ -39,7 +39,7 @@ class ComponentHistoryController extends Controller
             'metadata' => ['nullable', 'array'],
         ]);
 
-        $data['occurred_at'] ??= now();
+        $data['occurred_at'] = plant_typed($data['occurred_at'] ?? null) ?? plant_clock();
         $data['user_id'] = $request->user()->id;
 
         $entry = $component->history()->create($data);

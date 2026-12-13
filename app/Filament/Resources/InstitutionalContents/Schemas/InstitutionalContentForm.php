@@ -71,10 +71,12 @@ class InstitutionalContentForm
                             ->default(false)
                             ->helperText('Si está activado, todos los tenants verán este contenido. Si no, selecciona los tenants específicos abajo.'),
                         DateTimePicker::make('starts_at')
+                            ->timezone('UTC')
                             ->label('Inicio de publicación')
                             ->nullable()
                             ->seconds(false),
                         DateTimePicker::make('ends_at')
+                            ->timezone('UTC')
                             ->label('Fin de publicación')
                             ->nullable()
                             ->seconds(false)

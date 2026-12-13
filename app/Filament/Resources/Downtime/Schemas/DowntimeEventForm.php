@@ -29,6 +29,7 @@ class DowntimeEventForm
                 ->schema([
                     DateTimePicker::make('started_at')
                         ->label('Inicio')
+                        ->timezone('UTC')
                         ->seconds(false)
                         // native(false) + displayFormat: el selector del navegador
                         // pinta «06:00 a. m.» en español, y la planta trabaja en
@@ -36,11 +37,12 @@ class DowntimeEventForm
                         // lo fijamos nosotros y no depende del equipo del usuario.
                         ->native(false)
                         ->displayFormat('d/m/Y H:i')
-                        ->default(now())
+                        ->default(fn () => plant_clock())
                         ->required(),
                     DateTimePicker::make('ended_at')
                         ->label('Fin')
                         ->helperText('Vacío = el paro sigue en curso.')
+                        ->timezone('UTC')
                         ->seconds(false)
                         ->native(false)
                         ->displayFormat('d/m/Y H:i')

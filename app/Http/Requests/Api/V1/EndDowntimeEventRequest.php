@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Http\Requests\Concerns\ReadsPlantClock;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EndDowntimeEventRequest extends FormRequest
 {
+    use ReadsPlantClock;
+
     public function authorize(): bool
     {
         return true;
@@ -20,5 +23,11 @@ class EndDowntimeEventRequest extends FormRequest
             'ended_at' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ];
+    }
+
+    /** @return list<string> */
+    protected function plantClockFields(): array
+    {
+        return ['ended_at'];
     }
 }

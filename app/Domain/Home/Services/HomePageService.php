@@ -140,7 +140,7 @@ class HomePageService
             $upcomingPreventives = MaintenanceSchedule::query()
                 ->where('tenant_id', $this->tenantId)
                 ->whereNotNull('next_due_at')
-                ->whereBetween('next_due_at', [now(), now()->addDays(7)])
+                ->whereBetween('next_due_at', [plant_clock(), plant_clock()->addDays(7)])
                 ->count();
 
             // Equipos con horómetro sin lectura reciente (config stale_reading_days).
@@ -251,7 +251,7 @@ class HomePageService
                 ->with('equipment')->orderBy('started_at')->limit(5)->get()
                 ->map(fn (EquipmentDowntimeEvent $event): array => [
                     'title' => $event->equipment?->name ?? 'Equipo',
-                    'detail' => 'Parado desde '.$date($event->started_at),
+                    'detail' => 'Parado desde '.$date(plant_instant($event->started_at)),
                     'url' => "/admin/{$tenantSlug}/downtime/downtime-events/{$event->id}/edit",
                 ])->all(),
             'pending_issue_reports' => fn (): array => EquipmentIssueReport::query()->open()
@@ -272,12 +272,12 @@ class HomePageService
             'upcoming_preventives' => fn (): array => MaintenanceSchedule::query()
                 ->where('tenant_id', $this->tenantId)
                 ->whereNotNull('next_due_at')
-                ->whereBetween('next_due_at', [now(), now()->addDays(7)])
+                ->whereBetween('next_due_at', [plant_clock(), plant_clock()->addDays(7)])
                 ->with(['plan' => fn ($query) => $query->withoutGlobalScopes()])
                 ->orderBy('next_due_at')->limit(5)->get()
                 ->map(fn (MaintenanceSchedule $schedule): array => [
                     'title' => $schedule->plan?->name ?? 'Preventivo',
-                    'detail' => 'Vence '.$date($schedule->next_due_at),
+                    'detail' => 'Vence '.$date(plant_instant($schedule->next_due_at)),
                     'url' => $schedule->plan ? "/admin/{$tenantSlug}/maintenance/maintenance-plan/maintenance-plans/{$schedule->plan->id}" : null,
                 ])->all(),
             'stale_meters' => fn (): array => collect(app(StaleMeterReadingService::class)->detect($this->tenantId))
@@ -314,7 +314,7 @@ class HomePageService
             ->get();
 
         $overdue = $workOrders->filter(
-            fn (WorkOrder $wo): bool => $wo->planned_end_at !== null && $wo->planned_end_at->isPast()
+            fn (WorkOrder $wo): bool => $wo->planned_end_at !== null && $wo->planned_end_at->lt(plant_clock())
         )->count();
 
         return [
@@ -328,7 +328,7 @@ class HomePageService
                 'priority' => $wo->priority->label(),
                 'priority_color' => $wo->priority->color(),
                 'status' => $wo->status->label(),
-                'is_overdue' => $wo->planned_end_at !== null && $wo->planned_end_at->isPast(),
+                'is_overdue' => $wo->planned_end_at !== null && $wo->planned_end_at->lt(plant_clock()),
                 'route' => "/admin/{$tenantSlug}/maintenance/work-order/work-orders/{$wo->id}",
             ])->all(),
         ];
@@ -534,7 +534,7 @@ class HomePageService
                     // object). The view consumes only these strings.
                     $item['iso'] = $item['at']->toIso8601String();
                     $item['at_human'] = $item['at']->diffForHumans();
-                    $item['time_human'] = $item['at']->translatedFormat('d M · H:i');
+                    $item['time_human'] = plant_local($item['at'])->translatedFormat('d M · H:i');
                     unset($item['at']);
 
                     return $item;

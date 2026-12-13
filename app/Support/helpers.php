@@ -4,6 +4,7 @@ use App\Infrastructure\Tenancy\CurrentTenant;
 use App\Models\Tenant;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -57,11 +58,54 @@ if (! function_exists('plant_instant')) {
     /**
      * El momento exacto en que el reloj de la planta marca esa fecha y hora. Es con lo que se
      * comparan los momentos que pone el servidor (creado, cerrado, completado): lo cerrado la
-     * noche del 31 está guardado con fecha del 1.
+     * noche del 31 está guardado con fecha del 1. También es como sale por la API una hora
+     * tecleada, para que el celular no la vuelva a correr.
      */
-    function plant_instant(CarbonInterface $date): CarbonImmutable
+    function plant_instant(?CarbonInterface $date): ?CarbonImmutable
     {
-        return CarbonImmutable::parse($date->format('Y-m-d H:i:s.u'), plant_timezone())->utc();
+        return $date === null ? null : CarbonImmutable::parse($date->format('Y-m-d H:i:s.u'), plant_timezone())->utc();
+    }
+}
+
+if (! function_exists('plant_clock')) {
+    /**
+     * Lo que marca ahora el reloj de la planta, sin zona. Las horas que teclea una persona
+     * (inicio de un paro, lectura, fecha planificada, vigencia) se guardan tal como las
+     * escribió: esto es lo que se propone en esos campos y con lo que se comparan.
+     */
+    function plant_clock(): Carbon
+    {
+        return Carbon::parse(plant_now()->format('Y-m-d H:i:s.u'));
+    }
+}
+
+if (! function_exists('plant_local')) {
+    /**
+     * Un momento que puso el servidor (creado, cerrado, firmado), leído en el reloj de la
+     * planta: para escribirlo en una pantalla o informe, o para guardarlo junto a horas tecleadas.
+     */
+    function plant_local(?CarbonInterface $instant): ?Carbon
+    {
+        return $instant === null ? null : Carbon::parse($instant->copy()->setTimezone(plant_timezone())->format('Y-m-d H:i:s.u'));
+    }
+}
+
+if (! function_exists('plant_typed')) {
+    /**
+     * Una hora que llega por la API, como la habría tecleado la persona. El celular manda el
+     * momento exacto («2026-12-13T13:00:00Z»); sin zona al final ya es la hora de la planta.
+     */
+    function plant_typed(mixed $value): mixed
+    {
+        if (! is_string($value) || ! preg_match('/\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/i', $value)) {
+            return $value;
+        }
+
+        try {
+            return plant_local(Carbon::parse($value))->format('Y-m-d H:i:s');
+        } catch (InvalidFormatException) {
+            return $value;
+        }
     }
 }
 

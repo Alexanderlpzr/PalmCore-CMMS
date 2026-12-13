@@ -56,7 +56,7 @@ class AuditLogTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha'),
+                PeriodFilter::make('created_at', 'Fecha', timezone: plant_timezone()),
                 SelectFilter::make('event')
                     ->label('Acción')
                     ->options([

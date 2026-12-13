@@ -38,11 +38,11 @@ class DowntimeEventsTable
             ->columns([
                 TextColumn::make('started_at')
                     ->label('Fecha / inicio')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime('d/m/Y H:i', 'UTC')
                     ->sortable(),
                 TextColumn::make('ended_at')
                     ->label('Fin')
-                    ->dateTime('H:i')
+                    ->dateTime('H:i', 'UTC')
                     ->placeholder('En curso')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('duration_minutes')
@@ -174,8 +174,9 @@ class DowntimeEventsTable
             ->schema([
                 DateTimePicker::make('ended_at')
                     ->label('Fin del paro')
+                    ->timezone('UTC')
                     ->seconds(false)
-                    ->default(now())
+                    ->default(fn () => plant_clock())
                     ->required(),
                 Textarea::make('notes')->label('Notas')->rows(2),
             ])

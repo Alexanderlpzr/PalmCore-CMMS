@@ -112,7 +112,7 @@ class TasksRelationManager extends RelationManager
                     ->alignEnd(),
                 TextColumn::make('completedBy.name')
                     ->label('Hecha por')
-                    ->description(fn (WorkOrderTask $record): ?string => $record->completed_at?->format('d/m/Y h:i a'))
+                    ->description(fn (WorkOrderTask $record): ?string => plant_local($record->completed_at)?->format('d/m/Y h:i a'))
                     ->placeholder('—'),
             ])
             ->recordActions([

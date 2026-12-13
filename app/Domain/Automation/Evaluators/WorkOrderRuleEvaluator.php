@@ -31,7 +31,7 @@ class WorkOrderRuleEvaluator
             ->where('tenant_id', $rule->tenant_id)
             ->whereIn('status', $overdueStatuses)
             ->whereNotNull('planned_end_at')
-            ->where('planned_end_at', '<', now())
+            ->where('planned_end_at', '<', plant_clock())
             ->whereNull('deleted_at')  // R3
             ->with('assignedSupervisor')
             ->get();

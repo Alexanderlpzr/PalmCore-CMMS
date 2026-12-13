@@ -51,8 +51,8 @@ class InstitutionalContent extends Model
     public function scopeVisibleForTenant(Builder $query, string $tenantId): Builder
     {
         return $query->where('is_active', true)
-            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
-            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', plant_clock()))
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', plant_clock()))
             ->where(function (Builder $q) use ($tenantId): void {
                 $q->where('is_global', true)
                     ->orWhereHas('tenants', fn ($r) => $r->where('tenants.id', $tenantId));

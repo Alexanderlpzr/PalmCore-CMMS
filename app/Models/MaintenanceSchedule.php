@@ -48,7 +48,7 @@ class MaintenanceSchedule extends Model
 
     public function isOverdueByTime(): bool
     {
-        return $this->next_due_at !== null && $this->next_due_at->isPast();
+        return $this->next_due_at !== null && $this->next_due_at->lt(plant_clock());
     }
 
     public function isOverdueByMeter(float $currentReading): bool

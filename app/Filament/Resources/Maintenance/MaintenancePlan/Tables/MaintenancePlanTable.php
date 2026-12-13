@@ -98,7 +98,7 @@ class MaintenancePlanTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Creado')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -108,16 +108,16 @@ class MaintenancePlanTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha de creación'),
+                PeriodFilter::make('created_at', 'Fecha de creación', timezone: plant_timezone()),
                 // Los de las tarjetas de arriba.
                 Filter::make('vencidos')
                     ->label('Vencidos')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->where('is_active', true)->whereHas('schedule', fn (Builder $q) => $q->where('next_due_at', '<', now()))),
+                    ->query(fn (Builder $query): Builder => $query->where('is_active', true)->whereHas('schedule', fn (Builder $q) => $q->where('next_due_at', '<', plant_clock()))),
                 Filter::make('proximos')
                     ->label('Próximos 7 días')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->where('is_active', true)->whereHas('schedule', fn (Builder $q) => $q->whereBetween('next_due_at', [now(), now()->addDays(7)]))),
+                    ->query(fn (Builder $query): Builder => $query->where('is_active', true)->whereHas('schedule', fn (Builder $q) => $q->whereBetween('next_due_at', [plant_clock(), plant_clock()->addDays(7)]))),
                 SelectFilter::make('trigger_source')
                     ->label('Disparador')
                     ->options(MaintenanceTriggerSource::options()),

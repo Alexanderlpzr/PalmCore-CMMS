@@ -84,7 +84,7 @@ class CmmsDataAuditService
             ->where('mp.is_active', true)
             ->whereNull('mp.deleted_at')
             ->where(function ($query): void {
-                $query->where('ms.next_due_at', '<', now())
+                $query->where('ms.next_due_at', '<', plant_clock())
                     ->orWhereRaw('ms.next_due_meter <= COALESCE(e.accumulated_meter_reading, 0)');
             })
             ->whereNotExists(function ($query): void {

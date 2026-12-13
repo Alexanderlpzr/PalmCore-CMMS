@@ -62,7 +62,7 @@ class StockRelationManager extends RelationManager
                     ->placeholder('—'),
                 TextColumn::make('last_counted_at')
                     ->label('Último conteo')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

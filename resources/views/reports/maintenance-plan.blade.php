@@ -67,7 +67,7 @@
                     @endif
 
                     <div class="field-label">Última generación</div>
-                    <div class="field-value">{{ $plan->last_generated_at?->format('d/m/Y') ?? 'Nunca' }}</div>
+                    <div class="field-value">{{ plant_local($plan->last_generated_at)?->format('d/m/Y') ?? 'Nunca' }}</div>
                 </td>
             </tr>
         </table>

@@ -78,7 +78,7 @@ class EquipmentMeterReadingService
                 'accumulated_value' => $accumulated,
                 'is_reset' => $isReset,
                 'reading_unit' => $unit->value,
-                'recorded_at' => $recordedAt ?? now(),
+                'recorded_at' => $recordedAt ?? plant_clock(),
                 'recorded_by' => $recordedBy->id,
                 'notes' => $notes,
             ]);

@@ -20,7 +20,7 @@ class MaintenanceScheduleFactory extends Factory
             'maintenance_plan_id' => $plan->id,
             'last_completed_at' => null,
             'last_completed_meter' => null,
-            'next_due_at' => now()->addMonth(),
+            'next_due_at' => plant_clock()->addMonth(),
             'next_due_meter' => null,
             'times_executed' => 0,
             'times_skipped' => 0,
@@ -31,7 +31,7 @@ class MaintenanceScheduleFactory extends Factory
     public function overdue(): static
     {
         return $this->state(fn () => [
-            'next_due_at' => now()->subDays(5),
+            'next_due_at' => plant_clock()->subDays(5),
             'times_executed' => 3,
             'last_completed_at' => now()->subMonth()->subDays(5),
         ]);

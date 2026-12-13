@@ -37,7 +37,8 @@ class RegisterManualExecutionAction
             ->schema([
                 DateTimePicker::make('completed_at')
                     ->label('Fecha en que se hizo')
-                    ->default(now())
+                    ->timezone('UTC')
+                    ->default(fn () => plant_clock())
                     ->native(false)
                     ->required(),
                 TextInput::make('completed_meter')

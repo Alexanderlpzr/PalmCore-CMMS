@@ -66,6 +66,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
+use Filament\Support\TimezoneManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\TrashedFilter;
@@ -114,6 +115,10 @@ class AppServiceProvider extends ServiceProvider
         // Los permisos se buscan por nombre en un índice, no recorriéndolos todos. Va aquí y no
         // en register(): la librería registra el suyo al arrancar y pisaría el nuestro.
         $this->app->singleton(PermissionRegistrar::class, IndexedPermissionRegistrar::class);
+
+        // Todo lo que Filament pinta con hora sale en la de la planta. Las horas que teclea una
+        // persona ya están así: esas columnas y selectores llevan la zona 'UTC' para no correrlas.
+        $this->app->resolving(TimezoneManager::class, fn (TimezoneManager $timezone) => $timezone->set(fn (): string => plant_timezone()));
 
         $this->configureDefaults();
         $this->configureModels();

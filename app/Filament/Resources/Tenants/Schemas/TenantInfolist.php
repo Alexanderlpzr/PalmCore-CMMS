@@ -76,7 +76,7 @@ class TenantInfolist
                             ->placeholder('—'),
                         TextEntry::make('created_at')
                             ->label('Cliente desde')
-                            ->date('d/m/Y'),
+                            ->date('d/m/Y', plant_timezone()),
                         TextEntry::make('address')
                             ->label('Dirección')
                             ->placeholder('—')

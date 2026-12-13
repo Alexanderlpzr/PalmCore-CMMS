@@ -127,7 +127,7 @@ it('closes an open stoppage', function (): void {
         'tenant_id' => $this->tenant->id,
         'plant_id' => $this->plant->id,
         'equipment_id' => $this->equipment->id,
-        'started_at' => now()->subMinutes(90),
+        'started_at' => plant_clock()->subMinutes(90),
     ]);
 
     $this->withHeaders(downtimeHeaders($this->token))

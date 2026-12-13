@@ -78,7 +78,7 @@ it('fixed cadence counts skipped cycles when execution is very late', function (
 
     // At least 2 cycles were skipped (could be more depending on exact timing)
     expect($schedule->times_skipped)->toBeGreaterThanOrEqual(2)
-        ->and($schedule->next_due_at->isFuture())->toBeTrue();
+        ->and($schedule->next_due_at->gt(plant_clock()))->toBeTrue();
 });
 
 // ── Floating cadence (calendar) ───────────────────────────────────────────────

@@ -266,7 +266,7 @@ class WorkOrderMissionPresenter
     {
         $timestamp = match ($stage) {
             WorkOrderStatus::Draft => $workOrder->created_at,
-            WorkOrderStatus::Planned => $workOrder->planned_start_at,
+            WorkOrderStatus::Planned => plant_instant($workOrder->planned_start_at),
             WorkOrderStatus::InProgress => $workOrder->started_at,
             WorkOrderStatus::Completed => $workOrder->completed_at,
             WorkOrderStatus::Verified => $workOrder->verified_at,

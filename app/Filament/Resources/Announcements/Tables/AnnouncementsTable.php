@@ -42,11 +42,11 @@ class AnnouncementsTable
                     ->toggleable(),
                 TextColumn::make('published_at')
                     ->label('Publicado')
-                    ->dateTime('d/m/Y')
+                    ->dateTime('d/m/Y', 'UTC')
                     ->sortable(),
                 TextColumn::make('expires_at')
                     ->label('Expira')
-                    ->dateTime('d/m/Y')
+                    ->dateTime('d/m/Y', 'UTC')
                     ->sortable()
                     ->toggleable(),
             ])

@@ -113,7 +113,7 @@ class WorkOrderService
                 'area_id' => $data['area_id'] ?? $equipment->area_id,
                 'created_by' => $createdBy->id,
                 'started_at' => $startsNow ? now() : null,
-                'actual_start_at' => $startsNow ? now() : null,
+                'actual_start_at' => $startsNow ? plant_clock() : null,
             ]);
 
             // Born from a plan: the plan's tasks and checklist are copied in and
@@ -256,7 +256,7 @@ class WorkOrderService
             if ($isDirectClose && $workOrder->completed_at === null) {
                 $timestamps += [
                     'completed_at' => now(),
-                    'actual_end_at' => now(),
+                    'actual_end_at' => plant_clock(),
                     'completed_by' => $actor->id,
                 ];
             }
@@ -679,7 +679,7 @@ class WorkOrderService
                 $workOrder->timeLogs()->create([
                     'tenant_id' => $workOrder->tenant_id,
                     'user_id' => $actor->id,
-                    'started_at' => now(),
+                    'started_at' => plant_clock(),
                     // Pulsar «Iniciar» es ponerse a trabajar. Si en realidad está
                     // esperando un repuesto, lo dice con un log de espera, y para
                     // eso el técnico tiene el botón.
@@ -698,11 +698,11 @@ class WorkOrderService
                 ->first();
 
             if ($openLog !== null) {
-                $endedAt = now();
+                $endedAt = plant_clock();
 
                 $openLog->update([
                     'ended_at' => $endedAt,
-                    'hours' => round($openLog->started_at->diffInMinutes($endedAt) / 60, 2),
+                    'hours' => round(max(0, $openLog->started_at->diffInMinutes($endedAt)) / 60, 2),
                 ]);
             }
 
@@ -718,11 +718,11 @@ class WorkOrderService
         return match ($toStatus) {
             WorkOrderStatus::InProgress => [
                 'started_at' => now(),
-                'actual_start_at' => now(),
+                'actual_start_at' => plant_clock(),
             ],
             WorkOrderStatus::Completed => [
                 'completed_at' => now(),
-                'actual_end_at' => now(),
+                'actual_end_at' => plant_clock(),
                 'completed_by' => $actor->id,
             ],
             WorkOrderStatus::Verified => [

@@ -99,7 +99,7 @@ class HorasConfirmadas extends Page implements HasTable
                     ->alignEnd()
                     ->description(fn (AttendanceDay $record): ?string => $record->isManuallyAdjusted() ? 'Ajustado a mano' : null)
                     ->tooltip(fn (AttendanceDay $record): ?string => $record->isManuallyAdjusted()
-                        ? 'Ajustado por '.($record->adjustedBy?->name ?? '—').' el '.$record->adjusted_at?->format('d/m/Y').': '.$record->adjustment_reason
+                        ? 'Ajustado por '.($record->adjustedBy?->name ?? '—').' el '.plant_local($record->adjusted_at)?->format('d/m/Y').': '.$record->adjustment_reason
                         : null),
                 TextColumn::make('night_surcharge_hours')->label('Recargo nocturno')->wrapHeader()->formatStateUsing(fn ($state): string => Hours::format($state))->alignEnd()->toggleable(),
                 TextColumn::make('sunday_surcharge_hours')->label('Recargo dominical')->wrapHeader()->formatStateUsing(fn ($state): string => Hours::format($state))->alignEnd()->toggleable(isToggledHiddenByDefault: true),
@@ -115,7 +115,7 @@ class HorasConfirmadas extends Page implements HasTable
                     ->color(fn (AttendanceDay $record): string => DayTone::color($record)),
                 TextColumn::make('confirmedBy.name')
                     ->label('Firmado por')
-                    ->description(fn (AttendanceDay $record): ?string => $record->confirmed_at?->format('d/m/Y'))
+                    ->description(fn (AttendanceDay $record): ?string => plant_local($record->confirmed_at)?->format('d/m/Y'))
                     ->placeholder('—')
                     ->toggleable(),
             ])

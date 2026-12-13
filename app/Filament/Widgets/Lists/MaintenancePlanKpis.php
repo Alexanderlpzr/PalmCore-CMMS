@@ -15,8 +15,8 @@ class MaintenancePlanKpis extends ListKpis
     protected function kpis(): array
     {
         $active = MaintenancePlan::query()->active()->count();
-        $overdue = MaintenancePlan::query()->active()->whereHas('schedule', fn ($q) => $q->where('next_due_at', '<', now()))->count();
-        $soon = MaintenancePlan::query()->active()->whereHas('schedule', fn ($q) => $q->whereBetween('next_due_at', [now(), now()->addDays(7)]))->count();
+        $overdue = MaintenancePlan::query()->active()->whereHas('schedule', fn ($q) => $q->where('next_due_at', '<', plant_clock()))->count();
+        $soon = MaintenancePlan::query()->active()->whereHas('schedule', fn ($q) => $q->whereBetween('next_due_at', [plant_clock(), plant_clock()->addDays(7)]))->count();
         $done = WorkOrder::query()
             ->whereIn('work_order_type', [WorkOrderType::Preventive->value, WorkOrderType::Predictive->value])
             ->where('status', WorkOrderStatus::Closed->value)

@@ -90,7 +90,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3 pr-4 text-gray-500 dark:text-gray-400">
-                                    {{ $token->created_at->format('d/m/Y') }}
+                                    {{ plant_local($token->created_at)->format('d/m/Y') }}
                                 </td>
                                 <td class="py-3">
                                     <x-filament::button

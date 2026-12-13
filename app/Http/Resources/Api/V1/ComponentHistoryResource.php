@@ -16,7 +16,7 @@ class ComponentHistoryResource extends JsonResource
             'type' => $this->type,
             'description' => $this->description,
             'worked_hours_at_event' => $this->worked_hours_at_event,
-            'occurred_at' => $this->occurred_at?->toISOString(),
+            'occurred_at' => plant_instant($this->occurred_at)?->toISOString(),
             'user' => $this->whenLoaded('user', fn () => $this->user ? ['id' => $this->user->id, 'name' => $this->user->name] : null),
             'metadata' => $this->metadata,
             'created_at' => $this->created_at->toISOString(),

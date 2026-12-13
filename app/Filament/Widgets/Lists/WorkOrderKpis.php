@@ -17,7 +17,7 @@ class WorkOrderKpis extends ListKpis
     {
         $month = plant_today()->toImmutable()->startOfMonth();
         $open = WorkOrder::query()->open()->count();
-        $overdue = WorkOrder::query()->open()->whereNotNull('planned_end_at')->where('planned_end_at', '<', now())->count();
+        $overdue = WorkOrder::query()->open()->whereNotNull('planned_end_at')->where('planned_end_at', '<', plant_clock())->count();
         $closed = WorkOrder::query()->where('status', WorkOrderStatus::Closed->value)->where('closed_at', '>=', plant_instant($month));
         $closedCount = (clone $closed)->count();
         $cost = (float) (clone $closed)->sum('actual_cost_total');

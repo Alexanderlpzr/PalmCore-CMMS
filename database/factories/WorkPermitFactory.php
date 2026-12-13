@@ -26,8 +26,8 @@ class WorkPermitFactory extends Factory
             'status' => WorkPermitStatus::Issued->value,
             'hazards' => 'Chispa sobre fibra y cuesco; atmósfera inflamable.',
             'controls' => 'Extintor en sitio, vigía de fuego, retiro de material combustible en 10 m.',
-            'valid_from' => now()->subHour(),
-            'valid_until' => now()->addHours(8),
+            'valid_from' => plant_clock()->subHour(),
+            'valid_until' => plant_clock()->addHours(8),
             'issued_by' => User::factory(),
             'issued_at' => now()->subHour(),
         ];
@@ -46,8 +46,8 @@ class WorkPermitFactory extends Factory
     public function expired(): static
     {
         return $this->state(fn (): array => [
-            'valid_from' => now()->subDays(2),
-            'valid_until' => now()->subDay(),
+            'valid_from' => plant_clock()->subDays(2),
+            'valid_until' => plant_clock()->subDay(),
         ]);
     }
 

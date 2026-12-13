@@ -172,7 +172,7 @@ class WorkPermitService
             return;
         }
 
-        $moment ??= now();
+        $moment ??= plant_clock();
 
         $missing = [];
 

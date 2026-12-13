@@ -172,7 +172,7 @@
                 <p id="oilPricePerTon-example" class="{{ $example }}">Ejemplo: 4.000.000</p>
                 @if ($oilPrice && $oilPrice['updatedAt'])
                     <p class="mt-1 text-base text-gray-600">
-                        Precio publicado por la extractora el {{ $oilPrice['updatedAt']->timezone(config('app.timezone'))->format('d/m/Y') }}: <strong class="tabular-nums">{{ $money($oilPrice['price']) }}</strong>
+                        Precio publicado por la extractora el {{ $oilPrice['updatedAt']->timezone(plant_timezone())->format('d/m/Y') }}: <strong class="tabular-nums">{{ $money($oilPrice['price']) }}</strong>
                     </p>
                 @endif
                 <p class="mt-2 text-base text-gray-600">Precio de compra de la tonelada de aceite (CPO). Su fruta se paga a TEA × este precio.</p>

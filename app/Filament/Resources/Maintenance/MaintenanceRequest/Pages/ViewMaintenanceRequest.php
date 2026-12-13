@@ -87,9 +87,11 @@ class ViewMaintenanceRequest extends ViewRecord
                         ->nullable(),
                     DateTimePicker::make('planned_start_at')
                         ->label('Inicio planificado')
+                        ->timezone('UTC')
                         ->nullable(),
                     DateTimePicker::make('planned_end_at')
                         ->label('Fin planificado')
+                        ->timezone('UTC')
                         ->nullable(),
                     Textarea::make('instructions')
                         ->label('Instrucciones adicionales')

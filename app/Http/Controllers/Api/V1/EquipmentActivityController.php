@@ -136,7 +136,7 @@ class EquipmentActivityController extends Controller
                 $events->push([
                     'id' => "downtime_{$dt->id}",
                     'type' => 'downtime',
-                    'at' => $dt->started_at->toISOString(),
+                    'at' => plant_instant($dt->started_at)->toISOString(),
                     'title' => 'Tiempo fuera de servicio registrado',
                     'meta' => [
                         'cause_type' => $dt->cause_type?->value,
@@ -157,7 +157,7 @@ class EquipmentActivityController extends Controller
                 $events->push([
                     'id' => "meter_{$r->id}",
                     'type' => 'meter_reading',
-                    'at' => $r->recorded_at->toISOString(),
+                    'at' => plant_instant($r->recorded_at)->toISOString(),
                     'title' => "Lectura de medidor: {$r->reading_value} {$unit}",
                     'meta' => [
                         'value' => $r->reading_value,

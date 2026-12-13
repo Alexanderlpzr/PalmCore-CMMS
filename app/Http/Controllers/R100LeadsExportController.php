@@ -24,8 +24,8 @@ class R100LeadsExportController extends Controller
             R100Lead::query()->orderBy('created_at')->each(function (R100Lead $lead) use ($out): void {
                 fputcsv($out, [
                     $lead->email,
-                    $lead->consented_at->timezone(config('app.timezone'))->format('d/m/Y H:i'),
-                    $lead->updated_at->timezone(config('app.timezone'))->format('d/m/Y H:i'),
+                    $lead->consented_at->timezone(plant_timezone())->format('d/m/Y H:i'),
+                    $lead->updated_at->timezone(plant_timezone())->format('d/m/Y H:i'),
                 ], ';');
             });
 

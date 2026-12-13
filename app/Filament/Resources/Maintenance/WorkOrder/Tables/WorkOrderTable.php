@@ -150,7 +150,7 @@ class WorkOrderTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Creada')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -222,7 +222,7 @@ class WorkOrderTable
                 Filter::make('vencidas')
                     ->label('Vencidas')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->whereNotNull('planned_end_at')->where('planned_end_at', '<', now())),
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('planned_end_at')->where('planned_end_at', '<', plant_clock())),
                 SelectFilter::make('work_order_type')
                     ->label('Tipo')
                     ->options(WorkOrderType::options()),

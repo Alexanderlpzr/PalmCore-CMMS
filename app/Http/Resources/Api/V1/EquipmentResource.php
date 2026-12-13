@@ -54,7 +54,7 @@ class EquipmentResource extends JsonResource
             'purchase_price' => $this->purchase_price,
             'replacement_cost' => $this->replacement_cost,
             'currency_code' => $this->currency_code,
-            'last_failure_at' => $this->last_failure_at?->toISOString(),
+            'last_failure_at' => plant_instant($this->last_failure_at)?->toISOString(),
             'retired_at' => $this->retired_at?->toISOString(),
             'retired_reason' => $this->retired_reason,
             'ancestors' => $this->whenLoaded('parent', fn () => $this->buildAncestors()),
@@ -110,7 +110,7 @@ class EquipmentResource extends JsonResource
                 'availability_percentage' => $this->kpi->availability_percentage,
                 'failure_count' => $this->kpi->failure_count,
                 'downtime_hours' => $this->kpi->downtime_hours,
-                'last_failure_at' => $this->kpi->last_failure_at?->toISOString(),
+                'last_failure_at' => plant_instant($this->kpi->last_failure_at)?->toISOString(),
                 'is_stale' => $this->kpi->is_stale,
             ] : null),
             'children' => $this->whenLoaded('children', fn () => $this->children->map(fn ($c) => [
@@ -136,13 +136,13 @@ class EquipmentResource extends JsonResource
                 ] : null,
                 'last_work_order_at' => $c->lastWorkOrder?->created_at?->toISOString(),
                 'next_due_at' => $c->relationLoaded('maintenancePlans')
-                    ? $c->maintenancePlans
+                    ? plant_instant($c->maintenancePlans
                         ->where('is_active', true)
                         ->filter(fn ($p) => $p->schedule?->next_due_at !== null)
                         ->sortBy(fn ($p) => $p->schedule->next_due_at)
                         ->first()
                         ?->schedule
-                        ?->next_due_at
+                        ?->next_due_at)
                         ?->toISOString()
                     : null,
             ])->values()),
@@ -152,7 +152,7 @@ class EquipmentResource extends JsonResource
                 : $this->whenLoaded('maintenancePlans',
                     fn () => $this->maintenancePlans
                         ->where('is_active', true)
-                        ->filter(fn ($p) => $p->schedule?->next_due_at !== null && $p->schedule->next_due_at->isPast())
+                        ->filter(fn ($p) => $p->schedule?->next_due_at !== null && $p->schedule->next_due_at->lt(plant_clock()))
                         ->isNotEmpty(),
                     false
                 ),

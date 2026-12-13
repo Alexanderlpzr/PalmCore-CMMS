@@ -21,7 +21,7 @@ class MeterReadingResource extends JsonResource
             'accumulated_value' => $this->accumulated_value,
             'is_reset' => $this->is_reset,
             'notes' => $this->notes,
-            'recorded_at' => $this->recorded_at?->toISOString(),
+            'recorded_at' => plant_instant($this->recorded_at)?->toISOString(),
             'recorded_by' => $this->whenLoaded('recordedBy', fn () => $this->recordedBy?->name),
         ];
     }

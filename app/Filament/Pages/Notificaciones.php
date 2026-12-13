@@ -139,7 +139,7 @@ class Notificaciones extends Page implements HasTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha del aviso'),
+                PeriodFilter::make('created_at', 'Fecha del aviso', timezone: plant_timezone()),
                 SelectFilter::make('kind')
                     ->label('Tipo')
                     ->options(NotificationKind::options())

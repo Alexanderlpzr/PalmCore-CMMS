@@ -42,12 +42,14 @@ class PermitsRelationManager extends RelationManager
             DateTimePicker::make('valid_from')
                 ->label('Vigente desde')
                 ->required()
-                ->default(now()),
+                ->timezone('UTC')
+                ->default(fn () => plant_clock()),
             DateTimePicker::make('valid_until')
                 ->label('Vigente hasta')
                 ->required()
                 ->after('valid_from')
-                ->default(now()->addHours(8))
+                ->timezone('UTC')
+                ->default(fn () => plant_clock()->addHours(8))
                 ->helperText('Un permiso «del día» no tiene vigencia. La hora importa.'),
             Textarea::make('hazards')
                 ->label('Peligros identificados (ATS)')
@@ -91,7 +93,7 @@ class PermitsRelationManager extends RelationManager
                     ->color(fn (WorkPermitStatus $state): string => $state->color()),
                 TextColumn::make('valid_until')
                     ->label('Vence')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime('d/m/Y H:i', 'UTC')
                     ->color(fn (WorkPermit $record): string => $record->isExpired() ? 'danger' : 'gray'),
                 TextColumn::make('issuedBy.name')
                     ->label('Emitido por'),

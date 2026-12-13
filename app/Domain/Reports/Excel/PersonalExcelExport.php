@@ -165,7 +165,7 @@ class PersonalExcelExport
                 'Título' => $record->title,
                 'Archivo' => $record->file_name,
                 'Vence' => $record->expires_at?->format('Y-m-d'),
-                'Subido' => $record->created_at?->format('Y-m-d'),
+                'Subido' => plant_local($record->created_at)?->format('Y-m-d'),
                 'Notas' => $record->notes,
             ],
         };

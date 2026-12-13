@@ -37,12 +37,12 @@ class CarouselSlidesTable
                     ->boolean(),
                 TextColumn::make('starts_at')
                     ->label('Inicio')
-                    ->dateTime('d/m/Y')
+                    ->dateTime('d/m/Y', 'UTC')
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('ends_at')
                     ->label('Fin')
-                    ->dateTime('d/m/Y')
+                    ->dateTime('d/m/Y', 'UTC')
                     ->sortable()
                     ->toggleable(),
             ])

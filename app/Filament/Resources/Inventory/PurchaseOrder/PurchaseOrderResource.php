@@ -183,7 +183,7 @@ class PurchaseOrderResource extends Resource
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha de la orden'),
+                PeriodFilter::make('created_at', 'Fecha de la orden', timezone: plant_timezone()),
                 Filter::make('abiertas')
                     ->label('Abiertas')
                     ->toggle()

@@ -77,7 +77,7 @@ class MaintenanceComplianceWidget extends BaseWidget
     {
         $open = WorkOrder::query()->where('tenant_id', $tenantId)->open();
         $count = (clone $open)->count();
-        $late = (clone $open)->whereNotNull('planned_end_at')->where('planned_end_at', '<', now())->count();
+        $late = (clone $open)->whereNotNull('planned_end_at')->where('planned_end_at', '<', plant_clock())->count();
 
         return Stat::make('OT abiertas', (string) $count)
             ->description($count === 0 ? 'Nada pendiente' : ($late > 0 ? "{$late} pasadas de su fecha planeada" : 'Ninguna vencida'))

@@ -32,9 +32,9 @@ class MaintenancePlanResource extends JsonResource
                 'name' => $this->responsibleUser->name,
             ] : null),
             'schedule' => $this->whenLoaded('schedule', fn () => $this->schedule ? [
-                'next_due_at' => $this->schedule->next_due_at?->toISOString(),
+                'next_due_at' => plant_instant($this->schedule->next_due_at)?->toISOString(),
                 'next_due_meter' => $this->schedule->next_due_meter,
-                'last_completed_at' => $this->schedule->last_completed_at?->toISOString(),
+                'last_completed_at' => plant_instant($this->schedule->last_completed_at)?->toISOString(),
                 'last_completed_meter' => $this->schedule->last_completed_meter,
                 'times_executed' => $this->schedule->times_executed,
                 'is_overdue' => $this->schedule->isOverdueByTime(),

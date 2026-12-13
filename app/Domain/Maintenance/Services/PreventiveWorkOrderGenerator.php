@@ -107,7 +107,7 @@ class PreventiveWorkOrderGenerator
             return false;
         }
 
-        if ($schedule->next_due_at !== null && $schedule->next_due_at->lte(now()->addDays($leadDays))) {
+        if ($schedule->next_due_at !== null && $schedule->next_due_at->lte(plant_clock()->addDays($leadDays))) {
             return true;
         }
 
@@ -183,7 +183,7 @@ class PreventiveWorkOrderGenerator
         $this->planService->recordExecution(
             plan: $plan,
             workOrder: $workOrder,
-            completedAt: $workOrder->actual_end_at ?? $workOrder->completed_at ?? now(),
+            completedAt: $workOrder->actual_end_at ?? plant_local($workOrder->completed_at) ?? plant_clock(),
             completedMeter: $workOrder->equipment !== null
                 ? $this->meterService->accumulatedReading($workOrder->equipment)
                 : null,

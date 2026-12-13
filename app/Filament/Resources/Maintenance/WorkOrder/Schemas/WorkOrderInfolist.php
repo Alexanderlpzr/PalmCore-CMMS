@@ -38,7 +38,7 @@ class WorkOrderInfolist
                             ->formatStateUsing(fn (WorkOrderStatus $state): string => $state->label()),
                         TextEntry::make('created_at')
                             ->label('Fecha')
-                            ->date('d/m/Y'),
+                            ->date('d/m/Y', plant_timezone()),
                         TextEntry::make('work_order_type')
                             ->label('Tipo')
                             ->badge()

@@ -25,7 +25,7 @@ class EquipmentMeterReadingFactory extends Factory
             'equipment_id' => $equipment->id,
             'reading_value' => $this->faker->randomFloat(1, 100, 10000),
             'reading_unit' => MeterReadingUnit::Hours->value,
-            'recorded_at' => now(),
+            'recorded_at' => plant_clock(),
             'recorded_by' => $user->id,
             'notes' => $this->faker->optional()->sentence(),
         ];

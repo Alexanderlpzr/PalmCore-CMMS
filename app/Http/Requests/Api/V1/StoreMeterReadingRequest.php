@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Domain\Maintenance\Enums\MeterReadingUnit;
+use App\Http\Requests\Concerns\ReadsPlantClock;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreMeterReadingRequest extends FormRequest
 {
+    use ReadsPlantClock;
+
     public function authorize(): bool
     {
         return true;
@@ -33,5 +36,11 @@ class StoreMeterReadingRequest extends FormRequest
             'reading_value.required' => 'Ingresa la lectura del horómetro.',
             'reading_value.min' => 'Una lectura de horómetro no puede ser negativa.',
         ];
+    }
+
+    /** @return list<string> */
+    protected function plantClockFields(): array
+    {
+        return ['recorded_at'];
     }
 }

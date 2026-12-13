@@ -205,7 +205,7 @@ class SstFindingResource extends Resource
                     TextEntry::make('createdBy.name')->label('Lo reportó')->placeholder('—'),
                     TextEntry::make('executed_on')->label('Fecha de corrección')->date('d/m/Y')->placeholder('—'),
                     TextEntry::make('verified_at')->label('Verificado')
-                        ->formatStateUsing(fn (SstFinding $record): string => $record->verified_at->format('d/m/Y').($record->verifiedBy ? ' · '.$record->verifiedBy->name : ''))
+                        ->formatStateUsing(fn (SstFinding $record): string => plant_local($record->verified_at)->format('d/m/Y').($record->verifiedBy ? ' · '.$record->verifiedBy->name : ''))
                         ->placeholder('—'),
                     TextEntry::make('location')->label('Ubicación')->state(fn (SstFinding $record): string => $record->locationLabel())->columnSpan(2),
                     TextEntry::make('description')->label('Descripción')->placeholder('Sin descripción: ver la foto')->columnSpanFull(),

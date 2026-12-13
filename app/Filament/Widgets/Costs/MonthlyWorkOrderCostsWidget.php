@@ -49,7 +49,7 @@ class MonthlyWorkOrderCostsWidget extends BaseWidget
                     ->placeholder('—'),
                 TextColumn::make('completed_at')
                     ->label('Completada')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable(),
                 TextColumn::make('actual_cost_labor')
                     ->label('Mano de obra')

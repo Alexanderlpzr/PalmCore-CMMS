@@ -34,9 +34,11 @@ class TimeLogsRelationManager extends RelationManager
             DateTimePicker::make('started_at')
                 ->label('Inicio')
                 ->required()
-                ->default(now()),
+                ->timezone('UTC')
+                ->default(fn () => plant_clock()),
             DateTimePicker::make('ended_at')
                 ->label('Fin')
+                ->timezone('UTC')
                 ->nullable()
                 ->helperText('Dejar vacío si la sesión sigue abierta.'),
             Select::make('activity_type')
@@ -61,11 +63,11 @@ class TimeLogsRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('started_at')
                     ->label('Inicio')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime('d/m/Y H:i', 'UTC')
                     ->sortable(),
                 TextColumn::make('ended_at')
                     ->label('Fin')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime('d/m/Y H:i', 'UTC')
                     ->placeholder('En curso…'),
                 TextColumn::make('hours')
                     ->label('Horas')

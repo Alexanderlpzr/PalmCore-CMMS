@@ -36,7 +36,7 @@ class ReliabilityExcelExport
             'Fallas' => $kpi->failure_count,
             'Horas Parada' => $kpi->downtime_hours !== null ? round((float) $kpi->downtime_hours, 2) : null,
             'Últ. Falla' => $kpi->last_failure_at?->format('Y-m-d H:i'),
-            'Calculado' => $kpi->last_calculated_at?->format('Y-m-d H:i'),
+            'Calculado' => plant_local($kpi->last_calculated_at)?->format('Y-m-d H:i'),
             'Vencido' => $kpi->is_stale ? 'Sí' : 'No',
         ];
     }

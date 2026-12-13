@@ -64,7 +64,7 @@ class IssueReportTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha del reporte'),
+                PeriodFilter::make('created_at', 'Fecha del reporte', timezone: plant_timezone()),
                 SelectFilter::make('severity')
                     ->label('Criticidad')
                     ->options(IssueSeverity::options()),

@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Domain\Assets\Enums\StoppageCategory;
+use App\Http\Requests\Concerns\ReadsPlantClock;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreDowntimeEventRequest extends FormRequest
 {
+    use ReadsPlantClock;
+
     public function authorize(): bool
     {
         return true;
@@ -42,5 +45,11 @@ class StoreDowntimeEventRequest extends FormRequest
             'stoppage_category.required' => 'Un paro debe clasificarse (Tipo I).',
             'ended_at.after_or_equal' => 'Un paro no puede terminar antes de haber empezado.',
         ];
+    }
+
+    /** @return list<string> */
+    protected function plantClockFields(): array
+    {
+        return ['started_at', 'ended_at'];
     }
 }

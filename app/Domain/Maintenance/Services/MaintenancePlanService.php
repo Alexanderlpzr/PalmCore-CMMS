@@ -256,7 +256,7 @@ class MaintenancePlanService
             return null;
         }
 
-        return $frequency->addTo(now());
+        return $frequency->addTo(plant_clock());
     }
 
     /**
@@ -287,7 +287,7 @@ class MaintenancePlanService
 
                 // If still in the past, advance until it reaches the future, counting skipped cycles
                 $skipped = 0;
-                while ($nextDueAt->isPast()) {
+                while ($nextDueAt->lt(plant_clock())) {
                     $nextDueAt = $frequency->addTo($nextDueAt);
                     $skipped++;
                 }
@@ -328,7 +328,7 @@ class MaintenancePlanService
             $graceDays = $plan->grace_period_days ?? 0;
             $overdueDate = $schedule->next_due_at->addDays($graceDays);
 
-            if ($overdueDate->isPast()) {
+            if ($overdueDate->lt(plant_clock())) {
                 return true;
             }
         }

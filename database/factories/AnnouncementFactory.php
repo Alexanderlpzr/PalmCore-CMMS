@@ -24,7 +24,7 @@ class AnnouncementFactory extends Factory
             'is_active' => true,
             'is_pinned' => false,
             'sort_order' => fake()->numberBetween(0, 10),
-            'published_at' => now(),
+            'published_at' => plant_clock(),
             'expires_at' => null,
         ];
     }
@@ -46,6 +46,6 @@ class AnnouncementFactory extends Factory
 
     public function future(): static
     {
-        return $this->state(['published_at' => now()->addDays(7)]);
+        return $this->state(['published_at' => plant_clock()->addDays(7)]);
     }
 }

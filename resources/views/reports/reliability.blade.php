@@ -127,7 +127,7 @@
                 <td>{{ $kpi->failure_count ?? 0 }}</td>
                 <td>{{ $kpi->downtime_hours ? number_format($kpi->downtime_hours, 1, ',', '.') : '—' }}</td>
                 <td>{{ $kpi->equipment?->last_failure_at?->format('d/m/Y') ?? '—' }}</td>
-                <td>{{ $kpi->last_calculated_at?->format('d/m/Y') ?? '—' }}</td>
+                <td>{{ plant_local($kpi->last_calculated_at)?->format('d/m/Y') ?? '—' }}</td>
             </tr>
             @endforeach
         </tbody>

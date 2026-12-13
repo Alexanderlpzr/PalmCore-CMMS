@@ -47,8 +47,8 @@ class DowntimeEventResource extends JsonResource
                 'name' => $this->confirmedBy->name,
             ] : null),
 
-            'started_at' => $this->started_at?->toISOString(),
-            'ended_at' => $this->ended_at?->toISOString(),
+            'started_at' => plant_instant($this->started_at)?->toISOString(),
+            'ended_at' => plant_instant($this->ended_at)?->toISOString(),
             'is_ongoing' => $this->isOngoing(),
             'duration_minutes' => $this->elapsedMinutes(),
             'created_at' => $this->created_at->toISOString(),

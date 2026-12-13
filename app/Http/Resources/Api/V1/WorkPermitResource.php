@@ -22,8 +22,8 @@ class WorkPermitResource extends JsonResource
             'hazards' => $this->hazards,
             'controls' => $this->controls,
             'isolation_points' => $this->isolation_points ?? [],
-            'valid_from' => $this->valid_from->toISOString(),
-            'valid_until' => $this->valid_until->toISOString(),
+            'valid_from' => plant_instant($this->valid_from)?->toISOString(),
+            'valid_until' => plant_instant($this->valid_until)?->toISOString(),
             'is_expired' => $this->isExpired(),
             // Lo único que le importa al técnico parado frente a la máquina:
             // ¿este papel me autoriza a trabajar ahora mismo?

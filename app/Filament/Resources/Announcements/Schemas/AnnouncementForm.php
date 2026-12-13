@@ -69,11 +69,13 @@ class AnnouncementForm
                             ->default(0)
                             ->minValue(0),
                         DateTimePicker::make('published_at')
+                            ->timezone('UTC')
                             ->label('Fecha de publicación')
                             ->required()
-                            ->default(now())
+                            ->default(fn () => plant_clock())
                             ->seconds(false),
                         DateTimePicker::make('expires_at')
+                            ->timezone('UTC')
                             ->label('Fecha de expiración')
                             ->nullable()
                             ->seconds(false)

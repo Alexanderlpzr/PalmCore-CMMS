@@ -149,7 +149,7 @@
                 <td>
                     <div class="kpi-box">
                         <div class="kpi-value" style="font-size:12px;">
-                            {{ $equipment->kpi->last_calculated_at?->format('d/m/Y') ?? '—' }}
+                            {{ plant_local($equipment->kpi->last_calculated_at)?->format('d/m/Y') ?? '—' }}
                         </div>
                         <div class="kpi-label">Última actualización</div>
                     </div>

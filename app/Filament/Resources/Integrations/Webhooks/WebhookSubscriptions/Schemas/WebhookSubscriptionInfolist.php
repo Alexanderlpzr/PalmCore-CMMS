@@ -59,7 +59,7 @@ class WebhookSubscriptionInfolist
                             // formatStateUsing would pass the Collection through Livewire serialization,
                             // causing Alpine.js to call .includes() on null → 58 JS errors per load.
                             ->getStateUsing(fn ($record): string => $record->recentLogs
-                                ->map(fn ($log) => "[{$log->delivered_at?->format('d/m H:i')}] {$log->event_name} — HTTP {$log->http_status} ({$log->status}) {$log->duration_ms}ms")
+                                ->map(fn ($log) => '['.plant_local($log->delivered_at)?->format('d/m H:i')."] {$log->event_name} — HTTP {$log->http_status} ({$log->status}) {$log->duration_ms}ms")
                                 ->implode("\n")
                             )
                             ->placeholder('Sin registros')

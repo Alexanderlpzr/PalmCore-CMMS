@@ -214,7 +214,7 @@ class EquipmentInfolist
 
                         TextEntry::make('kpi.last_failure_at')
                             ->label('Última falla')
-                            ->dateTime('d/m/Y H:i')
+                            ->dateTime('d/m/Y H:i', 'UTC')
                             ->placeholder('—'),
 
                         TextEntry::make('kpi.last_calculated_at')

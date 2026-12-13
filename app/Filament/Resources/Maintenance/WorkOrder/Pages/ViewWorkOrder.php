@@ -82,7 +82,7 @@ class ViewWorkOrder extends ViewRecord
                         ->helperText('El día en que realmente se hizo el trabajo.')
                         ->native(false)
                         ->displayFormat('d/m/Y')
-                        ->default(fn () => now()),
+                        ->default(fn () => plant_today()),
                     // Cierra el registro fotográfico que abrieron las fotos del «antes»
                     // al crear la OT: cómo quedó el equipo después del trabajo.
                     FileUpload::make('after_photos')

@@ -130,7 +130,7 @@ class InventoryCountResource extends Resource
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha de apertura'),
+                PeriodFilter::make('created_at', 'Fecha de apertura', timezone: plant_timezone()),
                 SelectFilter::make('status')->label('Estado')->options(InventoryCountStatus::options()),
             ])
             ->recordActions([ViewAction::make()])

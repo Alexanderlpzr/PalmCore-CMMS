@@ -79,7 +79,7 @@ class WorkPermit extends Model
      */
     public function authorizesWorkAt(?CarbonInterface $moment = null): bool
     {
-        $moment ??= now();
+        $moment ??= plant_clock();
 
         return $this->status->authorizesWork()
             && $this->valid_from->lessThanOrEqualTo($moment)
@@ -88,7 +88,7 @@ class WorkPermit extends Model
 
     public function isExpired(): bool
     {
-        return $this->valid_until->isPast();
+        return $this->valid_until->lt(plant_clock());
     }
 
     // ── Casts ─────────────────────────────────────────────────────────────────

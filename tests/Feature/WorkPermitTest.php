@@ -53,8 +53,8 @@ function issuePermit(WorkOrder $workOrder, WorkPermitType $type, array $override
     return test()->permits->issue($workOrder, $type, [
         'hazards' => 'Chispa sobre material combustible.',
         'controls' => 'Vigía de fuego y extintor en sitio.',
-        'valid_from' => now()->subMinutes(10),
-        'valid_until' => now()->addHours(8),
+        'valid_from' => plant_clock()->subMinutes(10),
+        'valid_until' => plant_clock()->addHours(8),
         'isolation_points' => $type->requiresIsolation() ? ['Breaker CCM-04 con candado'] : null,
         ...$overrides,
     ], test()->hse);
@@ -86,8 +86,8 @@ it('refuses to start on an expired permit', function (): void {
     $workOrder = workOrderRequiring([WorkPermitType::HotWork]);
 
     $permit = issuePermit($workOrder, WorkPermitType::HotWork, [
-        'valid_from' => now()->subHours(10),
-        'valid_until' => now()->addMinutes(5),
+        'valid_from' => plant_clock()->subHours(10),
+        'valid_until' => plant_clock()->addMinutes(5),
     ]);
 
     $this->permits->accept($permit, $this->technician);
@@ -144,8 +144,8 @@ it('does not let the issuer sign his own permit as the executor', function (): v
 
 it('refuses to sign a permit that already expired', function (): void {
     $permit = issuePermit(workOrderRequiring([WorkPermitType::HotWork]), WorkPermitType::HotWork, [
-        'valid_from' => now()->subDays(2),
-        'valid_until' => now()->subDay(),
+        'valid_from' => plant_clock()->subDays(2),
+        'valid_until' => plant_clock()->subDay(),
     ]);
 
     $this->permits->accept($permit, $this->technician);
@@ -158,8 +158,8 @@ it('refuses a confined space permit with no isolation points', function (): void
     $this->permits->issue(workOrderRequiring([WorkPermitType::ConfinedSpace]), WorkPermitType::ConfinedSpace, [
         'hazards' => 'Atmósfera deficiente de oxígeno.',
         'controls' => 'Vigía externo.',
-        'valid_from' => now(),
-        'valid_until' => now()->addHours(4),
+        'valid_from' => plant_clock(),
+        'valid_until' => plant_clock()->addHours(4),
         'isolation_points' => [],
     ], $this->hse);
 })->throws(BusinessRuleException::class, 'puntos de aislamiento');

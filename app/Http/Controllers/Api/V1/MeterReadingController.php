@@ -110,7 +110,7 @@ class MeterReadingController extends Controller
                 'plan_number' => $plan->plan_number,
                 'name' => $plan->name,
                 'next_due_meter' => $plan->schedule?->next_due_meter,
-                'next_due_at' => $plan->schedule?->next_due_at?->toISOString(),
+                'next_due_at' => plant_instant($plan->schedule?->next_due_at)?->toISOString(),
                 'days_until_due' => $this->service->daysUntilDue($equipment, $plan),
             ])->values(),
             'meta' => [

@@ -85,7 +85,7 @@ class TenantHealthService
             'overdue_work_orders' => WorkOrder::withoutGlobalScopes()
                 ->where('tenant_id', $tenant->id)
                 ->whereNotNull('planned_end_at')
-                ->where('planned_end_at', '<', now())
+                ->where('planned_end_at', '<', plant_clock())
                 ->whereNotIn('status', [
                     WorkOrderStatus::Completed->value,
                     WorkOrderStatus::Verified->value,

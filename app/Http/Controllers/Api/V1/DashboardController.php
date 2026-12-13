@@ -131,7 +131,7 @@ class DashboardController extends Controller
                 ->where('maintenance_plans.is_active', true)
                 ->join('maintenance_schedules', 'maintenance_plans.id', '=', 'maintenance_schedules.maintenance_plan_id')
                 ->whereNotNull('maintenance_schedules.next_due_at')
-                ->where('maintenance_schedules.next_due_at', '<=', now()->addDays(14))
+                ->where('maintenance_schedules.next_due_at', '<=', plant_clock()->addDays(14))
                 ->with('equipment:id,code,name')
                 ->select('maintenance_plans.*', 'maintenance_schedules.next_due_at', 'maintenance_schedules.next_due_meter')
                 ->orderBy('maintenance_schedules.next_due_at')
@@ -141,8 +141,8 @@ class DashboardController extends Controller
                     'id' => $p->id,
                     'plan_number' => $p->plan_number,
                     'name' => $p->name,
-                    'next_due_at' => $p->next_due_at?->toISOString(),
-                    'is_overdue' => $p->next_due_at?->isPast() ?? false,
+                    'next_due_at' => plant_instant($p->next_due_at)?->toISOString(),
+                    'is_overdue' => $p->next_due_at?->lt(plant_clock()) ?? false,
                     'equipment_code' => $p->equipment?->code,
                     'equipment_name' => $p->equipment?->name,
                 ]);

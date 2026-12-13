@@ -103,6 +103,7 @@ class ViewMaintenancePlan extends ViewRecord
         if ($plan->trigger_source->requiresTimeFrequency()) {
             $fields[] = DateTimePicker::make('first_due_at')
                 ->label('Primer vencimiento (fecha)')
+                ->timezone('UTC')
                 ->displayFormat('d/m/Y H:i')
                 ->required();
         }

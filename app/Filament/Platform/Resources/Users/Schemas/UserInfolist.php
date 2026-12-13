@@ -64,7 +64,7 @@ final class UserInfolist
                         ->state(fn (User $record): int => $record->passkeys()->count()),
                     TextEntry::make('created_at')
                         ->label('Cuenta creada')
-                        ->date('d/m/Y'),
+                        ->date('d/m/Y', plant_timezone()),
                 ]),
         ]);
     }

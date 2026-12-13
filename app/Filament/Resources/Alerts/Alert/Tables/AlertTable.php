@@ -73,7 +73,7 @@ class AlertTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha de la alerta'),
+                PeriodFilter::make('created_at', 'Fecha de la alerta', timezone: plant_timezone()),
                 SelectFilter::make('severity')
                     ->label('Criticidad')
                     ->options(AlertSeverity::options())

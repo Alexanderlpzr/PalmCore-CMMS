@@ -8,7 +8,7 @@
                 No se están guardando copias de la base de datos. Si el servidor se pierde, se pierde
                 todo lo que no hayas respaldado a mano.
                 @if ($changedBy && $changedBy['user'])
-                    Lo desactivó {{ $changedBy['user'] }} el {{ $changedBy['at']->format('d/m/Y H:i') }}.
+                    Lo desactivó {{ $changedBy['user'] }} el {{ plant_local($changedBy['at'])->format('d/m/Y H:i') }}.
                 @endif
             </p>
         </div>
@@ -68,7 +68,7 @@
                 {{ $latest['age_hours'] < 1 ? 'hace menos de una hora' : 'hace ' . $latest['age_hours'] . ' h' }}
             </p>
             <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {{ $latest['created_at']->format('d/m/Y H:i') }} · {{ $latest['size_mb'] }} MB · disco «{{ $disk }}»
+                {{ plant_local($latest['created_at'])->format('d/m/Y H:i') }} · {{ $latest['size_mb'] }} MB · disco «{{ $disk }}»
             </p>
             @if ($automaticEnabled && $latest['age_hours'] > 36)
                 <p class="mt-2 text-sm font-medium text-red-700 dark:text-red-400">
@@ -92,7 +92,7 @@
                     @foreach ($backups as $backup)
                         <tr class="border-b border-gray-100 last:border-0 dark:border-gray-800">
                             <td class="p-3 font-mono text-xs text-gray-900 dark:text-white">{{ $backup['name'] }}</td>
-                            <td class="p-3 text-gray-700 dark:text-gray-300">{{ $backup['created_at']->format('d/m/Y H:i') }}</td>
+                            <td class="p-3 text-gray-700 dark:text-gray-300">{{ plant_local($backup['created_at'])->format('d/m/Y H:i') }}</td>
                             <td class="p-3 text-right text-gray-700 dark:text-gray-300">{{ $backup['size_mb'] }} MB</td>
                             <td class="p-3 text-right text-gray-500 dark:text-gray-400">{{ $backup['age_hours'] }} h</td>
                             <td class="p-3">

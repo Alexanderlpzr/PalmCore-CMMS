@@ -52,7 +52,7 @@ class WebhookSubscriptionsTable
 
                 TextColumn::make('created_at')
                     ->label('Creado')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

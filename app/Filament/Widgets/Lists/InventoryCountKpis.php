@@ -75,7 +75,7 @@ class InventoryCountKpis extends ListKpis
             [
                 'label' => 'Último conteo',
                 'value' => $last ? ($lastValue < 0 ? '−' : '').'$ '.number_format(abs($lastValue), 0, ',', '.') : '—',
-                'detail' => $last ? $last->count_number.' · '.$last->applied_at?->format('d/m/Y').' · sobrantes menos faltantes' : 'Todavía no se ha aplicado ninguno',
+                'detail' => $last ? $last->count_number.' · '.plant_local($last->applied_at)?->format('d/m/Y').' · sobrantes menos faltantes' : 'Todavía no se ha aplicado ninguno',
                 'icon' => 'heroicon-o-scale',
                 'tone' => $last && $lastValue < 0 ? 'danger' : 'neutral',
             ],

@@ -236,7 +236,7 @@
         @foreach($workOrder->comments->where('is_internal', false) as $comment)
         <div style="border-left:3px solid #2563eb; padding:4px 8px; margin-bottom:6px; background:#f8fafc;">
             <div style="font-size:8px; color:#64748b;">
-                {{ $comment->user?->name ?? '—' }} — {{ $comment->created_at->format('d/m/Y H:i') }}
+                {{ $comment->user?->name ?? '—' }} — {{ plant_local($comment->created_at)->format('d/m/Y H:i') }}
             </div>
             <div style="font-size:9px; margin-top:2px;">{{ $comment->body }}</div>
         </div>
@@ -263,7 +263,7 @@
                             @if($sig->user?->email)
                                 <div style="font-size:7px; color:#94a3b8;">{{ $sig->user->email }}</div>
                             @endif
-                            <div style="font-size:7px; color:#64748b; margin-top:2px;">{{ $sig->signature_type->label() }} · {{ $sig->signed_at?->format('d/m/Y H:i') }}</div>
+                            <div style="font-size:7px; color:#64748b; margin-top:2px;">{{ $sig->signature_type->label() }} · {{ plant_local($sig->signed_at)?->format('d/m/Y H:i') }}</div>
                             @if($signatureLocations[$sig->id] ?? null)
                                 @php($loc = $signatureLocations[$sig->id])
                                 <div style="font-size:7px; color:#94a3b8;">Ubicación: {{ number_format($loc->latitude, 4) }}, {{ number_format($loc->longitude, 4) }} (±{{ round($loc->accuracy) }} m)</div>

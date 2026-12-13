@@ -141,7 +141,7 @@ class DocumentsRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Fecha carga')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

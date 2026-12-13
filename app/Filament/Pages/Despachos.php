@@ -147,7 +147,7 @@ class Despachos extends Page implements HasTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha del pedido'),
+                PeriodFilter::make('created_at', 'Fecha del pedido', timezone: plant_timezone()),
                 SelectFilter::make('warehouse_id')
                     ->label('Almacén')
                     ->relationship('warehouse', 'name'),

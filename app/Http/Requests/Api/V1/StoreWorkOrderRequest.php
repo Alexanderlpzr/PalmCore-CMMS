@@ -4,12 +4,15 @@ namespace App\Http\Requests\Api\V1;
 
 use App\Domain\Maintenance\Enums\WorkOrderPriority;
 use App\Domain\Maintenance\Enums\WorkOrderType;
+use App\Http\Requests\Concerns\ReadsPlantClock;
 use App\Infrastructure\Tenancy\CurrentTenant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreWorkOrderRequest extends FormRequest
 {
+    use ReadsPlantClock;
+
     public function authorize(): bool
     {
         return true;
@@ -76,5 +79,11 @@ class StoreWorkOrderRequest extends FormRequest
             'description.required' => 'Debes describir el trabajo a realizar.',
             'planned_end_at.after_or_equal' => 'La fecha de fin planificada no puede ser anterior al inicio.',
         ];
+    }
+
+    /** @return list<string> */
+    protected function plantClockFields(): array
+    {
+        return ['planned_start_at', 'planned_end_at'];
     }
 }

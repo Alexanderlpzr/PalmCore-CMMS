@@ -52,7 +52,7 @@ class HomeController extends Controller
             $overdueWOs = WorkOrder::where('tenant_id', $tenantId)
                 ->whereIn('status', ['draft', 'planned', 'in_progress', 'on_hold'])
                 ->whereNotNull('planned_end_at')
-                ->where('planned_end_at', '<', now())
+                ->where('planned_end_at', '<', plant_clock())
                 ->count();
 
             $pendingRequests = MaintenanceRequest::where('tenant_id', $tenantId)
@@ -63,7 +63,7 @@ class HomeController extends Controller
                 ->where('maintenance_plans.is_active', true)
                 ->join('maintenance_schedules', 'maintenance_plans.id', '=', 'maintenance_schedules.maintenance_plan_id')
                 ->whereNotNull('maintenance_schedules.next_due_at')
-                ->where('maintenance_schedules.next_due_at', '<=', now()->addDays(7))
+                ->where('maintenance_schedules.next_due_at', '<=', plant_clock()->addDays(7))
                 ->count();
 
             $stoppedEquipment = WorkOrder::where('tenant_id', $tenantId)
@@ -138,7 +138,7 @@ class HomeController extends Controller
                     'button_url' => $a->button_url,
                     'is_pinned' => $a->is_pinned,
                     'author_name' => $a->author?->name,
-                    'published_at' => $a->published_at?->toISOString(),
+                    'published_at' => plant_instant($a->published_at)?->toISOString(),
                 ]);
         });
 

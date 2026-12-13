@@ -70,7 +70,7 @@ class ExecutiveDashboardService
         $overduePreventives = WorkOrder::where('tenant_id', $tenantId)
             ->where('work_order_type', 'preventive')
             ->whereIn('status', ['draft', 'planned'])
-            ->where('planned_end_at', '<', now())
+            ->where('planned_end_at', '<', plant_clock())
             ->count();
 
         $monthlyCost = WorkOrder::where('tenant_id', $tenantId)

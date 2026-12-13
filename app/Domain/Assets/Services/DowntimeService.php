@@ -86,7 +86,7 @@ class DowntimeService
             );
         }
 
-        $endedAt = $endedAt ? Carbon::parse($endedAt) : now();
+        $endedAt = $endedAt ? Carbon::parse($endedAt) : plant_clock();
 
         if ($endedAt->lt($event->started_at)) {
             throw new BusinessRuleException(
@@ -534,7 +534,7 @@ class DowntimeService
         if ($event->isSignedByProduction()) {
             throw new BusinessRuleException(
                 'Este paro ya fue firmado por producción el '
-                    .$event->confirmed_at->format('d/m/Y H:i').'.',
+                    .plant_local($event->confirmed_at)->format('d/m/Y H:i').'.',
                 detail: "downtime_event:{$event->id}",
             );
         }
@@ -606,7 +606,7 @@ class DowntimeService
             'plant_id' => $plantId,
             'equipment_id' => $equipment?->id,
             'section' => $section?->value,
-            'started_at' => isset($data['started_at']) ? Carbon::parse($data['started_at']) : now(),
+            'started_at' => isset($data['started_at']) ? Carbon::parse($data['started_at']) : plant_clock(),
             'cause_type' => $category->isPlanned()
                 ? EquipmentDowntimeCauseType::Preventive->value
                 : $this->causeTypeFor($category),

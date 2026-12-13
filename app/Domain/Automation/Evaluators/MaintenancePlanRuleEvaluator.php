@@ -34,7 +34,7 @@ class MaintenancePlanRuleEvaluator
         $schedules = MaintenanceSchedule::withoutGlobalScopes()
             ->where('tenant_id', $rule->tenant_id)
             ->whereNotNull('next_due_at')
-            ->where('next_due_at', '<', now())
+            ->where('next_due_at', '<', plant_clock())
             ->whereHas('plan', fn ($q) => $q
                 ->withoutGlobalScopes()
                 ->where('is_active', true)
@@ -69,7 +69,7 @@ class MaintenancePlanRuleEvaluator
         ])->first();
 
         if ($existing !== null) {
-            $cycleReset = $schedule->last_completed_at;
+            $cycleReset = plant_instant($schedule->last_completed_at);
 
             // Plan was resolved after we last acted → new overdue cycle, reset execution
             if ($cycleReset !== null && $existing->executed_at->lt($cycleReset)) {
@@ -140,7 +140,7 @@ class MaintenancePlanRuleEvaluator
         $schedules = MaintenanceSchedule::withoutGlobalScopes()
             ->where('tenant_id', $rule->tenant_id)
             ->whereNotNull('next_due_at')
-            ->whereBetween('next_due_at', [now(), now()->addDays($daysAhead)])
+            ->whereBetween('next_due_at', [plant_clock(), plant_clock()->addDays($daysAhead)])
             ->whereHas('plan', fn ($q) => $q
                 ->withoutGlobalScopes()
                 ->where('is_active', true)

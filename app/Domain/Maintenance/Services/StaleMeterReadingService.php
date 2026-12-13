@@ -84,13 +84,13 @@ class StaleMeterReadingService
                 : null;
 
             // Sin ninguna lectura, el plan lleva sin proyectarse desde que nació.
-            $since = $lastReadingAt ?? $equipmentPlans->min('created_at');
+            $since = $lastReadingAt ?? plant_local($equipmentPlans->min('created_at'));
 
             if ($since === null) {
                 continue;
             }
 
-            $days = (int) floor(Carbon::parse($since)->diffInDays(now()));
+            $days = (int) floor(Carbon::parse($since)->diffInDays(plant_clock()));
 
             if ($days < $threshold) {
                 continue;

@@ -75,7 +75,7 @@ class MaintenanceRequestTable
             // El período a la vista, encima de la tabla, como en talento humano.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filters([
-                PeriodFilter::make('created_at', 'Fecha de solicitud'),
+                PeriodFilter::make('created_at', 'Fecha de solicitud', timezone: plant_timezone()),
                 // Los de las tarjetas de arriba.
                 Filter::make('por_revisar')
                     ->label('Por revisar')

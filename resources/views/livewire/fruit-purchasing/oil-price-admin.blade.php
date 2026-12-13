@@ -28,7 +28,7 @@
             <p class="mt-1 text-lg text-white/80">por tonelada de aceite</p>
             <p class="mt-4 text-base text-white/70">
                 @if ($current['updatedAt'])
-                    Publicado el {{ $current['updatedAt']->timezone(config('app.timezone'))->format('d/m/Y \a \l\a\s g:i a') }}@if ($current['updatedBy']) por {{ $current['updatedBy'] }}@endif.
+                    Publicado el {{ $current['updatedAt']->timezone(plant_timezone())->format('d/m/Y \a \l\a\s g:i a') }}@if ($current['updatedBy']) por {{ $current['updatedBy'] }}@endif.
                 @else
                     Viene de la configuración del servidor; todavía nadie lo ha publicado aquí.
                 @endif
@@ -124,7 +124,7 @@
                     <li wire:key="lead-{{ $lead->id }}" class="flex items-center justify-between gap-3 py-2">
                         <div class="min-w-0">
                             <p class="truncate text-lg font-semibold text-gray-900">{{ $lead->email }}</p>
-                            <p class="text-sm text-gray-500">Autorizó el {{ $lead->consented_at->timezone(config('app.timezone'))->format('d/m/Y') }}</p>
+                            <p class="text-sm text-gray-500">Autorizó el {{ $lead->consented_at->timezone(plant_timezone())->format('d/m/Y') }}</p>
                         </div>
                         <button type="button" wire:click="deleteLead({{ $lead->id }})" wire:confirm="¿Borrar {{ $lead->email }} de la lista?"
                                 class="shrink-0 rounded-lg px-3 py-1 text-base font-semibold text-red-700 hover:bg-red-50">Borrar</button>

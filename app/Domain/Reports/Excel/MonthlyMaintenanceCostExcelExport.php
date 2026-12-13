@@ -27,7 +27,7 @@ class MonthlyMaintenanceCostExcelExport
             'Tipo' => $wo->work_order_type?->label(),
             'Equipo' => $wo->equipment?->name,
             'Sección' => $wo->area?->name,
-            'Completada' => $wo->completed_at?->format('Y-m-d'),
+            'Completada' => plant_local($wo->completed_at)?->format('Y-m-d'),
             'Mano de Obra' => self::amount($wo->actual_cost_labor),
             'Repuestos' => self::amount($wo->actual_cost_parts),
             'Consumibles' => self::amount($wo->actual_cost_consumables),

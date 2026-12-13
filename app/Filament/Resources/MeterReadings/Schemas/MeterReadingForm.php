@@ -52,8 +52,9 @@ class MeterReadingForm
                 ->required(),
             DateTimePicker::make('recorded_at')
                 ->label('Momento de la lectura')
+                ->timezone('UTC')
                 ->seconds(false)
-                ->default(now()),
+                ->default(fn () => plant_clock()),
             Textarea::make('notes')
                 ->label('Notas')
                 ->rows(2),

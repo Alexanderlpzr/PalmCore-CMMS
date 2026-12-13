@@ -266,7 +266,7 @@ class FeedController extends Controller
             ->limit(self::SOURCE_LIMIT)
             ->get()
             ->map(function ($row) {
-                $completedAt = Carbon::parse($row->last_completed_at);
+                $completedAt = plant_instant(Carbon::parse($row->last_completed_at));
 
                 return [
                     'id' => "maint_{$row->schedule_id}",

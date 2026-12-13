@@ -424,7 +424,7 @@ class ComponentsRelationManager extends RelationManager
                 $dueAt = $plan->schedule?->next_due_at;
 
                 return $dueAt !== null
-                    ? ['label' => "{$plan->name}: ".$dueAt->diffForHumans(), 'sort' => $dueAt->timestamp]
+                    ? ['label' => "{$plan->name}: ".plant_instant($dueAt)->diffForHumans(), 'sort' => $dueAt->timestamp]
                     : null;
             })
             ->filter()

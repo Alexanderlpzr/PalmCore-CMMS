@@ -67,7 +67,7 @@ class TenantsRelationManager extends RelationManager
                 TextColumn::make('joined_at')
                     ->label('Desde')
                     ->state(fn (Tenant $record): mixed => $record->pivot?->joined_at)
-                    ->date('d/m/Y'),
+                    ->date('d/m/Y', plant_timezone()),
             ])
             ->headerActions([
                 $this->addToTenantAction(),

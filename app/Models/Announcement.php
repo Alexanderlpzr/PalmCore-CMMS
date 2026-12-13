@@ -51,8 +51,8 @@ class Announcement extends BaseModel
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_active', true)
-            ->where('published_at', '<=', now())
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()));
+            ->where('published_at', '<=', plant_clock())
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', plant_clock()));
     }
 
     public function imageUrl(): ?string

@@ -497,7 +497,7 @@ class TeaCalculator extends Component
         if ($this->result->tripValue !== null) {
             $priceLine = 'Precio del aceite usado: $ '.number_format($this->number($this->oilPricePerTon), 0, ',', '.').' la tonelada';
             if ($this->usesPublishedPrice) {
-                $priceLine .= ' (publicado por la extractora el '.$this->oilPrice['updatedAt']->timezone(config('app.timezone'))->format('d/m/Y').')';
+                $priceLine .= ' (publicado por la extractora el '.$this->oilPrice['updatedAt']->timezone(plant_timezone())->format('d/m/Y').')';
             }
 
             $lines[] = $priceLine;

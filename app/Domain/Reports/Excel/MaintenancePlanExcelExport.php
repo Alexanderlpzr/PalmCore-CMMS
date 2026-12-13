@@ -35,7 +35,7 @@ class MaintenancePlanExcelExport
             'Duración Est. (min)' => $plan->estimated_duration_minutes,
             'N° Tareas' => $plan->tasks->count(),
             'Activo' => $plan->is_active ? 'Sí' : 'No',
-            'Últ. Generación' => $plan->last_generated_at?->format('Y-m-d H:i'),
+            'Últ. Generación' => plant_local($plan->last_generated_at)?->format('Y-m-d H:i'),
         ];
     }
 

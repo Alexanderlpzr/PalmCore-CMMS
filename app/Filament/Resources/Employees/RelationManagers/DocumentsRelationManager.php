@@ -133,7 +133,7 @@ class DocumentsRelationManager extends RelationManager
                     ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Fecha')
-                    ->date('d/m/Y')
+                    ->date('d/m/Y', plant_timezone())
                     ->sortable(),
             ])
             ->filters([

@@ -78,7 +78,7 @@ class ParadasPdfService
     /** Las horas que duró un paro; los que siguen abiertos cuentan hasta ahora. */
     private function horas(EquipmentDowntimeEvent $paro): float
     {
-        return round($paro->started_at->diffInMinutes($paro->ended_at ?? now()) / 60, 2);
+        return round($paro->started_at->diffInMinutes($paro->ended_at ?? plant_clock()) / 60, 2);
     }
 
     /**

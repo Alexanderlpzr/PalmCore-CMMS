@@ -255,7 +255,7 @@ trait InteractsWithMeterMatrix
                 // En modo acumulado la referencia es el dial anterior (para comparar);
                 // en horas por día no hay dial que comparar.
                 'reference' => (! $isDailyHours && $prior !== null) ? round((float) $prior->reading_value, 1) : null,
-                'reference_ago' => $isDailyHours ? null : $prior?->recorded_at?->diffForHumans(),
+                'reference_ago' => $isDailyHours ? null : plant_instant($prior?->recorded_at)?->diffForHumans(),
                 'filled' => $current !== null,
                 'reading_id' => $current?->id,
                 'hours' => $current !== null ? round((float) $inPeriod->sum('delta'), 1) : null,

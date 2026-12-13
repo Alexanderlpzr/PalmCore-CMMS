@@ -62,7 +62,7 @@ class AttendanceDaysTable
                         $record->maintenance_support ? 'Apoyo a mantenimiento' : null,
                     ])->filter()->implode(' · ') ?: null)
                     ->tooltip(fn (AttendanceDay $record): ?string => $record->isManuallyAdjusted()
-                        ? 'Ajustado por '.($record->adjustedBy?->name ?? '—').' el '.$record->adjusted_at?->format('d/m/Y').': '.$record->adjustment_reason
+                        ? 'Ajustado por '.($record->adjustedBy?->name ?? '—').' el '.plant_local($record->adjusted_at)?->format('d/m/Y').': '.$record->adjustment_reason
                         : null)
                     ->sortable(),
 

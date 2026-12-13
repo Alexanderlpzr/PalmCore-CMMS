@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Http\Requests\Concerns\ReadsPlantClock;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBulkMeterReadingsRequest extends FormRequest
 {
+    use ReadsPlantClock;
+
     public function authorize(): bool
     {
         return true;
@@ -29,5 +32,11 @@ class StoreBulkMeterReadingsRequest extends FormRequest
         return [
             'readings.required' => 'La ronda no trae ninguna lectura.',
         ];
+    }
+
+    /** @return list<string> */
+    protected function plantClockFields(): array
+    {
+        return ['readings.*.recorded_at'];
     }
 }
