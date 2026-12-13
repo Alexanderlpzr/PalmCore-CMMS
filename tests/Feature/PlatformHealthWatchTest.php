@@ -80,7 +80,7 @@ it('says so when everything goes back to normal', function (): void {
     // Un sistema realmente sano necesita también un respaldo reciente, que en el entorno
     // de pruebas no existe: se finge uno, o el «todo bien» sería inalcanzable.
     Storage::fake('local');
-    Storage::disk('local')->put(config('backup.backup.name').'/2026-07-13-fake.zip', 'zip');
+    Storage::disk('local')->put(config('backup.backup.name').'/2026-07-13-fake-completa.zip', 'zip');
 
     breakTheScheduler();
     $this->watch->run();

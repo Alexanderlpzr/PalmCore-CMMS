@@ -3,6 +3,7 @@
 use App\Console\Commands\NotifyCommercialCommand;
 use App\Console\Commands\NotifyOverdueSstFindingsCommand;
 use App\Console\Commands\SendOverdueMaintenanceNotificationsCommand;
+use App\Domain\Platform\Services\BackupService;
 use App\Domain\Platform\Services\PlatformSettingsService;
 use App\Domain\Reports\Services\ReportManager;
 use App\Jobs\DetectStaleMeterReadingsJob;
@@ -154,11 +155,29 @@ Schedule::command('backup:run --only-db')
 
 // Una vez por semana, el respaldo completo: la base y los archivos que suben los
 // usuarios (fotos, documentos, adjuntos, firmas), que el diario no trae.
-Schedule::command('backup:run')
+$fullBackup = 'backup:run --filename-suffix='.BackupService::FULL_SUFFIX;
+
+Schedule::command($fullBackup)
     ->weeklyOn(0, '02:00')
     ->onOneServer()
     ->runInBackground()
     ->when($automaticBackupsEnabled);
+
+// El segundo intento, solo si en algún destino falta la copia. Un despliegue a la misma
+// hora corta la copia sin dejar error, y la completa no volvía a salir hasta la otra semana.
+Schedule::command('backup:run --only-db')
+    ->dailyAt('03:00')
+    ->onOneServer()
+    ->runInBackground()
+    ->when($automaticBackupsEnabled)
+    ->when(fn (): bool => app(BackupService::class)->isMissing(12));
+
+Schedule::command($fullBackup)
+    ->dailyAt('04:30')
+    ->onOneServer()
+    ->runInBackground()
+    ->when($automaticBackupsEnabled)
+    ->when(fn (): bool => app(BackupService::class)->isMissing(7 * 24, full: true));
 
 Schedule::command('backup:clean')
     ->dailyAt('01:30')

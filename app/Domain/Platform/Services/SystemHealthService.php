@@ -290,18 +290,20 @@ class SystemHealthService
     }
 
     /**
-     * @param  array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, error: ?string}  $destination
+     * @param  array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, full_hours: ?int, error: ?string}  $destination
      * @return array{label: string, status: HealthStatus, value: string, detail: ?string}
      */
     private function backupDestination(array $destination): array
     {
-        ['label' => $label, 'hours' => $hours, 'error' => $error] = $destination;
+        ['label' => $label, 'hours' => $hours, 'full_hours' => $fullHours, 'error' => $error] = $destination;
 
         [$status, $value, $detail] = match (true) {
             $error !== null => [HealthStatus::Unknown, 'no se pudo leer', $error],
             $hours === null => [HealthStatus::Critical, 'ninguno', "No hay un solo respaldo en «{$label}»."],
             $hours > 72 => [HealthStatus::Critical, "hace {$hours} h", "El respaldo diario no está llegando a «{$label}»."],
             $hours > 36 => [HealthStatus::Warning, "hace {$hours} h", "El respaldo diario no está llegando a «{$label}»."],
+            // Ocho días: la semanal y un día de gracia para el segundo intento.
+            $fullHours === null, $fullHours > 192 => [HealthStatus::Warning, 'falta la copia completa', "La copia semanal, la que trae las fotos y los documentos, no está en «{$label}»."],
             default => [HealthStatus::Ok, $hours < 1 ? 'Hace menos de una hora' : "Hace {$hours} h", null],
         };
 

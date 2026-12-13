@@ -18,6 +18,13 @@ use Throwable;
 class BackupService
 {
     /**
+     * Cómo termina el nombre de las copias completas —base y archivos—, para distinguirlas
+     * de las diarias, que solo traen la base. Sin la marca, una completa que no salía pasaba
+     * inadvertida: la diaria sí llegaba y todo se veía al día.
+     */
+    public const FULL_SUFFIX = '-completa';
+
+    /**
      * @return list<array{path: string, name: string, size_mb: float, created_at: Carbon, age_hours: int}>
      */
     public function list(): array
@@ -63,7 +70,7 @@ class BackupService
      * La fecha sale de la lista y no de preguntar archivo por archivo: en Cloudflare cada
      * pregunta es un viaje por internet.
      *
-     * @return list<array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, error: ?string}>
+     * @return list<array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, full_hours: ?int, error: ?string}>
      */
     public function destinations(): array
     {
@@ -71,12 +78,17 @@ class BackupService
 
         return array_map(function (string $disk) use ($name): array {
             $latest = null;
+            $latestFull = null;
             $error = null;
 
             try {
                 foreach (Storage::disk($disk)->listContents($name) as $file) {
                     if ($file->isFile() && str_ends_with($file->path(), '.zip')) {
                         $latest = max($latest, $file->lastModified());
+
+                        if (str_ends_with($file->path(), self::FULL_SUFFIX.'.zip')) {
+                            $latestFull = max($latestFull, $file->lastModified());
+                        }
                     }
                 }
             } catch (Throwable $e) {
@@ -90,9 +102,22 @@ class BackupService
                 'label' => self::diskLabel($disk),
                 'latest_at' => $latestAt,
                 'hours' => $latestAt === null ? null : (int) $latestAt->diffInHours(now()),
+                'full_hours' => $latestFull === null ? null : (int) Carbon::createFromTimestamp($latestFull)->diffInHours(now()),
                 'error' => $error,
             ];
         }, array_values((array) config('backup.backup.destination.disks', ['local'])));
+    }
+
+    /**
+     * ¿Algún destino se quedó sin su copia? Lo pregunta el segundo intento de cada noche.
+     *
+     * Un despliegue reinicia la aplicación, y si coincide con la copia la corta a la mitad
+     * sin dejar error: así se perdió la completa del 2026-12-12.
+     */
+    public function isMissing(int $maxHours, bool $full = false): bool
+    {
+        return collect($this->destinations())
+            ->contains(fn (array $destination): bool => ($destination[$full ? 'full_hours' : 'hours'] ?? PHP_INT_MAX) > $maxHours);
     }
 
     /** El nombre de un destino, dicho para una persona. */

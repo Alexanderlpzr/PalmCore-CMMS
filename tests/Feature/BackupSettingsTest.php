@@ -148,7 +148,7 @@ it('deletes a backup only through the list it knows', function (): void {
 
 it('backs up the uploaded files once a week, besides the nightly database', function (): void {
     $full = collect(app(Schedule::class)->events())
-        ->first(fn ($event): bool => str_ends_with($event->command ?? '', 'backup:run'));
+        ->first(fn ($event): bool => str_ends_with($event->command ?? '', 'backup:run --filename-suffix=-completa'));
 
     expect($full)->not->toBeNull()
         ->and($full->expression)->toBe('0 2 * * 0')

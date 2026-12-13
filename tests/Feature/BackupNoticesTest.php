@@ -7,6 +7,7 @@ use App\Filament\Platform\Pages\BackupsPage;
 use App\Livewire\Notifications\Campana;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -23,16 +24,19 @@ beforeEach(function (): void {
     Cache::forget('platform.health.last_notified_state');
 });
 
-/** Deja en cada destino una copia con la antigüedad pedida, en horas. */
-function copiasHaceHoras(array $horasPorDisco): void
+/** Deja en cada destino una copia con la antigüedad pedida, en horas, y la completa al lado. */
+function copiasHaceHoras(array $horasPorDisco, ?int $completa = null): void
 {
     config(['backup.backup.destination.disks' => array_keys($horasPorDisco)]);
 
     foreach ($horasPorDisco as $disco => $horas) {
         Storage::fake($disco);
-        $ruta = config('backup.backup.name').'/copia.zip';
-        Storage::disk($disco)->put($ruta, 'zip');
-        touch(Storage::disk($disco)->path($ruta), now()->subHours($horas)->timestamp);
+
+        foreach (['copia.zip' => $horas, 'copia-completa.zip' => $completa ?? $horas] as $archivo => $antiguedad) {
+            $ruta = config('backup.backup.name').'/'.$archivo;
+            Storage::disk($disco)->put($ruta, 'zip');
+            touch(Storage::disk($disco)->path($ruta), now()->subHours($antiguedad)->timestamp);
+        }
     }
 }
 
@@ -120,3 +124,27 @@ it('still keeps the copy on the server when Cloudflare is down, and names the on
     expect(Storage::disk('local')->files(config('backup.backup.name')))->toHaveCount(1)
         ->and($this->superAdmin->notifications()->sole()->data['body'])->toContain('«Cloudflare»');
 });
+
+it('notices that the weekly copy is missing although the nightly one arrives', function (): void {
+    copiasHaceHoras(['local' => 2, 'r2' => 2], completa: 200);
+
+    expect(chequeoDeRespaldos())
+        ->status->toBe(HealthStatus::Warning)
+        ->detail->toContain('fotos');
+});
+
+it('tries again the same night only when a copy is missing', function (int $diaria, int $completa, bool $repiteDiaria, bool $repiteCompleta): void {
+    copiasHaceHoras(['local' => $diaria, 'r2' => $diaria], $completa);
+
+    $seRepite = fn (string $hora): bool => collect(app(Schedule::class)->events())
+        ->filter(fn ($event): bool => str_contains($event->command ?? '', 'backup:run'))
+        ->sole(fn ($event): bool => $event->expression === $hora)
+        ->filtersPass(app());
+
+    expect($seRepite('0 3 * * *'))->toBe($repiteDiaria)
+        ->and($seRepite('30 4 * * *'))->toBe($repiteCompleta);
+})->with([
+    'las dos llegaron' => [2, 26, false, false],
+    'un despliegue cortó la diaria' => [26, 50, true, false],
+    'un despliegue cortó la completa' => [3, 170, false, true],
+]);
