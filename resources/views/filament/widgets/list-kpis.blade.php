@@ -4,7 +4,7 @@
     @endphp
 
     <div @class([
-        'grid grid-cols-2 gap-3',
+        'fronda-tira grid grid-cols-2 gap-3',
         'md:grid-cols-3 xl:grid-cols-6' => $columnas >= 6,
         'lg:grid-cols-5' => $columnas === 5,
         'lg:grid-cols-4' => $columnas === 4,
@@ -31,7 +31,7 @@
                 $totales = collect($bars['labels'])->keys()->map(fn (int $i): float => (float) collect($bars['series'])->sum(fn (array $s): float => (float) ($s['values'][$i] ?? 0)));
                 $tope = max(1, (float) $totales->max());
             @endphp
-            <div class="col-span-2 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-white/10 dark:bg-gray-900">
+            <div class="fronda-tira-ancha col-span-2 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-white/10 dark:bg-gray-900">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ $bars['title'] }}</p>
                     <div class="flex flex-wrap gap-x-3 gap-y-1">

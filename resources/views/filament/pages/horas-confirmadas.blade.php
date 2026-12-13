@@ -5,7 +5,7 @@
 
 <x-filament-panels::page>
     {{-- Lo de los días que muestra la tabla, con los filtros que tenga puestos. --}}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="fronda-tira grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-fronda.kpi
             label="Días confirmados"
             :value="number_format($resumen['days'], 0, ',', '.')"

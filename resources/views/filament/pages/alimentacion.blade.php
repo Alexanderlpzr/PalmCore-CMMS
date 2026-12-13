@@ -9,7 +9,7 @@
 
 <x-filament-panels::page>
     {{-- Lo del período elegido en el filtro: lo que hay que pagar y por qué. --}}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="fronda-tira grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-fronda.kpi
             label="Valor a pagar"
             :value="$pesos($resumen['amount'])"

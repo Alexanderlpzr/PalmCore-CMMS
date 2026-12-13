@@ -49,7 +49,8 @@ function tableFiles(): array
 
         $source = file_get_contents($file->getPathname());
 
-        if (! str_contains($source, 'columns([')) {
+        // `columns(['default' => 1, …])` es la rejilla de un formulario, no una tabla.
+        if (preg_match('/columns\(\[(?!\s*\')/', $source) !== 1) {
             continue;
         }
 

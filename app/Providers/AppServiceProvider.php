@@ -271,6 +271,12 @@ class AppServiceProvider extends ServiceProvider
             scopes: ListEquipment::class,
         );
 
+        // El resto de los filtros, en el celular: va en todas las tablas con búsqueda.
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_SEARCH_BEFORE,
+            fn (): View => view('filament.mas-filtros'),
+        );
+
         // «Volver», arriba a la izquierda de todas las pantallas de los dos paneles.
         FilamentView::registerRenderHook(
             PanelsRenderHook::PAGE_START,

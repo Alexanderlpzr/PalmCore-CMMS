@@ -43,7 +43,7 @@
             <p class="text-sm font-medium leading-tight text-gray-600 dark:text-gray-300">{{ $label }}</p>
         </div>
         @if ($percent !== null)
-            <span class="text-xs tabular-nums text-gray-500">{{ (int) round($percent) }} %</span>
+            <span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-gray-500">{{ (int) round($percent) }} %</span>
         @elseif ($icon)
             <x-filament::icon
                 :icon="$icon"

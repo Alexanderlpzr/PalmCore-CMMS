@@ -6,7 +6,7 @@
 
 <x-filament-panels::page>
     {{-- Lo de los movimientos que muestra la tabla, con los filtros que tenga puestos. --}}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="fronda-tira grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-fronda.kpi
             label="Movimientos"
             :value="number_format($resumen['movements'], 0, ',', '.')"

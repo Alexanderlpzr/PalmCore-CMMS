@@ -9,7 +9,7 @@
 <select
     wire:model.live="tableFilters.area_id.value"
     aria-label="Filtrar por sección"
-    class="rounded-lg border-gray-300 bg-white py-1.5 pr-8 pl-3 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+    class="fronda-filtro-barra rounded-lg border-gray-300 bg-white py-1.5 pr-8 pl-3 text-sm focus:border-primary-500 focus:ring-primary-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
 >
     <option value="">Todas las secciones</option>
     @foreach ($areaOptions as $areaId => $areaName)

@@ -1,0 +1,175 @@
+/*
+ * Las listas en el celular (2026-12-13). En Órdenes de trabajo había que bajar una pantalla y
+ * media para ver la primera orden: los botones del título en tres renglones, las tarjetas de
+ * dos en dos, nueve filtros y la búsqueda partida. Nada se quita: los botones y las tarjetas
+ * pasan a una fila que se desliza con el dedo y los filtros, del tercero en adelante, se abren
+ * con «Más filtros».
+ *
+ * Lo importan los temas de los dos paneles, después de compact-table-filters.css.
+ */
+.fronda-mas-filtros {
+    display: none;
+}
+
+@media (width < 40rem) {
+    /* Una fila que se desliza y llega hasta el borde: lo que asoma cortado dice que hay más. */
+    .fronda-tira,
+    :is(.fi-resource-list-records-page, .fi-page:not([class*='fi-resource-'])) .fi-header-actions-ctn > .fi-ac:not(:has(.fi-dropdown)) {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-inline: -1rem;
+        padding: 0.1875rem 1rem;
+        scroll-padding-inline: 1rem;
+        scrollbar-width: none;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-page:not([class*='fi-resource-'])) .fi-header-actions-ctn {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .fi-header-actions-ctn > .fi-ac:not(:has(.fi-dropdown)) > * {
+        flex-shrink: 0;
+    }
+
+    /* La acción principal va al final en el computador; aquí, de primera, para no buscarla. */
+    :is(.fi-resource-list-records-page, .fi-page:not([class*='fi-resource-'])) .fi-header-actions-ctn > .fi-ac > .fi-color-primary {
+        order: -1;
+    }
+
+    .fronda-tira {
+        scroll-snap-type: x proximity;
+        gap: 0.5rem;
+    }
+
+    .fronda-tira > * {
+        width: 9.75rem;
+        flex: none;
+        scroll-snap-align: start;
+    }
+
+    .fronda-tira > .fronda-tira-ancha {
+        width: 17rem;
+    }
+
+    :is(.fi-resource-list-records-page, .fi-page:not([class*='fi-resource-'])) .fi-header-subheading {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    /* ── Filtros ─────────────────────────────────────────────────────────────── */
+
+    .fi-ta-header-ctn:has(.fi-ta-filters-above-content-ctn > .fi-ta-filters > .fi-sc > .fi-grid-col:nth-child(3)) .fronda-mas-filtros {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 2.25rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--gray-200);
+        padding-inline: 0.625rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--gray-700);
+    }
+
+    .fronda-mas-filtros:where(.dark, .dark *) {
+        border-color: rgb(255 255 255 / 0.1) !important;
+        color: var(--gray-200) !important;
+    }
+
+    .fronda-mas-filtros:focus-visible {
+        outline: 2px solid var(--primary-600);
+        outline-offset: 2px;
+    }
+
+    .fronda-mas-filtros svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    html:not(.fronda-filtros-abiertos) .fi-ta-header-ctn:has(.fronda-mas-filtros) .fi-ta-filters-above-content-ctn > .fi-ta-filters > .fi-sc > .fi-grid-col:nth-child(n + 3),
+    /* «Limpiar» gastaba un renglón; con un filtro puesto, la fila «Filtros activos» trae su ×. */
+    html:not(.fronda-filtros-abiertos) .fi-ta-header-ctn:has(.fronda-mas-filtros) .fi-ta-filters-above-content-ctn .fi-ta-filters-header {
+        display: none !important;
+    }
+
+    /* ── Búsqueda y acciones de la tabla ─────────────────────────────────────── */
+
+    .fi-ta-header-ctn > .fi-ta-header-toolbar {
+        flex-wrap: nowrap;
+        gap: 0;
+        padding-block: 0.5rem;
+    }
+
+    /* Las acciones en lote separan solo cuando hay algo marcado; si no, quedaba un hueco. */
+    .fi-ta-header-ctn > .fi-ta-header-toolbar > .fi-ta-actions > .fi-dropdown {
+        margin-inline-end: 0.5rem;
+    }
+
+    .fi-ta-header-ctn > .fi-ta-header-toolbar > :nth-child(2) {
+        flex: 1;
+        min-width: 0;
+        column-gap: 0.5rem;
+    }
+
+    .fi-ta-header-ctn > .fi-ta-header-toolbar .fi-ta-search-field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* La sección de Equipos, en su renglón: al lado, la búsqueda quedaba de un dedo de ancho. */
+    .fi-ta-header-ctn > .fi-ta-header-toolbar:has(.fronda-filtro-barra) {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .fi-ta-header-ctn > .fi-ta-header-toolbar > :has(> .fronda-filtro-barra) {
+        flex: 1 0 100%;
+        flex-wrap: nowrap;
+    }
+
+    .fi-ta-header-ctn > .fi-ta-header-toolbar:has(.fronda-filtro-barra) > :nth-child(2) {
+        flex-basis: 100%;
+    }
+
+    .fi-ta-header-toolbar .fronda-filtro-barra {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Una sola acción con icono —«Descargar Excel»— queda en su icono, junto a la búsqueda. */
+    .fi-ta-header:not(:has(.fi-ta-header-heading, .fi-ta-header-description)) .fi-ta-actions:not(:has(> :nth-child(2))) > .fi-btn:has(.fi-icon:not(.fi-loading-indicator)) {
+        gap: 0;
+        padding-inline: 0.625rem;
+        font-size: 0;
+    }
+
+    /* Con dos o más, su propio renglón: «Confirmar lo que está bien» tapaba la búsqueda. */
+    .fi-ta-header-ctn:has(> .fi-ta-header .fi-ta-actions > :nth-child(2)):has(> .fi-ta-filters-above-content-ctn):has(> .fi-ta-header-toolbar):not(:has(.fi-ta-header-heading, .fi-ta-header-description)) > .fi-ta-header-toolbar {
+        grid-column: 1 / -1;
+        padding-block-end: 0;
+    }
+
+    .fi-ta-header-ctn:has(> .fi-ta-header .fi-ta-actions > :nth-child(2)):has(> .fi-ta-filters-above-content-ctn):has(> .fi-ta-header-toolbar):not(:has(.fi-ta-header-heading, .fi-ta-header-description)) > .fi-ta-header {
+        grid-row: 3;
+        grid-column: 1 / -1;
+        padding: 0.5rem 1rem;
+    }
+
+    .fi-ta-header-ctn:has(> .fi-ta-header .fi-ta-actions > :nth-child(2)):not(:has(.fi-ta-header-heading, .fi-ta-header-description)) > .fi-ta-header .fi-ta-actions:not(:has(.fi-dropdown)) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .fi-ta-header .fi-ta-actions > .fi-btn {
+        flex-shrink: 0;
+    }
+
+    .fi-ta-header .fi-ta-actions > :is(.fi-color-primary, .fi-color-success) {
+        order: -1;
+    }
+}

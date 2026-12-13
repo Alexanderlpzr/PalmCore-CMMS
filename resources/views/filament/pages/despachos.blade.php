@@ -4,7 +4,7 @@
 
 <x-filament-panels::page>
     {{-- Lo de la cola que muestra la tabla, con los filtros que tenga puestos. --}}
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="fronda-tira grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-fronda.kpi
             label="Por despachar"
             :value="number_format($resumen['pending'], 0, ',', '.')"
