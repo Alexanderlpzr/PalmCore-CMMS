@@ -15,7 +15,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class RoleResource extends Resource
@@ -38,14 +40,15 @@ class RoleResource extends Resource
 
     protected static bool $isScopedToTenant = false;
 
-    /**
-     * Hidden from the menu: a tenant has a single role (administrador-general),
-     * so there is nothing to choose between. The resource stays reachable by URL
-     * and fully functional in case the role matrix ever grows back.
-     */
-    public static function shouldRegisterNavigation(): bool
+    public static function hasRecordTitle(): bool
     {
-        return false;
+        return true;
+    }
+
+    /** «Editar Almacén», no «Editar rol»: con doce roles hay que saber cuál se tiene abierto. */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        return $record instanceof Role ? Role::humanizeName($record->name) : parent::getRecordTitle($record);
     }
 
     public static function form(Schema $schema): Schema

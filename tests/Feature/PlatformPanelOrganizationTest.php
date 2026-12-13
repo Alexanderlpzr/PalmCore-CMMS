@@ -267,7 +267,7 @@ it('lists the people of a company with their role on its page', function (): voi
     Livewire::test(UsersRelationManager::class, ['ownerRecord' => $tenant, 'pageClass' => ViewTenant::class])
         ->assertCanSeeTableRecords([$ana])
         ->assertCanNotSeeTableRecords([$ajeno])
-        ->assertSee('Porteria');
+        ->assertSee('Portería');
 });
 
 it('titles the company page with its name', function (): void {

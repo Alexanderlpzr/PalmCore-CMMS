@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Roles\Tables;
 
+use App\Models\Role;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ class RolesTable
             ->columns([
                 TextColumn::make('name')
                     ->label('Nombre')
+                    ->formatStateUsing(fn (string $state): string => Role::humanizeName($state))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('permissions_count')

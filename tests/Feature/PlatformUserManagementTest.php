@@ -89,14 +89,14 @@ it('offers only the roles of the chosen company', function (): void {
     expect(UserForm::rolesOf($this->pajuil->id))
         ->toBe([
             'administrador-general' => 'Administrador General',
-            'almacen' => 'Almacen',
+            'almacen' => 'Almacén',
             'ambiental' => 'Ambiental',
             'auxiliar-direccion-administrativa' => 'Auxiliar de Dirección Administrativa',
             'direccion-administrativa' => 'Dirección Administrativa',
             'direccion-produccion' => 'Dirección de Producción',
             'gerencia-general' => 'Gerencia General',
             'mantenimiento' => 'Mantenimiento',
-            'porteria' => 'Porteria',
+            'porteria' => 'Portería',
             'produccion' => 'Producción',
             'sst' => 'SST',
             'talento-humano' => 'Talento Humano',
@@ -276,7 +276,7 @@ it('hides from the own row what is managed from the Profile', function (): void 
 it('shows each company of the person with its role', function (): void {
     pestanaDe(TenantsRelationManager::class, $this->ana)
         ->assertCanSeeTableRecords([$this->pajuil])
-        ->assertSee('Porteria');
+        ->assertSee('Portería');
 });
 
 it('changes the role of the person in one company', function (): void {
@@ -354,5 +354,5 @@ it('shows what was changed in the account, by whom', function (): void {
     pestanaDe(AccountChangesRelationManager::class, $this->ana)
         ->assertCanSeeTableRecords($cambios)
         ->assertSee('Rol cambiado')
-        ->assertSee('Extractora El Pajuil: Porteria → Talento Humano');
+        ->assertSee('Extractora El Pajuil: Portería → Talento Humano');
 });

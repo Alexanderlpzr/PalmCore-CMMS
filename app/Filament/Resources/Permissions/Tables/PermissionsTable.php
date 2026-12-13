@@ -2,127 +2,44 @@
 
 namespace App\Filament\Resources\Permissions\Tables;
 
-use App\Models\Permission;
+use App\Support\Permissions\PermissionCatalog;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
 
 class PermissionsTable
 {
-    /** @var array<string, string> */
-    private static array $moduleLabels = [
-        'announcements' => 'Anuncios',
-        'areas' => 'Secciones',
-        'audit-log' => 'Auditoría',
-        'carousel-slides' => 'Carrusel',
-        'equipment' => 'Equipos',
-        'equipment-categories' => 'Categorías de equipos',
-        'equipment-documents' => 'Documentos de Equipos',
-        'equipment-meter-readings' => 'Lecturas de Horómetro',
-        'equipment-photos' => 'Fotos de Equipos',
-        'equipment-qr' => 'QR de Equipos',
-        'inventory' => 'Inventario',
-        'issue-reports' => 'Reportes de novedad',
-        'maintenance-checklist-items' => 'Ítems de Checklist',
-        'maintenance-plan-attachments' => 'Adjuntos de Plan',
-        'maintenance-plan-tasks' => 'Tareas de Plan',
-        'maintenance-plans' => 'Planes de mantenimiento',
-        'maintenance-request-attachments' => 'Adjuntos de Solicitud',
-        'maintenance-request-comments' => 'Comentarios de Solicitud',
-        'maintenance-requests' => 'Solicitudes de mantenimiento',
-        'manufacturers' => 'Fabricantes',
-        'permissions' => 'Permisos',
-        'plants' => 'Plantas',
-        'roles' => 'Roles',
-        'spare-parts' => 'Repuestos',
-        'suppliers' => 'Proveedores',
-        'tenants' => 'Empresas',
-        'user-profiles' => 'Perfiles de Usuario',
-        'users' => 'Usuarios',
-        'warehouses' => 'Almacenes',
-        'work-order-comments' => 'Comentarios de OT',
-        'work-order-parts' => 'Repuestos de OT',
-        'work-order-signatures' => 'Firmas de OT',
-        'work-order-time-logs' => 'Horas de OT',
-        'work-orders' => 'Órdenes de trabajo',
-    ];
-
-    /** @var array<string, string> */
-    private static array $actionLabels = [
-        'acknowledge' => 'Reconocer',
-        'activate' => 'Activar',
-        'adjust' => 'Ajustar',
-        'approve' => 'Aprobar',
-        'archive' => 'Archivar',
-        'assign' => 'Asignar',
-        'close' => 'Cerrar',
-        'convert' => 'Convertir',
-        'create' => 'Crear',
-        'delete' => 'Eliminar',
-        'entry' => 'Entrada',
-        'execute' => 'Ejecutar',
-        'exit' => 'Salida',
-        'manage' => 'Gestionar',
-        'plan' => 'Planificar',
-        'restore' => 'Restaurar',
-        'review' => 'Revisar',
-        'revoke' => 'Revocar',
-        'transfer' => 'Transferir',
-        'update' => 'Actualizar',
-        'verify' => 'Verificar',
-        'view' => 'Ver',
-    ];
-
-    private static function moduleLabel(string $slug): string
-    {
-        return self::$moduleLabels[$slug] ?? Str::headline(str_replace('-', ' ', $slug));
-    }
-
-    private static function actionLabel(string $slug): string
-    {
-        return self::$actionLabels[$slug] ?? Str::headline($slug);
-    }
-
     public static function configure(Table $table): Table
     {
         return $table
             ->columns([
+                // Se busca por el nombre en español o por el código.
                 TextColumn::make('name')
                     ->label('Permiso')
-                    ->searchable()
-                    ->sortable(),
-                TextColumn::make('module')
-                    ->label('Módulo')
+                    ->formatStateUsing(fn (string $state): string => PermissionCatalog::label($state))
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(
+                        fn (Builder $query): Builder => $query
+                            ->whereIn('name', PermissionCatalog::search($search))
+                            ->orWhere('name', 'ilike', '%'.$search.'%'),
+                    )),
+                TextColumn::make('area')
+                    ->label('Área')
+                    ->state(fn ($record): string => PermissionCatalog::area($record->name))
                     ->badge()
-                    ->state(fn ($record): string => explode('.', $record->name)[0] ?? '')
-                    ->formatStateUsing(fn (string $state): string => self::moduleLabel($state))
-                    ->color('primary'),
-                TextColumn::make('action')
-                    ->label('Acción')
-                    ->state(fn ($record): string => explode('.', $record->name)[1] ?? '')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => self::actionLabel($state))
                     ->color('gray'),
-                TextColumn::make('guard_name')
-                    ->label('Guard')
+                TextColumn::make('code')
+                    ->label('Código')
+                    ->state(fn ($record): string => $record->name)
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('module')
-                    ->label('Módulo')
-                    ->options(fn (): array => Permission::orderBy('name')
-                        ->pluck('name')
-                        ->mapWithKeys(fn ($name) => [
-                            explode('.', $name)[0] => self::moduleLabel(explode('.', $name)[0]),
-                        ])
-                        ->unique()
-                        ->toArray()
-                    )
-                    ->query(fn ($query, array $data) => filled($data['value'])
-                        ? $query->where('name', 'like', $data['value'].'.%')
-                        : $query
-                    ),
+                SelectFilter::make('area')
+                    ->label('Área')
+                    ->options(PermissionCatalog::areaOptions())
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'])
+                        ? $query->whereIn('name', array_keys(PermissionCatalog::areas()[$data['value']] ?? []))
+                        : $query),
             ])
             ->recordActions([])
             ->toolbarActions([])

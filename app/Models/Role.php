@@ -21,6 +21,8 @@ class Role extends SpatieRole
         // Las siglas van en mayúscula: «sst» es «SST», no «Sst»; y las tildes, donde van.
         return match ($name) {
             'sst' => 'SST',
+            'almacen' => 'Almacén',
+            'porteria' => 'Portería',
             'produccion' => 'Producción',
             'direccion-produccion' => 'Dirección de Producción',
             'direccion-administrativa' => 'Dirección Administrativa',
