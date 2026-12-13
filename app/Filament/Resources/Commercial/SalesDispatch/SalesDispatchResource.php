@@ -58,7 +58,7 @@ class SalesDispatchResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static ?string $modelLabel = 'Despacho';
+    protected static ?string $modelLabel = 'despacho';
 
     protected static ?string $pluralModelLabel = 'Despachos';
 
@@ -280,13 +280,14 @@ class SalesDispatchResource extends Resource
             ->columns([
                 // La remisión identifica cada despacho: va de primera y no se puede ocultar.
                 TextColumn::make('remission_number')->label('Remisión')->placeholder('—')->weight('semibold')->searchable()->sortable(),
+                TextColumn::make('status')->label('Estado')->badge()
+                    ->formatStateUsing(fn (DispatchStatus $state): string => $state->label())
+                    ->color(fn (DispatchStatus $state): string => $state->color()),
                 TextColumn::make('loaded_on')->label('Cargue')->date('d/m/Y')->sortable(),
                 TextColumn::make('plate')->label('Placa')->searchable(),
-                TextColumn::make('customer.name')->label('Cliente')->searchable()->sortable(),
+                TextColumn::make('customer.name')->label('Cliente')->limitWithTooltip(24)->searchable()->sortable(),
                 TextColumn::make('product')->label('Producto')
                     ->formatStateUsing(fn (CommercialProduct $state): string => $state->shortLabel()),
-                TextColumn::make('offer.number')->label('Oferta')->placeholder('—')->searchable()->toggleable(),
-                TextColumn::make('carrier.name')->label('Transportadora')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('departure_weight_tons')->label('Salida (tn)')
                     ->numeric(decimalPlaces: 2, decimalSeparator: ',', thousandsSeparator: '.')
                     ->alignEnd()
@@ -317,12 +318,6 @@ class SalesDispatchResource extends Resource
                     ->toggleable(),
                 TextColumn::make('invoice_number')->label('Factura')->placeholder('—')->searchable(),
                 TextColumn::make('invoice_amount')->label('Valor factura')->money('COP', locale: 'es_CO', decimalPlaces: 0)->placeholder('—')->alignEnd()->sortable(),
-                TextColumn::make('net_price')->label('Precio neto / tn')
-                    ->state(fn (SalesDispatch $record): ?float => $record->netPricePerTon())
-                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
-                    ->placeholder('—')
-                    ->alignEnd()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 // Solo las por cobrar: cuándo vence y, si ya venció, hace cuánto.
                 TextColumn::make('due_on')->label('Vence')
                     ->state(fn (SalesDispatch $record): ?string => $record->status === DispatchStatus::Facturado ? $record->dueOn()?->format('d/m/Y') : null)
@@ -330,10 +325,15 @@ class SalesDispatchResource extends Resource
                     ->color(fn (SalesDispatch $record): ?string => $record->daysOverdue() > 0 ? 'danger' : null)
                     ->weight(fn (SalesDispatch $record): ?string => $record->daysOverdue() > 0 ? 'bold' : null)
                     ->placeholder('—'),
-                TextColumn::make('paid_on')->label('Pago')->date('d/m/Y')->placeholder('—')->sortable()->toggleable(),
-                TextColumn::make('status')->label('Estado')->badge()
-                    ->formatStateUsing(fn (DispatchStatus $state): string => $state->label())
-                    ->color(fn (DispatchStatus $state): string => $state->color()),
+                TextColumn::make('offer.number')->label('Oferta')->placeholder('—')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('carrier.name')->label('Transportadora')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('net_price')->label('Precio neto / tn')
+                    ->state(fn (SalesDispatch $record): ?float => $record->netPricePerTon())
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
+                    ->placeholder('—')
+                    ->alignEnd()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('paid_on')->label('Pago')->date('d/m/Y')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 TableExcelExport::action('Despachos'),

@@ -48,7 +48,7 @@ class KernelKpis extends ListKpis
             [
                 'label' => 'Torta de maquila en '.substr($year, 0, 4),
                 'value' => $tn($cake),
-                'detail' => $loads->count().' cargues · saldo $ '.number_format($balance / 1_000_000, 1, ',', '.').' M',
+                'detail' => $loads->count().' cargues · saldo '.($balance < 0 ? '−' : '').'$ '.number_format(abs($balance) / 1_000_000, 1, ',', '.').' M',
                 'icon' => 'heroicon-o-arrows-right-left',
                 'tone' => $balance < 0 ? 'warning' : 'neutral',
             ],

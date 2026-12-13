@@ -47,14 +47,14 @@ class MaintenanceComplianceWidget extends BaseWidget
     private function complianceStat(array $compliance): Stat
     {
         if ($compliance['compliance'] === null) {
-            return Stat::make('Cumplimiento de Preventivo', 'Sin planes activos')
+            return Stat::make('Cumplimiento de preventivo', 'Sin planes activos')
                 ->description('Crea planes de mantenimiento para medir la adherencia')
                 ->color('gray');
         }
 
         $pct = $compliance['compliance'];
 
-        return Stat::make('Cumplimiento de Preventivo', number_format((float) $pct, 1, ',', '.').' %')
+        return Stat::make('Cumplimiento de preventivo', number_format((float) $pct, 1, ',', '.').' %')
             ->description("{$compliance['on_schedule']} al día · {$compliance['overdue']} vencidos")
             ->descriptionIcon($pct >= 90 ? 'heroicon-m-check-circle' : 'heroicon-m-exclamation-triangle')
             ->color($pct >= 90 ? 'success' : ($pct >= 70 ? 'warning' : 'danger'));
@@ -67,7 +67,7 @@ class MaintenanceComplianceWidget extends BaseWidget
     {
         $overdue = $compliance['overdue'];
 
-        return Stat::make('Preventivos Vencidos', (string) $overdue)
+        return Stat::make('Preventivos vencidos', (string) $overdue)
             ->description($overdue === 0 ? 'Todo el plan al día' : 'Requieren programarse cuanto antes')
             ->color($overdue === 0 ? 'success' : ($overdue <= 3 ? 'warning' : 'danger'));
     }
@@ -91,14 +91,14 @@ class MaintenanceComplianceWidget extends BaseWidget
     private function mixStat(array $mix): Stat
     {
         if ($mix['preventive_pct'] === null) {
-            return Stat::make('Preventivo vs Correctivo', 'Sin OT cerradas')
+            return Stat::make('Preventivo vs correctivo', 'Sin OT cerradas')
                 ->description('Últimos 12 meses')
                 ->color('gray');
         }
 
         $pct = $mix['preventive_pct'];
 
-        return Stat::make('Preventivo vs Correctivo', number_format((float) $pct, 1, ',', '.').' % preventivo')
+        return Stat::make('Preventivo vs correctivo', number_format((float) $pct, 1, ',', '.').' % preventivo')
             ->description("{$mix['preventive']} preventivas · {$mix['corrective']} correctivas (12 meses)")
             ->descriptionIcon('heroicon-m-wrench-screwdriver')
             ->color($pct >= 70 ? 'success' : ($pct >= 50 ? 'warning' : 'danger'));

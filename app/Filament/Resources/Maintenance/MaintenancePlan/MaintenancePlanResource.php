@@ -25,9 +25,9 @@ class MaintenancePlanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
-    protected static ?string $modelLabel = 'Plan de Mantenimiento';
+    protected static ?string $modelLabel = 'plan de mantenimiento';
 
-    protected static ?string $pluralModelLabel = 'Planes de Mantenimiento';
+    protected static ?string $pluralModelLabel = 'Planes de mantenimiento';
 
     protected static bool $hasTitleCaseModelLabel = false;
 

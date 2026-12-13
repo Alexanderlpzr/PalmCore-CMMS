@@ -42,9 +42,9 @@ class ResumenEjecutivo extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Resumen Ejecutivo';
+    protected static ?string $navigationLabel = 'Resumen ejecutivo';
 
-    protected static ?string $title = 'Resumen Ejecutivo';
+    protected static ?string $title = 'Resumen ejecutivo';
 
     protected static ?int $navigationSort = 2;
 

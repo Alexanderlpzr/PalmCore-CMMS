@@ -225,7 +225,7 @@ class WorkOrderService
 
         if ($toStatus === WorkOrderStatus::Planned && $workOrder->technicians()->doesntExist()) {
             throw new \RuntimeException(
-                'No es posible planificar la Orden de Trabajo porque no tiene técnicos asignados.'
+                'No es posible planificar la orden de trabajo porque no tiene técnicos asignados.'
             );
         }
 

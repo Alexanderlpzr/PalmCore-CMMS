@@ -17,7 +17,7 @@ class WarehouseForm
     {
         return $schema
             ->components([
-                Section::make('Datos del Almacén')
+                Section::make('Datos del almacén')
                     ->columns(2)
                     ->schema([
                         TextInput::make('code')

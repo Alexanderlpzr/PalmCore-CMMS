@@ -18,9 +18,9 @@ class DataAudit extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static ?string $navigationLabel = 'Auditoría de Datos';
+    protected static ?string $navigationLabel = 'Auditoría de datos';
 
-    protected static ?string $title = 'Auditoría de Datos';
+    protected static ?string $title = 'Auditoría de datos';
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 

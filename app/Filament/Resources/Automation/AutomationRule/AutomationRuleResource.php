@@ -23,7 +23,7 @@ class AutomationRuleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
 
-    protected static ?string $modelLabel = 'Automatización';
+    protected static ?string $modelLabel = 'automatización';
 
     protected static ?string $pluralModelLabel = 'Automatizaciones';
 

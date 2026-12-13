@@ -20,7 +20,7 @@
 <div class="doc-body">
 
     <div class="report-title">
-        <h1>Consumo de Energía — {{ $plant->name }}</h1>
+        <h1>Consumo de energía — {{ $plant->name }}</h1>
         <p>{{ $periodLabel }} · {{ $from->format('d/m/Y') }} al {{ $to->format('d/m/Y') }}</p>
     </div>
 
@@ -46,7 +46,7 @@
                 <td style="width:33.3%">
                     <div class="kpi-box">
                         <div class="kpi-value">
-                            {!! $resumen['clean_energy_percentage'] === null ? $num(null) : $num($resumen['clean_energy_percentage'], 2).'%' !!}
+                            {!! $resumen['clean_energy_percentage'] === null ? $num(null) : $num($resumen['clean_energy_percentage'], 1).' %' !!}
                         </div>
                         <div class="kpi-label">ENERGÍA LIMPIA</div>
                     </div>

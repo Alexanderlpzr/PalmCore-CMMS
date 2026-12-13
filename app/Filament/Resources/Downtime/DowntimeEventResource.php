@@ -29,13 +29,13 @@ class DowntimeEventResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
-    protected static ?string $modelLabel = 'Parada de planta';
+    protected static ?string $modelLabel = 'parada de planta';
 
-    protected static ?string $pluralModelLabel = 'Paradas de Planta';
+    protected static ?string $pluralModelLabel = 'Paradas de planta';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $navigationLabel = 'Paradas de Planta';
+    protected static ?string $navigationLabel = 'Paradas de planta';
 
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 

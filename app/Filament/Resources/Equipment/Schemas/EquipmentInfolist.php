@@ -67,7 +67,7 @@ class EquipmentInfolist
                             ->visible(fn (Equipment $record): bool => filled($record->notes)),
                     ]),
 
-                Section::make('Ciclo de Vida')
+                Section::make('Ciclo de vida')
                     ->columns(3)
                     ->collapsed()
                     ->schema([
@@ -96,7 +96,7 @@ class EquipmentInfolist
                             ->placeholder('—'),
                     ]),
 
-                Section::make('Información Financiera')
+                Section::make('Información financiera')
                     ->columns(3)
                     ->collapsed()
                     ->schema([
@@ -137,7 +137,7 @@ class EquipmentInfolist
                             }),
                     ]),
 
-                Section::make('Indicadores de Confiabilidad')
+                Section::make('Indicadores de confiabilidad')
                     ->columns(4)
                     ->schema([
                         TextEntry::make('kpi_stale_badge')

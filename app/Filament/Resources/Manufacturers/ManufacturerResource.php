@@ -25,7 +25,7 @@ class ManufacturerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice;
 
-    protected static ?string $modelLabel = 'Fabricante';
+    protected static ?string $modelLabel = 'fabricante';
 
     protected static ?string $pluralModelLabel = 'Fabricantes';
 

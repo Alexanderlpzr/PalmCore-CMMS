@@ -63,6 +63,7 @@ class WorkOrderInfolist
                             ->label('Responsable(s)')
                             ->placeholder('—'),
                         TextEntry::make('meter_reading')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Horómetro')
                             ->placeholder('—')
                             ->suffix(' h'),

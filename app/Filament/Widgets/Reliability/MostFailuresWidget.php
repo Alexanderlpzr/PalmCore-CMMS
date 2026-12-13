@@ -18,7 +18,7 @@ class MostFailuresWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Equipos con Más Fallas — Top 10')
+            ->heading('Equipos con más fallas — Top 10')
             ->query(
                 EquipmentKpi::query()
                     ->with(['equipment', 'equipment.plant'])

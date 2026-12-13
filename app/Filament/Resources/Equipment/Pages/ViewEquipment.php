@@ -30,7 +30,7 @@ class ViewEquipment extends ViewRecord
                 ->label('Ver QR')
                 ->tooltip('Muestra el código QR de este equipo para imprimir o escanear')
                 ->icon(Heroicon::OutlinedQrCode)
-                ->color('info')
+                ->color('gray')
                 ->modalHeading(fn (): string => 'QR — '.$this->record->code)
                 ->modalWidth('sm')
                 ->modalSubmitAction(false)

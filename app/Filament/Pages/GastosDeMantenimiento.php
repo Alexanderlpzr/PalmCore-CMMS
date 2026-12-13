@@ -40,9 +40,9 @@ class GastosDeMantenimiento extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Gastos de Mantenimiento';
+    protected static ?string $navigationLabel = 'Gastos de mantenimiento';
 
-    protected static ?string $title = 'Gastos de Mantenimiento';
+    protected static ?string $title = 'Gastos de mantenimiento';
 
     protected static ?int $navigationSort = 4;
 

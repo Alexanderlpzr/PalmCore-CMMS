@@ -17,7 +17,7 @@
 <div class="doc-body">
 
     <div class="report-title">
-        <h1>Órdenes de Trabajo</h1>
+        <h1>Órdenes de trabajo</h1>
         <p>{{ $ordenes->count() }} OT(s) · Generado el {{ $generatedAt->format('d/m/Y H:i') }}</p>
     </div>
 

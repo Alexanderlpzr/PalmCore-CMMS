@@ -206,7 +206,7 @@ class HomePageService
                 [
                     'key' => 'budget_used',
                     'count' => $budgetPercent ?? 0,
-                    'suffix' => $budgetPercent !== null ? '%' : '',
+                    'suffix' => $budgetPercent !== null ? ' %' : '',
                     'label' => 'Presupuesto ejecutado',
                     'hint' => $budgetPercent !== null
                         ? 'Del presupuesto de mantenimiento del mes'

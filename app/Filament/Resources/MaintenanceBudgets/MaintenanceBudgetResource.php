@@ -27,7 +27,7 @@ class MaintenanceBudgetResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static ?string $modelLabel = 'Presupuesto';
+    protected static ?string $modelLabel = 'presupuesto';
 
     protected static ?string $pluralModelLabel = 'Presupuestos';
 

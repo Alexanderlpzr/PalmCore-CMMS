@@ -29,7 +29,7 @@ class CarouselSlideResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Imagen del carrusel';
+    protected static ?string $modelLabel = 'imagen del carrusel';
 
     protected static ?string $pluralModelLabel = 'Imágenes del carrusel';
 

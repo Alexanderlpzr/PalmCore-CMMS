@@ -331,9 +331,9 @@ it('ExcelReportManager dispatches the correct job for each ExcelReportType', fun
 it('ExcelReportType has correct labels in Spanish', function () {
     expect(ExcelReportType::Inventory->label())->toBe('Inventario')
         ->and(ExcelReportType::Reliability->label())->toBe('Confiabilidad')
-        ->and(ExcelReportType::WorkOrders->label())->toBe('Órdenes de Trabajo')
-        ->and(ExcelReportType::DowntimeEvents->label())->toBe('Eventos de Parada')
-        ->and(ExcelReportType::MaintenancePlans->label())->toBe('Planes de Mantenimiento');
+        ->and(ExcelReportType::WorkOrders->label())->toBe('Órdenes de trabajo')
+        ->and(ExcelReportType::DowntimeEvents->label())->toBe('Eventos de parada')
+        ->and(ExcelReportType::MaintenancePlans->label())->toBe('Planes de mantenimiento');
 });
 
 it('ExcelReportType filenames have correct prefixes and xlsx extension', function () {

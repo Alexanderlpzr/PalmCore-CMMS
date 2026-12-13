@@ -11,7 +11,7 @@ class CostByEquipmentWidget extends ChartWidget
 {
     use DiceCuandoNoHayDatos;
 
-    protected ?string $heading = 'Costo por Equipo';
+    protected ?string $heading = 'Costo por equipo';
 
     protected ?string $pollingInterval = null;
 

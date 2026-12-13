@@ -35,7 +35,7 @@ class CustomerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static ?string $modelLabel = 'Cliente';
+    protected static ?string $modelLabel = 'cliente';
 
     protected static ?string $pluralModelLabel = 'Clientes';
 

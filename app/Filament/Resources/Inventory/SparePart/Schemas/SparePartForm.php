@@ -71,7 +71,7 @@ class SparePartForm
                             ->required(),
                     ]),
 
-                Section::make('Costos y Stock')
+                Section::make('Costos y stock')
                     ->columns(2)
                     ->schema([
                         TextInput::make('unit_cost')
@@ -103,7 +103,7 @@ class SparePartForm
                             ->minValue(0),
                     ]),
 
-                Section::make('Proveedor y Fabricante')
+                Section::make('Proveedor y fabricante')
                     ->columns(2)
                     ->schema([
                         Select::make('manufacturer_id')
@@ -118,7 +118,7 @@ class SparePartForm
                             ->nullable(),
                     ]),
 
-                Section::make('Notas y Estado')
+                Section::make('Notas y estado')
                     ->columns(2)
                     ->schema([
                         Textarea::make('notes')

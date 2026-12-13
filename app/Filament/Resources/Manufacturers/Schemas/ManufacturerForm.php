@@ -14,7 +14,7 @@ class ManufacturerForm
     {
         return $schema
             ->components([
-                Section::make('Información del Fabricante')
+                Section::make('Información del fabricante')
                     ->columns(2)
                     ->schema([
                         TextInput::make('code')

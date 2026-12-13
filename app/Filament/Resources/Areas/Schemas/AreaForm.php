@@ -16,7 +16,7 @@ class AreaForm
     {
         return $schema
             ->components([
-                Section::make('Información de la Sección')
+                Section::make('Información de la sección')
                     ->columns(2)
                     ->schema([
                         Select::make('plant_id')

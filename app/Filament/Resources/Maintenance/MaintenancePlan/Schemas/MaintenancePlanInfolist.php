@@ -67,6 +67,7 @@ class MaintenancePlanInfolist
                             ->label('Frecuencia de tiempo')
                             ->placeholder('—'),
                         TextEntry::make('meter_interval')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Intervalo horómetro')
                             ->suffix(' h')
                             ->placeholder('—'),
@@ -76,7 +77,7 @@ class MaintenancePlanInfolist
                             ->placeholder('—'),
                     ]),
 
-                Section::make('Configuración Avanzada')
+                Section::make('Configuración avanzada')
                     ->columns(2)
                     ->schema([
                         IconEntry::make('pause_when_equipment_inactive')
@@ -87,6 +88,7 @@ class MaintenancePlanInfolist
                             ->suffix(' días')
                             ->placeholder('—'),
                         TextEntry::make('grace_meter_hours')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Gracia horómetro')
                             ->suffix(' h')
                             ->placeholder('—'),

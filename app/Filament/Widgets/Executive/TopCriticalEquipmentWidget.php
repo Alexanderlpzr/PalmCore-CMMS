@@ -23,7 +23,7 @@ class TopCriticalEquipmentWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Equipos Críticos — Top 10 por Fallas')
+            ->heading('Equipos críticos — Top 10 por fallas')
             ->records(function (): array {
                 [$from, $to] = DashboardPeriod::resolve($this->pageFilters);
 

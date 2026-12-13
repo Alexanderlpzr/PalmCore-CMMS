@@ -30,7 +30,7 @@ class CarrierResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static ?string $modelLabel = 'Transportadora';
+    protected static ?string $modelLabel = 'transportadora';
 
     protected static ?string $pluralModelLabel = 'Transportadoras';
 

@@ -135,12 +135,12 @@ class ViewWorkOrder extends ViewRecord
             // Disponible en cualquier estado, porque el costo se suele conocer al
             // terminar.
             Action::make('edit_costs')
-                ->label('Editar Costo')
+                ->label('Editar costo')
                 ->tooltip('Ajusta manualmente el costo de esta OT')
                 ->icon(Heroicon::OutlinedCurrencyDollar)
                 ->color('gray')
                 ->visible(fn (): bool => auth()->user()->can('work-orders.update'))
-                ->modalHeading('Editar Costo')
+                ->modalHeading('Editar costo')
                 ->form($this->costFields())
                 ->action(function (array $data, WorkOrderService $service): void {
                     $service->updateCosts($this->record, $data);

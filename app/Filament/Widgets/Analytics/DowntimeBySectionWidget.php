@@ -22,7 +22,7 @@ class DowntimeBySectionWidget extends ChartWidget
     use InteractsWithPageFilters;
     use MuestraLosValoresEnBarras;
 
-    protected ?string $heading = 'Horas de Parada por Sección';
+    protected ?string $heading = 'Horas de parada por sección';
 
     protected ?string $pollingInterval = null;
 

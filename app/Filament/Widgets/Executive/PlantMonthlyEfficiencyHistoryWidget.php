@@ -29,7 +29,7 @@ class PlantMonthlyEfficiencyHistoryWidget extends ChartWidget
 
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Eficiencia y Disponibilidad — Meses Cerrados';
+    protected ?string $heading = 'Eficiencia y disponibilidad — meses cerrados';
 
     protected ?string $pollingInterval = null;
 

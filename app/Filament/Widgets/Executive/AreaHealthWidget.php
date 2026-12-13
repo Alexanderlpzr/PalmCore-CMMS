@@ -23,7 +23,7 @@ class AreaHealthWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Salud por Sección')
+            ->heading('Salud por sección')
             ->records(function (): array {
                 [$from, $to] = DashboardPeriod::resolve($this->pageFilters);
 

@@ -13,7 +13,7 @@ class PlantForm
     {
         return $schema
             ->components([
-                Section::make('Información de la Planta')
+                Section::make('Información de la planta')
                     ->columns(2)
                     ->schema([
                         TextInput::make('code')

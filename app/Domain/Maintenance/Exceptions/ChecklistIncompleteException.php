@@ -30,7 +30,7 @@ class ChecklistIncompleteException extends BusinessRuleException
     {
         return new self(
             sprintf(
-                'No se puede completar la Orden de Trabajo %s: faltan %d medición(es) obligatoria(s) del checklist.',
+                'No se puede completar la orden de trabajo %s: faltan %d medición(es) obligatoria(s) del checklist.',
                 $workOrder->work_order_number,
                 $missing,
             ),
@@ -42,7 +42,7 @@ class ChecklistIncompleteException extends BusinessRuleException
     {
         return new self(
             sprintf(
-                'No se puede completar la Orden de Trabajo %s: %d tarea(s) sin ejecutar ni omitir.',
+                'No se puede completar la orden de trabajo %s: %d tarea(s) sin ejecutar ni omitir.',
                 $workOrder->work_order_number,
                 $unresolved,
             ),

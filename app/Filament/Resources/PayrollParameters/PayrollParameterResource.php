@@ -28,7 +28,7 @@ class PayrollParameterResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?string $modelLabel = 'Parámetro de nómina';
+    protected static ?string $modelLabel = 'parámetro de nómina';
 
     protected static ?string $pluralModelLabel = 'Parámetros de nómina';
 

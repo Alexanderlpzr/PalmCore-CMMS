@@ -19,7 +19,7 @@ class WorkOrdersRelationManager extends RelationManager
 {
     protected static string $relationship = 'workOrders';
 
-    protected static ?string $title = 'Hoja de Vida (Órdenes de Trabajo)';
+    protected static ?string $title = 'Hoja de vida (órdenes de trabajo)';
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {

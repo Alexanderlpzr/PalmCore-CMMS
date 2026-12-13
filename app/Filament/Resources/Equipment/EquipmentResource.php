@@ -29,7 +29,7 @@ class EquipmentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
 
-    protected static ?string $modelLabel = 'Equipo';
+    protected static ?string $modelLabel = 'equipo';
 
     protected static ?string $pluralModelLabel = 'Equipos';
 

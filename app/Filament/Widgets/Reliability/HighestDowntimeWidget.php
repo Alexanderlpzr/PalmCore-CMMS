@@ -18,7 +18,7 @@ class HighestDowntimeWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Equipos con Mayor Tiempo de Parada — Top 10')
+            ->heading('Equipos con mayor tiempo de parada — Top 10')
             ->query(
                 EquipmentKpi::query()
                     ->with(['equipment', 'equipment.plant'])

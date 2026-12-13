@@ -23,7 +23,7 @@ class HolidayResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static ?string $modelLabel = 'Festivo';
+    protected static ?string $modelLabel = 'festivo';
 
     protected static ?string $pluralModelLabel = 'Festivos';
 

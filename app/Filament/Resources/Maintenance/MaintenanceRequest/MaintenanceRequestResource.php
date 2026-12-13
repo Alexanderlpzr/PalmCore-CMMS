@@ -26,9 +26,9 @@ class MaintenanceRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static ?string $modelLabel = 'Solicitud de Mantenimiento';
+    protected static ?string $modelLabel = 'solicitud de mantenimiento';
 
-    protected static ?string $pluralModelLabel = 'Solicitudes de Mantenimiento';
+    protected static ?string $pluralModelLabel = 'Solicitudes de mantenimiento';
 
     protected static bool $hasTitleCaseModelLabel = false;
 

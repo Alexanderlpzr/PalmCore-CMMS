@@ -25,7 +25,7 @@ class SupplierResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 
-    protected static ?string $modelLabel = 'Proveedor';
+    protected static ?string $modelLabel = 'proveedor';
 
     protected static ?string $pluralModelLabel = 'Proveedores';
 

@@ -17,7 +17,7 @@
 <div class="doc-body">
 
     <div class="report-title">
-        <h1>Paradas de Planta — {{ $plant?->name ?? 'Todas las plantas' }}</h1>
+        <h1>Paradas de planta — {{ $plant?->name ?? 'Todas las plantas' }}</h1>
         <p>{{ $paros->count() }} paro(s) · {{ number_format($horasTotales, 2, ',', '.') }} horas · Generado el {{ $generatedAt->format('d/m/Y H:i') }}</p>
     </div>
 

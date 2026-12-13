@@ -25,7 +25,7 @@ class AttendanceDayResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static ?string $modelLabel = 'Día de asistencia';
+    protected static ?string $modelLabel = 'día de asistencia';
 
     protected static ?string $pluralModelLabel = 'Horas por confirmar';
 

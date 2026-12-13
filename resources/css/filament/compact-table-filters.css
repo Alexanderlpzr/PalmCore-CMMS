@@ -35,7 +35,7 @@
 
 @media (min-width: 40rem) {
     .fi-ta-filters-above-content-ctn .fi-grid-col:not(:has(.fi-sc.fi-grid)) {
-        flex: 1 1 8rem;
+        flex: 1 1 6.5rem;
         max-width: 17rem;
     }
 }

@@ -76,7 +76,6 @@ class EmployeesTable
                     ->searchable()
                     ->sortable()
                     ->limitWithTooltip(30),
-
                 TextColumn::make('employee_code')
                     ->label('Código')
                     ->description(fn (Employee $record): ?string => $record->company_code)
@@ -84,71 +83,21 @@ class EmployeesTable
                     ->sortable()
                     ->placeholder('—')
                     ->toggleable(),
-
                 TextColumn::make('full_name')
                     ->label('Nombre')
                     ->getStateUsing(fn (Employee $record): string => $record->fullName())
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(['last_name']),
-
                 TextColumn::make('document_number')
                     ->label('Documento')
                     ->searchable()
                     ->sortable()
                     ->alignEnd(),
-
-                // Ordenando por aquí sale la lista por antigüedad: ascendente, del más
-                // antiguo al más reciente.
-                TextColumn::make('hire_date')
-                    ->label('Ingreso')
-                    ->date('d/m/Y')
-                    ->description(fn (Employee $record): ?string => $record->hire_date
-                        ? $record->hire_date->diffForHumans(now(), ['syntax' => CarbonInterface::DIFF_ABSOLUTE, 'parts' => 1]).' en la empresa'
-                        : null)
-                    ->placeholder('—')
-                    ->sortable()
-                    ->toggleable(),
-
-                // Hasta cuándo va el contrato a término fijo; en rojo si vence en 30 días.
-                TextColumn::make('contract_end_date')
-                    ->label('Fin de contrato')
-                    ->date('d/m/Y')
-                    ->color(fn (Employee $record): ?string => $record->contractEndsWithin(30) ? 'danger' : null)
-                    ->description(fn (Employee $record): ?string => $record->contractEndsWithin(30)
-                        ? 'Vence '.$record->contract_end_date->diffForHumans()
-                        : null)
-                    ->placeholder('—')
-                    ->sortable()
-                    ->toggleable(),
-
-                TextColumn::make('phone')
-                    ->label('Celular')
-                    ->placeholder('—')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()
                     ->formatStateUsing(fn (EmploymentStatus $state): string => $state->label())
                     ->color(fn (EmploymentStatus $state): string => $state->color()),
-
-                // La columna que más se va a mirar cuando algo no cuadre en las horas.
-                IconColumn::make('excluded_from_overtime')
-                    ->label('Sin extras')
-                    ->boolean()
-                    ->tooltip('Dirección, confianza y manejo: no causa horas extras ni recargos.')
-                    ->toggleable(),
-
-                TextColumn::make('base_salary')
-                    ->label('Salario básico')
-                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
-                    ->alignEnd()
-                    ->sortable()
-                    // El sueldo solo lo ve quien tiene ese permiso, aparte de `employees.view`.
-                    // `viewAnySalary` y no `viewSalary`: aquí no hay un empleado concreto.
-                    ->visible(fn (): bool => auth()->user()?->can('viewAnySalary', Employee::class) ?? false)
-                    ->toggleable(),
-
                 // Cuántos de los once documentos obligatorios tiene la carpeta. Solo lo ve
                 // quien puede abrirla: a portería no le dice nada.
                 TextColumn::make('documents_progress')
@@ -165,7 +114,47 @@ class EmployeesTable
                         : null)
                     ->visible(fn (): bool => auth()->user()?->can('viewAny', EmployeeDocument::class) ?? false)
                     ->toggleable(),
-
+                // Hasta cuándo va el contrato a término fijo; en rojo si vence en 30 días.
+                TextColumn::make('contract_end_date')
+                    ->label('Fin de contrato')
+                    ->date('d/m/Y')
+                    ->color(fn (Employee $record): ?string => $record->contractEndsWithin(30) ? 'danger' : null)
+                    ->description(fn (Employee $record): ?string => $record->contractEndsWithin(30)
+                        ? 'Vence '.$record->contract_end_date->diffForHumans()
+                        : null)
+                    ->placeholder('—')
+                    ->sortable()
+                    ->toggleable(),
+                // Ordenando por aquí sale la lista por antigüedad: ascendente, del más
+                // antiguo al más reciente.
+                TextColumn::make('hire_date')
+                    ->label('Ingreso')
+                    ->date('d/m/Y')
+                    ->description(fn (Employee $record): ?string => $record->hire_date
+                        ? $record->hire_date->diffForHumans(now(), ['syntax' => CarbonInterface::DIFF_ABSOLUTE, 'parts' => 1]).' en la empresa'
+                        : null)
+                    ->placeholder('—')
+                    ->sortable()
+                    ->toggleable(),
+                TextColumn::make('phone')
+                    ->label('Celular')
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                // La columna que más se va a mirar cuando algo no cuadre en las horas.
+                IconColumn::make('excluded_from_overtime')
+                    ->label('Sin extras')
+                    ->boolean()
+                    ->tooltip('Dirección, confianza y manejo: no causa horas extras ni recargos.')
+                    ->toggleable(),
+                TextColumn::make('base_salary')
+                    ->label('Salario básico')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
+                    ->alignEnd()
+                    ->sortable()
+                    // El sueldo solo lo ve quien tiene ese permiso, aparte de `employees.view`.
+                    // `viewAnySalary` y no `viewSalary`: aquí no hay un empleado concreto.
+                    ->visible(fn (): bool => auth()->user()?->can('viewAnySalary', Employee::class) ?? false)
+                    ->toggleable(),
                 IconColumn::make('qrCode')
                     ->label('Carné')
                     ->boolean()
@@ -247,6 +236,8 @@ class EmployeesTable
                 // con motivo y cédula, lejos de este botón (ver EmployeeQrActions).
                 Action::make('descargarQr')
                     ->label('Descargar QR')
+                    ->iconButton()
+                    ->tooltip('Descargar el QR del carné')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('gray')
                     ->authorize(fn (Employee $record): bool => auth()->user()?->can('manageQrCode', $record) ?? false)

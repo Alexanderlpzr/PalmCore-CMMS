@@ -49,14 +49,6 @@ class SparePartTable
                     ->label('Nombre')
                     ->searchable()
                     ->limitWithTooltip(35),
-                // Este listado no tiene estado de ciclo de vida, así que la única
-                // píldora se reserva a Criticidad, que es lo que decide si un
-                // repuesto se repone con urgencia. Categoría y ABC son etiquetas
-                // nominales: como texto se leen igual y dejan de competir.
-                TextColumn::make('category_type')
-                    ->label('Categoría')
-                    ->formatStateUsing(fn (SparePartCategoryType $state): string => $state->label())
-                    ->sortable(),
                 TextColumn::make('criticality')
                     ->label('Criticidad')
                     ->badge()
@@ -66,6 +58,14 @@ class SparePartTable
                 TextColumn::make('abc_classification')
                     ->label('ABC')
                     ->formatStateUsing(fn (SparePartAbcClassification $state): string => $state->label())
+                    ->sortable(),
+                // Este listado no tiene estado de ciclo de vida, así que la única
+                // píldora se reserva a Criticidad, que es lo que decide si un
+                // repuesto se repone con urgencia. Categoría y ABC son etiquetas
+                // nominales: como texto se leen igual y dejan de competir.
+                TextColumn::make('category_type')
+                    ->label('Categoría')
+                    ->formatStateUsing(fn (SparePartCategoryType $state): string => $state->label())
                     ->sortable(),
                 TextColumn::make('unit')
                     ->label('UM')
@@ -102,7 +102,7 @@ class SparePartTable
                     ->options(SparePartAbcClassification::options()),
                 // Los que abre el tablero de Almacén.
                 Filter::make('bajo_minimo')
-                    ->label('En el mínimo o por debajo')
+                    ->label('Bajo el mínimo')
                     ->toggle()
                     ->query(fn (Builder $query): Builder => WarehouseDashboard::belowMinimum($query)),
                 Filter::make('sin_existencias')

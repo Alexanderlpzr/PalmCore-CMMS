@@ -20,9 +20,9 @@ class IssueReportResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
-    protected static ?string $modelLabel = 'Reporte de Novedad';
+    protected static ?string $modelLabel = 'reporte de novedad';
 
-    protected static ?string $pluralModelLabel = 'Reportes de Novedad';
+    protected static ?string $pluralModelLabel = 'Reportes de novedad';
 
     protected static bool $hasTitleCaseModelLabel = false;
 

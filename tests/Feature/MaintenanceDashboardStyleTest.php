@@ -61,7 +61,7 @@ it('puts efficiency in the big card everywhere else', function (): void {
 it('shows compliance and open work orders as cards', function (): void {
     Livewire::test(MaintenanceComplianceWidget::class)
         ->assertOk()
-        ->assertSee('Cumplimiento de Preventivo')
+        ->assertSee('Cumplimiento de preventivo')
         ->assertSee('OT abiertas')
         ->assertSee('Nada pendiente');
 });

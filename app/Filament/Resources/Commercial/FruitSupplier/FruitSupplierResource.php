@@ -31,7 +31,7 @@ class FruitSupplierResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static ?string $modelLabel = 'Proveedor de fruta';
+    protected static ?string $modelLabel = 'proveedor de fruta';
 
     protected static ?string $pluralModelLabel = 'Proveedores de fruta';
 

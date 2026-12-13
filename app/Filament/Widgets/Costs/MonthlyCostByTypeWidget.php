@@ -19,7 +19,7 @@ class MonthlyCostByTypeWidget extends ChartWidget
     use InteractsWithPageFilters;
     use ResolvesCostReportFilters;
 
-    protected ?string $heading = 'Gasto por Tipo';
+    protected ?string $heading = 'Gasto por tipo';
 
     protected ?string $pollingInterval = null;
 

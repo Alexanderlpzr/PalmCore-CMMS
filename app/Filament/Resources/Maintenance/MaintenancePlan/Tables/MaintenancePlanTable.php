@@ -29,7 +29,7 @@ class MaintenancePlanTable
         return $table
             // La columna «Faltan» consulta el equipo de cada plan; sin esto sería
             // una consulta extra por fila.
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['equipment', 'schedule']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['equipment', 'schedule', 'equipmentComponent']))
             ->columns([
                 TextColumn::make('plan_number')
                     ->label('Nº Plan')
@@ -41,32 +41,11 @@ class MaintenancePlanTable
                     ->label('Equipo')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('equipmentComponent.name')
-                    ->label('Pieza')
-                    ->placeholder('Todo el equipo')
-                    ->toggleable(),
                 TextColumn::make('name')
                     ->label('Nombre')
+                    ->description(fn (MaintenancePlan $record): ?string => $record->equipmentComponent ? 'Pieza: '.$record->equipmentComponent->name : null)
                     ->searchable()
                     ->limitWithTooltip(40),
-                // Disparador y Frecuencia describen cómo está configurado el plan,
-                // no su estado: la píldora se reserva a «Faltan», que es la cuenta
-                // atrás por la que se entra a esta pantalla.
-                TextColumn::make('trigger_source')
-                    ->label('Disparador')
-                    ->formatStateUsing(fn (MaintenanceTriggerSource $state): string => $state->label())
-                    ->sortable(),
-                TextColumn::make('time_frequency')
-                    ->label('Frecuencia')
-                    ->formatStateUsing(fn (?MaintenanceTimeFrequency $state): ?string => $state?->label())
-                    ->placeholder('—')
-                    ->sortable(),
-                TextColumn::make('meter_interval')
-                    ->label('Horómetro')
-                    ->alignEnd()
-                    ->suffix(' h')
-                    ->placeholder('—')
-                    ->sortable(),
                 TextColumn::make('hours_remaining')
                     ->label('Faltan')
                     ->badge()
@@ -74,16 +53,40 @@ class MaintenancePlanTable
                     ->color(fn (MaintenancePlan $record): string => app(EquipmentMeterReadingService::class)->remainingColor($record))
                     ->tooltip('Horas de horómetro que faltan para el vencimiento')
                     ->placeholder('—'),
-                IconColumn::make('is_active')
-                    ->label('Activo')
-                    ->boolean()
-                    ->trueColor('success')
-                    ->falseColor('gray'),
                 TextColumn::make('schedule.next_due_at')
                     ->label('Próx. vencimiento')
                     ->date('d/m/Y')
                     ->placeholder('Sin programar')
                     ->sortable(),
+                TextColumn::make('time_frequency')
+                    ->label('Frecuencia')
+                    ->formatStateUsing(fn (?MaintenanceTimeFrequency $state): ?string => $state?->label())
+                    ->placeholder('—')
+                    ->sortable(),
+                TextColumn::make('meter_interval')
+                    ->numeric(maxDecimalPlaces: 4)
+                    ->label('Horómetro')
+                    ->alignEnd()
+                    ->suffix(' h')
+                    ->placeholder('—')
+                    ->sortable(),
+                IconColumn::make('is_active')
+                    ->label('Activo')
+                    ->boolean()
+                    ->trueColor('success')
+                    ->falseColor('gray'),
+                // Disparador y Frecuencia describen cómo está configurado el plan,
+                // no su estado: la píldora se reserva a «Faltan», que es la cuenta
+                // atrás por la que se entra a esta pantalla.
+                TextColumn::make('trigger_source')
+                    ->label('Disparador')
+                    ->formatStateUsing(fn (MaintenanceTriggerSource $state): string => $state->label())
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('equipmentComponent.name')
+                    ->label('Pieza')
+                    ->placeholder('Todo el equipo')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('schedule.times_executed')
                     ->label('Ej.')
                     ->placeholder('0')

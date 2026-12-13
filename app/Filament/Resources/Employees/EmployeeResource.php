@@ -33,7 +33,7 @@ class EmployeeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static ?string $modelLabel = 'Trabajador';
+    protected static ?string $modelLabel = 'trabajador';
 
     protected static ?string $pluralModelLabel = 'Personal';
 

@@ -15,9 +15,9 @@ enum ExcelReportType: string
         return match ($this) {
             self::Inventory => 'Inventario',
             self::Reliability => 'Confiabilidad',
-            self::WorkOrders => 'Órdenes de Trabajo',
-            self::DowntimeEvents => 'Eventos de Parada',
-            self::MaintenancePlans => 'Planes de Mantenimiento',
+            self::WorkOrders => 'Órdenes de trabajo',
+            self::DowntimeEvents => 'Eventos de parada',
+            self::MaintenancePlans => 'Planes de mantenimiento',
         };
     }
 

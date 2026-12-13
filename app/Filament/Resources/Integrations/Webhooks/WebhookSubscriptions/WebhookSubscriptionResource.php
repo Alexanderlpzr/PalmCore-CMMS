@@ -26,7 +26,7 @@ class WebhookSubscriptionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
 
-    protected static ?string $modelLabel = 'Webhook';
+    protected static ?string $modelLabel = 'webhook';
 
     protected static ?string $pluralModelLabel = 'Webhooks';
 

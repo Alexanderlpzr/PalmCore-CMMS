@@ -29,7 +29,7 @@ class AnnouncementResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $modelLabel = 'Contenido';
+    protected static ?string $modelLabel = 'contenido';
 
     protected static ?string $pluralModelLabel = 'Contenido';
 

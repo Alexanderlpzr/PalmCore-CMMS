@@ -48,7 +48,7 @@ class SalesOfferResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
 
-    protected static ?string $modelLabel = 'Oferta mercantil';
+    protected static ?string $modelLabel = 'oferta mercantil';
 
     protected static ?string $pluralModelLabel = 'Ofertas mercantiles';
 
@@ -150,6 +150,9 @@ class SalesOfferResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('customer')->withExecution())
             ->columns([
                 TextColumn::make('number')->label('N.º oferta')->searchable()->sortable(),
+                TextColumn::make('status')->label('Estado')->badge()
+                    ->state(fn (SalesOffer $record): string => $record->isClosed() ? 'Cerrada' : 'Abierta')
+                    ->color(fn (SalesOffer $record): string => $record->isClosed() ? 'gray' : 'success'),
                 TextColumn::make('customer.name')->label('Cliente')->searchable()->sortable(),
                 TextColumn::make('product')->label('Producto')
                     ->formatStateUsing(fn (CommercialProduct $state): string => $state->shortLabel()),
@@ -170,12 +173,9 @@ class SalesOfferResource extends Resource
                 TextColumn::make('executed')->label('% ejecutado')
                     ->state(fn (SalesOffer $record): string => self::percent($record->executedRatio()))
                     ->alignEnd(),
-                TextColumn::make('dispatches_count')->label('Cargues')->alignEnd()->sortable(),
-                TextColumn::make('first_loaded_on')->label('Primer despacho')->date('d/m/Y')->placeholder('—')->sortable()->toggleable(),
                 TextColumn::make('last_loaded_on')->label('Último despacho')->date('d/m/Y')->placeholder('—')->sortable(),
-                TextColumn::make('status')->label('Estado')->badge()
-                    ->state(fn (SalesOffer $record): string => $record->isClosed() ? 'Cerrada' : 'Abierta')
-                    ->color(fn (SalesOffer $record): string => $record->isClosed() ? 'gray' : 'success'),
+                TextColumn::make('dispatches_count')->label('Cargues')->alignEnd()->sortable(),
+                TextColumn::make('first_loaded_on')->label('Primer despacho')->date('d/m/Y')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 TableExcelExport::action('Ofertas mercantiles'),

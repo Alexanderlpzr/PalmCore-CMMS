@@ -20,7 +20,7 @@ class TimeLogsRelationManager extends RelationManager
 {
     protected static string $relationship = 'timeLogs';
 
-    protected static ?string $title = 'Registro de Tiempo';
+    protected static ?string $title = 'Registro de tiempo';
 
     public function form(Schema $schema): Schema
     {

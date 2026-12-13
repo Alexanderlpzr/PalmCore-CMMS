@@ -11,7 +11,7 @@ class ParetoFailuresWidget extends ChartWidget
 {
     use DiceCuandoNoHayDatos;
 
-    protected ?string $heading = 'Pareto de Fallas';
+    protected ?string $heading = 'Pareto de fallas';
 
     protected ?string $pollingInterval = null;
 

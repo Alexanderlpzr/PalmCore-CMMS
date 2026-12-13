@@ -15,7 +15,7 @@ class AuditLogInfolist
     {
         return $schema
             ->components([
-                Section::make('Detalles del Evento')
+                Section::make('Detalles del evento')
                     ->columns(2)
                     ->schema([
                         TextEntry::make('event')
@@ -33,7 +33,7 @@ class AuditLogInfolist
                             ->formatStateUsing(fn (string $state): string => class_basename($state)),
 
                         TextEntry::make('auditable_id')
-                            ->label('ID del Registro'),
+                            ->label('ID del registro'),
 
                         TextEntry::make('user.name')
                             ->label('Usuario')
@@ -55,14 +55,14 @@ class AuditLogInfolist
 
                 Grid::make(2)
                     ->schema([
-                        Section::make('Valores Anteriores')
+                        Section::make('Valores anteriores')
                             ->schema([
                                 KeyValueEntry::make('old_values')
                                     ->hiddenLabel()
                                     ->placeholder('—'),
                             ]),
 
-                        Section::make('Valores Nuevos')
+                        Section::make('Valores nuevos')
                             ->schema([
                                 KeyValueEntry::make('new_values')
                                     ->hiddenLabel()

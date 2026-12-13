@@ -36,7 +36,7 @@ class KernelTollLoadResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
-    protected static ?string $modelLabel = 'Cargue a maquila';
+    protected static ?string $modelLabel = 'cargue a maquila';
 
     protected static ?string $pluralModelLabel = 'Maquila de almendra';
 

@@ -12,7 +12,7 @@ class StockRelationManager extends RelationManager
 {
     protected static string $relationship = 'warehouseStock';
 
-    protected static ?string $title = 'Stock por Almacén';
+    protected static ?string $title = 'Stock por almacén';
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {

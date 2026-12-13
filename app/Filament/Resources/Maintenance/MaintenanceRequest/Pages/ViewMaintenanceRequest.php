@@ -56,11 +56,11 @@ class ViewMaintenanceRequest extends ViewRecord
 
             // Approve & create OT in one step: UnderReview → Approved → Converted
             Action::make('approve_and_create_wo')
-                ->label('Aprobar y Crear OT')
-                ->tooltip('Aprueba la solicitud y genera de una vez la Orden de Trabajo planificada')
+                ->label('Aprobar y crear OT')
+                ->tooltip('Aprueba la solicitud y genera de una vez la orden de trabajo planificada')
                 ->icon(Heroicon::OutlinedCheckBadge)
                 ->color('success')
-                ->modalHeading('Aprobar solicitud y crear Orden de Trabajo')
+                ->modalHeading('Aprobar solicitud y crear orden de trabajo')
                 ->modalDescription('La solicitud quedará aprobada y la OT se creará ya planificada y lista para que el técnico inicie el trabajo.')
                 ->visible(fn (): bool => $this->record->status === MaintenanceRequestStatus::UnderReview
                     && auth()->user()->can('approve', $this->record)
@@ -72,7 +72,7 @@ class ViewMaintenanceRequest extends ViewRecord
                         ->multiple()
                         ->searchable()
                         ->required()
-                        ->helperText('No es posible crear la Orden de Trabajo sin al menos un técnico asignado.'),
+                        ->helperText('No es posible crear la orden de trabajo sin al menos un técnico asignado.'),
                     Select::make('work_order_type')
                         ->label('Tipo de OT')
                         ->options(WorkOrderType::options())

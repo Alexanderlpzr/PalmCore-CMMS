@@ -60,7 +60,7 @@ class UserForm
                         self::avatarUpload(),
                     ]),
 
-                Section::make('Rol en el Tenant')
+                Section::make('Rol en la empresa')
                     ->schema([
                         Select::make('roles')
                             ->label('Roles')

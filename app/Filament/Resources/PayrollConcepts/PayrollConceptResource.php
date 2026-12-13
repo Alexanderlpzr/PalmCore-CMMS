@@ -26,7 +26,7 @@ class PayrollConceptResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
 
-    protected static ?string $modelLabel = 'Concepto de nómina';
+    protected static ?string $modelLabel = 'concepto de nómina';
 
     protected static ?string $pluralModelLabel = 'Conceptos de nómina';
 

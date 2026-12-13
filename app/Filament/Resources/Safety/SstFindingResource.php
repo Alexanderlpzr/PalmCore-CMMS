@@ -59,7 +59,7 @@ class SstFindingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldExclamation;
 
-    protected static ?string $modelLabel = 'Hallazgo';
+    protected static ?string $modelLabel = 'hallazgo';
 
     protected static ?string $pluralModelLabel = 'Hallazgos SST y ambientales';
 
@@ -255,12 +255,7 @@ class SstFindingResource extends Resource
             ->columns([
                 TextColumn::make('number')->label('N.º')
                     ->formatStateUsing(fn (SstFinding $record): string => $record->code())
-                    ->sortable(),
-                // Sin píldora: la tabla ya lleva dos (prioridad y estado).
-                TextColumn::make('origin')->label('Origen')
-                    ->formatStateUsing(fn (FindingOrigin $state): string => $state->label())
-                    ->color(fn (FindingOrigin $state): string => $state->color())
-                    ->icon(fn (FindingOrigin $state): string => $state->icon())
+                    ->description(fn (SstFinding $record): string => $record->origin->label())
                     ->sortable(),
                 ImageColumn::make('photo_before_path')->label('Foto')->disk(persistent_disk())->height(44)->square(),
                 TextColumn::make('description')->label('Hallazgo')
@@ -268,24 +263,32 @@ class SstFindingResource extends Resource
                     ->limit(60)
                     ->tooltip(fn (SstFinding $record): ?string => $record->description)
                     ->wrap()
+                    ->extraCellAttributes(['class' => 'min-w-72'])
                     ->searchable(),
+                TextColumn::make('priority')->label('Prioridad')->badge()
+                    ->formatStateUsing(fn (FindingPriority $state): string => $state->label())
+                    ->color(fn (FindingPriority $state): string => $state->color()),
+                TextColumn::make('status')->label('Estado')->badge()
+                    ->formatStateUsing(fn (FindingStatus $state): string => $state->label())
+                    ->color(fn (FindingStatus $state): string => $state->color()),
+                TextColumn::make('due_on')->label('Vence')->date('d/m/Y')->sortable()
+                    ->color(fn (SstFinding $record): ?string => $record->isOverdue() ? 'danger' : null)
+                    ->weight(fn (SstFinding $record): ?string => $record->isOverdue() ? 'bold' : null),
                 TextColumn::make('location')->label('Ubicación')
                     ->state(fn (SstFinding $record): string => $record->locationLabel())
                     ->limit(40)
                     ->tooltip(fn (SstFinding $record): string => $record->locationLabel()),
-                TextColumn::make('priority')->label('Prioridad')->badge()
-                    ->formatStateUsing(fn (FindingPriority $state): string => $state->label())
-                    ->color(fn (FindingPriority $state): string => $state->color()),
                 TextColumn::make('responsables')->label('Responsables')
                     ->state(fn (SstFinding $record): string => $record->tasks->map(fn (SstFindingTask $task): string => $task->area->label().($task->status === FindingStatus::Ejecutado ? ' ✓' : ''))->implode(', ')),
-                TextColumn::make('reported_on')->label('Reporte')->date('d/m/Y')->sortable(),
-                TextColumn::make('due_on')->label('Vence')->date('d/m/Y')->sortable()
-                    ->color(fn (SstFinding $record): ?string => $record->isOverdue() ? 'danger' : null)
-                    ->weight(fn (SstFinding $record): ?string => $record->isOverdue() ? 'bold' : null),
-                TextColumn::make('executed_on')->label('Corrección')->date('d/m/Y')->placeholder('—')->sortable(),
-                TextColumn::make('status')->label('Estado')->badge()
-                    ->formatStateUsing(fn (FindingStatus $state): string => $state->label())
-                    ->color(fn (FindingStatus $state): string => $state->color()),
+                // Ya va debajo del número; la columna queda para ordenar por ella.
+                TextColumn::make('origin')->label('Origen')
+                    ->formatStateUsing(fn (FindingOrigin $state): string => $state->label())
+                    ->color(fn (FindingOrigin $state): string => $state->color())
+                    ->icon(fn (FindingOrigin $state): string => $state->icon())
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('reported_on')->label('Reporte')->date('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('executed_on')->label('Corrección')->date('d/m/Y')->placeholder('—')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 TableExcelExport::action('Hallazgos'),

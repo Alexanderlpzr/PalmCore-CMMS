@@ -44,7 +44,7 @@ class DowntimeEventsTable
                     ->label('Fin')
                     ->dateTime('H:i')
                     ->placeholder('En curso')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('duration_minutes')
                     ->label('Tiempo (h)')
                     ->formatStateUsing(fn (?int $state): string => $state === null
@@ -79,26 +79,27 @@ class DowntimeEventsTable
                     ->description(fn (EquipmentDowntimeEvent $record): ?string => $record->equipment?->code)
                     ->searchable()
                     ->placeholder('Paro de planta'),
-                TextColumn::make('stoppage_cause')
-                    ->label('Causa / Observación')
-                    ->limit(40)
-                    ->tooltip(fn (?string $state): ?string => $state)
-                    ->placeholder('—')
-                    ->toggleable(),
-                TextColumn::make('registeredBy.name')
-                    ->label('Responsable')
-                    ->placeholder('—')
-                    ->toggleable(),
-                IconColumn::make('affects_production')
-                    ->label('Resta horas')
-                    ->boolean()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('confirmation_status')
                     ->label('Firma de producción')
                     ->badge()
                     ->formatStateUsing(fn (?StoppageConfirmationStatus $state): string => $state?->label() ?? '—')
                     ->color(fn (?StoppageConfirmationStatus $state): string => $state?->color() ?? 'gray')
                     ->toggleable(),
+                TextColumn::make('stoppage_cause')
+                    ->label('Causa / Observación')
+                    ->limit(40)
+                    ->wrap()
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->placeholder('—')
+                    ->toggleable(),
+                TextColumn::make('registeredBy.name')
+                    ->label('Responsable')
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('affects_production')
+                    ->label('Resta horas')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->headerActions([
                 TableExcelExport::action('Paros'),
@@ -149,11 +150,6 @@ class DowntimeEventsTable
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filtersFormColumns(3)
             ->persistFiltersInSession()
-            // Filament difiere los filtros por defecto, así que cada atajo necesitaría
-            // además su «Aplicar» y el clic ahorrado se perdería. El coste es una consulta
-            // de más cuando alguien pone «desde» y todavía no «hasta» — que es, además,
-            // una consulta legítima y de las más frecuentes.
-            ->deferFilters(false)
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),

@@ -14,7 +14,7 @@ class SparePartsRelationManager extends RelationManager
 {
     protected static string $relationship = 'stock';
 
-    protected static ?string $title = 'Repuestos en Stock';
+    protected static ?string $title = 'Repuestos en stock';
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {

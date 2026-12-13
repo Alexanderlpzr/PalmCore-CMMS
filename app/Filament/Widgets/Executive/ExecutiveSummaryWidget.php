@@ -39,10 +39,10 @@ class ExecutiveSummaryWidget extends BaseWidget
             Stat::make('OT Abiertas', (string) $summary['open_work_orders'])
                 ->description('Órdenes de trabajo activas'),
 
-            Stat::make('Preventivos Vencidos', (string) $summary['overdue_preventives'])
+            Stat::make('Preventivos vencidos', (string) $summary['overdue_preventives'])
                 ->color($summary['overdue_preventives'] > 0 ? 'danger' : 'success'),
 
-            Stat::make('Costo Mensual', '$ '.number_format($summary['monthly_cost'], 0, ',', '.'))
+            Stat::make('Costo mensual', '$ '.number_format($summary['monthly_cost'], 0, ',', '.'))
                 ->description('Mantenimiento total — '.DashboardPeriod::labelForSnapshot($this->pageFilters)),
         ];
     }

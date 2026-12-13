@@ -13,7 +13,7 @@ class EquipmentCategoryInfolist
     {
         return $schema
             ->components([
-                Section::make('Información de la Categoría')
+                Section::make('Información de la categoría')
                     ->columns(2)
                     ->schema([
                         TextEntry::make('code')

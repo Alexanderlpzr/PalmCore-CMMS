@@ -25,7 +25,7 @@ class PlantMonthlyProductivityHistoryWidget extends ChartWidget
 
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Productividad — Meses Cerrados';
+    protected ?string $heading = 'Productividad — meses cerrados';
 
     protected ?string $pollingInterval = null;
 

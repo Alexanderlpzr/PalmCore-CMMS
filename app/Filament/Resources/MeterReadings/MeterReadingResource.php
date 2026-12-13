@@ -28,7 +28,7 @@ class MeterReadingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 
-    protected static ?string $modelLabel = 'Lectura de horómetro';
+    protected static ?string $modelLabel = 'lectura de horómetro';
 
     protected static ?string $pluralModelLabel = 'Horómetros';
 

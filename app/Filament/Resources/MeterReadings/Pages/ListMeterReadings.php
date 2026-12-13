@@ -132,14 +132,14 @@ class ListMeterReadings extends ListRecords
                 // aparecer disponible en Diario y Semanal a la vez, para que no
                 // haga falta el aviso de conflicto al guardar.
                 Select::make('daily')
-                    ->label('Registro Diario')
+                    ->label('Registro diario')
                     ->helperText('Los equipos críticos que se leen todos los días.')
                     ->multiple()
                     ->searchable()
                     ->live()
                     ->options(fn (Get $get): array => $this->equipmentOptions(exclude: $get('weekly') ?? [])),
                 Select::make('weekly')
-                    ->label('Registro Semanal')
+                    ->label('Registro semanal')
                     ->helperText('Los equipos que se leen una vez por semana.')
                     ->multiple()
                     ->searchable()

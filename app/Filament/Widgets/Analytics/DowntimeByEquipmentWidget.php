@@ -23,7 +23,7 @@ class DowntimeByEquipmentWidget extends ChartWidget
     use InteractsWithPageFilters;
     use MuestraLosValoresEnBarras;
 
-    protected ?string $heading = 'Horas de Parada por Equipo';
+    protected ?string $heading = 'Horas de parada por equipo';
 
     protected ?string $pollingInterval = null;
 

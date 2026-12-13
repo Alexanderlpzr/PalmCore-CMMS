@@ -19,7 +19,7 @@
 
     {{-- Report title bar --}}
     <div class="report-title">
-        <h1>Orden de Trabajo — {{ $workOrder->work_order_number }}</h1>
+        <h1>Orden de trabajo — {{ $workOrder->work_order_number }}</h1>
         <p>{{ $workOrder->title }}</p>
     </div>
 

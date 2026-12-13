@@ -54,8 +54,8 @@ it('ya no muestra las tarjetas de Clasificación, Ubicación ni Auditoría', fun
 it('conserva la ficha técnica, el ciclo de vida y los indicadores en español', function () {
     Livewire::test(ViewEquipment::class, ['record' => $this->equipment->getKey()])
         ->assertSee('Ficha técnica')
-        ->assertSee('Ciclo de Vida')
-        ->assertSee('Indicadores de Confiabilidad')
+        ->assertSee('Ciclo de vida')
+        ->assertSee('Indicadores de confiabilidad')
         ->assertDontSee('Reliability KPIs');
 });
 

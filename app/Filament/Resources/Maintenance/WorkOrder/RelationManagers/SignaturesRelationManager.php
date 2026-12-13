@@ -13,7 +13,7 @@ class SignaturesRelationManager extends RelationManager
 {
     protected static string $relationship = 'signatures';
 
-    protected static ?string $title = 'Firmas de Conformidad';
+    protected static ?string $title = 'Firmas de conformidad';
 
     // Read-only audit trail — signatures are only ever created automatically
     // by WorkOrderService::addSignature() when a técnico completes the OT or

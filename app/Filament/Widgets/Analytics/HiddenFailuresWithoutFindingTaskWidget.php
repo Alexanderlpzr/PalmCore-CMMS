@@ -28,7 +28,7 @@ class HiddenFailuresWithoutFindingTaskWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Fallas Ocultas sin Tarea de Búsqueda')
+            ->heading('Fallas ocultas sin tarea de búsqueda')
             ->query(
                 FailureModeAnalysis::query()
                     ->where('consequence_category', FailureConsequenceCategory::Hidden->value)

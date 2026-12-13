@@ -36,7 +36,7 @@ class AlertResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
 
-    protected static ?string $modelLabel = 'Alerta';
+    protected static ?string $modelLabel = 'alerta';
 
     protected static ?string $pluralModelLabel = 'Alertas';
 

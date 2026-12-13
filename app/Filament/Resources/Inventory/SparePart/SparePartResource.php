@@ -26,7 +26,7 @@ class SparePartResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrench;
 
-    protected static ?string $modelLabel = 'Repuesto';
+    protected static ?string $modelLabel = 'repuesto';
 
     protected static ?string $pluralModelLabel = 'Repuestos';
 

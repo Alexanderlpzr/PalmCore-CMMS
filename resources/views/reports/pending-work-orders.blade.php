@@ -14,7 +14,7 @@
 <div class="doc-body">
 
     <div class="report-title">
-        <h1>Órdenes de Trabajo Pendientes</h1>
+        <h1>Órdenes de trabajo Pendientes</h1>
         <p>Generado el {{ $generatedAt->format('d/m/Y \a \l\a\s H:i') }} — {{ $workOrders->count() }} OT(s) pendiente(s)</p>
     </div>
 

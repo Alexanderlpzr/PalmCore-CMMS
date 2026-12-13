@@ -21,6 +21,7 @@
                 :percent="$tile['percent'] ?? null"
                 :href="$tile['href']"
                 :active="$tile['active']"
+                class="!py-3"
             />
         @endforeach
 
@@ -30,7 +31,7 @@
                 $totales = collect($bars['labels'])->keys()->map(fn (int $i): float => (float) collect($bars['series'])->sum(fn (array $s): float => (float) ($s['values'][$i] ?? 0)));
                 $tope = max(1, (float) $totales->max());
             @endphp
-            <div class="col-span-2 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-gray-900">
+            <div class="col-span-2 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm dark:border-white/10 dark:bg-gray-900">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ $bars['title'] }}</p>
                     <div class="flex flex-wrap gap-x-3 gap-y-1">
@@ -39,7 +40,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="flex h-20 items-end gap-1.5">
+                <div class="flex h-14 items-end gap-1.5">
                     @foreach ($bars['labels'] as $i => $etiqueta)
                         @php
                             $detalle = collect($bars['series'])->map(fn (array $s): string => $s['label'].': '.rtrim(rtrim(number_format((float) ($s['values'][$i] ?? 0), 1, ',', '.'), '0'), ','))->implode(' · ');

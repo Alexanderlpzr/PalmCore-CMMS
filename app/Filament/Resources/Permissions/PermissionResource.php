@@ -21,7 +21,7 @@ class PermissionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static ?string $modelLabel = 'Permiso';
+    protected static ?string $modelLabel = 'permiso';
 
     protected static ?string $pluralModelLabel = 'Permisos';
 

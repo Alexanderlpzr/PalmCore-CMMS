@@ -14,7 +14,7 @@
 <div class="doc-body">
 
     <div class="report-title">
-        <h1>Plan de Mantenimiento — {{ $plan->plan_number }}</h1>
+        <h1>Plan de mantenimiento — {{ $plan->plan_number }}</h1>
         <p>{{ $plan->name }}</p>
     </div>
 

@@ -25,9 +25,9 @@ class EquipmentCategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
-    protected static ?string $modelLabel = 'Categoría de Equipo';
+    protected static ?string $modelLabel = 'categoría de equipo';
 
-    protected static ?string $pluralModelLabel = 'Categorías de Equipos';
+    protected static ?string $pluralModelLabel = 'Categorías de equipos';
 
     protected static bool $hasTitleCaseModelLabel = false;
 

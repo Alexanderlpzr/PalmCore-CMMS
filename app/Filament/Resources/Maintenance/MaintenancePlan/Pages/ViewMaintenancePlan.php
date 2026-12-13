@@ -30,7 +30,7 @@ class ViewMaintenancePlan extends ViewRecord
                 ->label('Activar plan')
                 ->icon(Heroicon::OutlinedPlay)
                 ->color('success')
-                ->modalHeading('Activar Plan de Mantenimiento')
+                ->modalHeading('Activar plan de mantenimiento')
                 ->form(fn (): array => $this->buildActivationForm())
                 ->visible(fn (): bool => ! $this->record->is_active)
                 ->action(function (array $data, MaintenancePlanService $service): void {

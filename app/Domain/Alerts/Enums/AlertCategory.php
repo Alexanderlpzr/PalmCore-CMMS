@@ -20,7 +20,7 @@ enum AlertCategory: string
             self::Reliability => 'Confiabilidad',
             self::Maintenance => 'Mantenimiento',
             self::Automation => 'Automatización',
-            self::WorkOrder => 'Órdenes de Trabajo',
+            self::WorkOrder => 'Órdenes de trabajo',
             self::System => 'Sistema',
             self::Safety => 'SST y Ambiental',
         };

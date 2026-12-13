@@ -18,7 +18,7 @@ class CostTrendWidget extends ChartWidget
 
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Tendencia de Costo';
+    protected ?string $heading = 'Tendencia de costo';
 
     protected ?string $pollingInterval = null;
 

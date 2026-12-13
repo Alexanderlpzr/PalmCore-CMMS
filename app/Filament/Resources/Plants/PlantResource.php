@@ -24,7 +24,7 @@ class PlantResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static ?string $modelLabel = 'Planta';
+    protected static ?string $modelLabel = 'planta';
 
     protected static ?string $pluralModelLabel = 'Plantas';
 

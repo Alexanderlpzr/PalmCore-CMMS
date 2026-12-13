@@ -68,3 +68,17 @@
 .fi-in-entry .fi-in-placeholder:where(.dark, .dark *) {
     color: var(--gray-400);
 }
+
+/*
+ * Las listas empiezan más arriba (2026-12-12): en Órdenes de trabajo la primera fila salía
+ * casi al final de la pantalla. La ruta «Órdenes de trabajo › Listado» repetía el título que
+ * tiene debajo, y los bloques quedaban separados por el espacio de una página de lectura.
+ */
+.fi-resource-list-records-page .fi-header .fi-breadcrumbs {
+    display: none;
+}
+
+.fi-resource-list-records-page > .fi-page-header-main-ctn,
+.fi-resource-list-records-page .fi-page-content {
+    row-gap: 1rem;
+}

@@ -29,7 +29,7 @@ class MaintenanceCalendar extends Page
 
     protected static ?string $navigationLabel = 'Calendario';
 
-    protected static ?string $title = 'Calendario de Mantenimiento';
+    protected static ?string $title = 'Calendario de mantenimiento';
 
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 

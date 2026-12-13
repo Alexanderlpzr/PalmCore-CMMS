@@ -30,7 +30,7 @@ class PayrollRunResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static ?string $modelLabel = 'Nómina';
+    protected static ?string $modelLabel = 'nómina';
 
     protected static ?string $pluralModelLabel = 'Nóminas';
 

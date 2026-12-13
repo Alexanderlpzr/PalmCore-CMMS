@@ -54,9 +54,9 @@ class ProductividadYEficiencia extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Productividad y Eficiencia';
+    protected static ?string $navigationLabel = 'Productividad y eficiencia';
 
-    protected static ?string $title = 'Productividad y Eficiencia de Planta';
+    protected static ?string $title = 'Productividad y eficiencia de planta';
 
     protected static ?int $navigationSort = 2;
 

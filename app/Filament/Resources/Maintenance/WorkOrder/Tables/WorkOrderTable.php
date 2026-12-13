@@ -47,6 +47,7 @@ class WorkOrderTable
                 TextColumn::make('equipment.name')
                     ->label('Equipo')
                     ->description(fn (WorkOrder $record): ?string => $record->equipment?->code)
+                    ->limitWithTooltip(28)
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas(
                         'equipment',
                         fn (Builder $equipment) => $equipment
@@ -58,28 +59,6 @@ class WorkOrderTable
                     ->label('Título')
                     ->searchable()
                     ->limitWithTooltip(35),
-                // Tipo y Clase son categorías nominales: se leen igual de bien como
-                // texto y liberan el color para Estado, que es lo que se escanea.
-                TextColumn::make('work_order_type')
-                    ->label('Tipo')
-                    ->formatStateUsing(fn (WorkOrderType $state): string => $state->label())
-                    ->sortable(),
-                TextColumn::make('maintenance_area')
-                    ->label('Clase de mantenimiento')
-                    ->placeholder('—')
-                    ->formatStateUsing(fn (?MaintenanceArea $state): ?string => $state?->label())
-                    ->sortable()
-                    ->toggleable(),
-                TextColumn::make('process')
-                    ->label('Proceso')
-                    ->placeholder('—')
-                    ->formatStateUsing(fn (?PlantProcess $state): ?string => $state?->label())
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('executed_by')
-                    ->label('Responsable(s)')
-                    ->placeholder('—')
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('priority')
                     ->label('Prioridad')
                     ->color(fn (WorkOrderPriority $state): string => $state->color())
@@ -91,11 +70,34 @@ class WorkOrderTable
                     ->color(fn (WorkOrderStatus $state): string => $state->color())
                     ->formatStateUsing(fn (WorkOrderStatus $state): string => $state->label())
                     ->sortable(),
+                // Tipo y Clase son categorías nominales: se leen igual de bien como
+                // texto y liberan el color para Estado, que es lo que se escanea.
+                TextColumn::make('work_order_type')
+                    ->label('Tipo')
+                    ->formatStateUsing(fn (WorkOrderType $state): string => $state->label())
+                    ->sortable(),
                 IconColumn::make('equipment_stopped')
-                    ->label('Equipo parado')
+                    ->label('Parado')
+                    ->tooltip('Si el equipo quedó parado')
                     ->boolean()
                     ->trueColor('danger')
                     ->falseColor('gray'),
+                TextColumn::make('maintenance_area')
+                    ->label('Clase de mantenimiento')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn (?MaintenanceArea $state): ?string => $state?->label())
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('process')
+                    ->label('Proceso')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn (?PlantProcess $state): ?string => $state?->label())
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('executed_by')
+                    ->label('Responsable(s)')
+                    ->placeholder('—')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('planned_start_at')
                     ->label('Fecha planificada')
                     ->date('d/m/Y')
@@ -225,7 +227,7 @@ class WorkOrderTable
                     ->label('Tipo')
                     ->options(WorkOrderType::options()),
                 SelectFilter::make('maintenance_area')
-                    ->label('Clase de mantenimiento')
+                    ->label('Clase')
                     ->options(MaintenanceArea::options()),
                 SelectFilter::make('priority')
                     ->label('Prioridad')
@@ -248,15 +250,11 @@ class WorkOrderTable
                         fn (Builder $technicians) => $technicians->where('user_id', auth()->id())
                     )),
             ])
-            // Igual que en Paradas de Planta: los filtros a la vista en vez de escondidos
-            // en el embudo, y guardados entre visitas. Que se vean es lo que hace seguro
-            // guardarlos — si no, quien vuelve encuentra menos filas y cree que faltan OT.
+            // Guardados entre visitas, como en Paradas de Planta. Que se vean es lo que hace
+            // seguro guardarlos — si no, quien vuelve encuentra menos filas y cree que faltan OT.
             ->filtersLayout(FiltersLayout::AboveContent)
             ->filtersFormColumns(3)
             ->persistFiltersInSession()
-            // Sin esto cada atajo necesitaría además su «Aplicar», y el clic ahorrado se
-            // perdería: Filament difiere los filtros por defecto.
-            ->deferFilters(false)
             ->recordActions([
                 ViewAction::make()
                     ->tooltip('Ver el detalle de esta OT'),

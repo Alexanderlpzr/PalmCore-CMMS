@@ -54,6 +54,7 @@ use App\Security\SsrfValidator;
 use App\Support\BackNavigation;
 use App\Support\Permissions\IndexedPermissionRegistrar;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ForceDeleteBulkAction;
@@ -66,6 +67,8 @@ use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
@@ -182,10 +185,28 @@ class AppServiceProvider extends ServiceProvider
         // «1.234,5» y no «1,234.5»: el que no dice su formato escribe como en Colombia.
         Schema::configureUsing(fn (Schema $schema): Schema => $schema->defaultNumberLocale('es_CO'));
 
+        TrashedFilter::configureUsing(fn (TrashedFilter $filter): TrashedFilter => $filter->label('Eliminados'));
+
         Table::configureUsing(function (Table $table): void {
             $table
                 ->defaultNumberLocale('es_CO')
                 ->striped()
+                /*
+                 * Los filtros, iguales en todas las listas (2026-12-12): a la vista encima de
+                 * la tabla y sin «Aplicar». Unas actuaban solas y otras esperaban el botón, y
+                 * quien elegía un filtro no sabía si ya estaba puesto.
+                 */
+                ->filtersLayout(FiltersLayout::AboveContent)
+                ->deferFilters(false)
+                /*
+                 * Ver, editar y borrar van solo con su icono y el nombre al pasar el ratón: con
+                 * texto ocupaban hasta 250 px por fila y empujaban el estado fuera de la pantalla.
+                 */
+                ->modifyUngroupedRecordActionsUsing(function (Action $action): void {
+                    if (in_array($action->getName(), ['view', 'edit', 'delete', 'restore', 'forceDelete'], true)) {
+                        $action->iconButton();
+                    }
+                })
                 /*
                  * Estado vacío por defecto. El genérico de Filament no distingue
                  * «esta empresa todavía no tiene datos» de «tus filtros no dejan

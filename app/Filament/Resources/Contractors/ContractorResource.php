@@ -23,7 +23,7 @@ class ContractorResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static ?string $modelLabel = 'Contratista';
+    protected static ?string $modelLabel = 'contratista';
 
     protected static ?string $pluralModelLabel = 'Contratistas';
 

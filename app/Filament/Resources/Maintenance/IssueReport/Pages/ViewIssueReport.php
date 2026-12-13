@@ -57,7 +57,7 @@ class ViewIssueReport extends ViewRecord
                     IssueReportStatus::Open,
                     IssueReportStatus::Acknowledged,
                 ], true))
-                // Mismos campos que «Crear Orden de Trabajo». Solo falta elegir
+                // Mismos campos que «Crear orden de trabajo». Solo falta elegir
                 // Sección y Equipo, que ya vienen del reporte. Antes el modal
                 // pedía cuatro datos y dejaba la OT sin responsable ni clase de
                 // mantenimiento, que había que completar entrando a editarla.

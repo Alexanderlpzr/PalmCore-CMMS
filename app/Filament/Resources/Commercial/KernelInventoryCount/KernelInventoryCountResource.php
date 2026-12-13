@@ -33,7 +33,7 @@ class KernelInventoryCountResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static ?string $modelLabel = 'Corte de inventario';
+    protected static ?string $modelLabel = 'corte de inventario';
 
     protected static ?string $pluralModelLabel = 'Inventario de palmiste y torta';
 

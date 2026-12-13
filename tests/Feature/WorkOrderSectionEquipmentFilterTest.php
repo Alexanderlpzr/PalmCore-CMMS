@@ -99,6 +99,6 @@ it('el filtro por equipo se combina con la pestaña Histórico', function () {
 });
 
 it('el panel lateral llama Paradas de Planta a los paros', function () {
-    expect(DowntimeEventResource::getNavigationLabel())->toBe('Paradas de Planta')
-        ->and(DowntimeEventResource::getPluralModelLabel())->toBe('Paradas de Planta');
+    expect(DowntimeEventResource::getNavigationLabel())->toBe('Paradas de planta')
+        ->and(DowntimeEventResource::getPluralModelLabel())->toBe('Paradas de planta');
 });

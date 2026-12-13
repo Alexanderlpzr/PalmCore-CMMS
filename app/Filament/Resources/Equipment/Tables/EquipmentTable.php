@@ -21,6 +21,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -47,10 +48,6 @@ class EquipmentTable
             ->defaultGroup('area.name')
             ->groupingSettingsHidden()
             ->columns([
-                TextColumn::make('area.name')
-                    ->label('Sección')
-                    ->searchable()
-                    ->toggleable(),
                 TextColumn::make('name')
                     ->label('Nombre')
                     ->searchable()
@@ -90,19 +87,26 @@ class EquipmentTable
                     ->label('Categoría')
                     ->searchable()
                     ->toggleable(),
+                TextColumn::make('area.name')
+                    ->label('Sección')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('plant.name')
                     ->label('Planta')
                     ->searchable()
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('manufacturer.name')
                     ->label('Fabricante')
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_active')
                     ->label('Activo')
                     ->boolean()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
+            // Aquí sí tras el icono: la sección, que es el filtro que se usa, tiene su propio
+            // selector en la barra y el resto se pidió fuera de la vista.
+            ->filtersLayout(FiltersLayout::Dropdown)
             ->filters([
                 // La tarjeta «Sin plan preventivo» de arriba lo pone.
                 Filter::make('sin_plan')
@@ -144,7 +148,7 @@ class EquipmentTable
                     ->label('Ver QR')
                     ->tooltip('Muestra el código QR de este equipo para imprimir o escanear')
                     ->icon(Heroicon::OutlinedQrCode)
-                    ->color('info')
+                    ->color('gray')
                     ->modalHeading(fn (Equipment $record): string => 'QR — '.$record->code)
                     ->modalWidth('sm')
                     ->modalSubmitAction(false)

@@ -24,7 +24,7 @@ class EditEquipment extends EditRecord
             Action::make('view_qr')
                 ->label('Ver QR')
                 ->icon(Heroicon::OutlinedQrCode)
-                ->color('info')
+                ->color('gray')
                 ->modalHeading(fn (): string => 'QR — '.$this->record->code)
                 ->modalWidth('sm')
                 ->modalSubmitAction(false)

@@ -25,7 +25,7 @@ class WarehouseResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static ?string $modelLabel = 'Almacén';
+    protected static ?string $modelLabel = 'almacén';
 
     protected static ?string $pluralModelLabel = 'Almacenes';
 

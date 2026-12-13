@@ -26,7 +26,7 @@ class MaintenancePlanForm
     {
         return $schema
             ->components([
-                Section::make('Plan de Mantenimiento')
+                Section::make('Plan de mantenimiento')
                     ->columns(2)
                     ->schema([
                         Select::make('area_filter')
@@ -133,7 +133,7 @@ class MaintenancePlanForm
                             ])),
                     ]),
 
-                Section::make('Configuración Avanzada')
+                Section::make('Configuración avanzada')
                     ->columns(2)
                     ->schema([
                         TextInput::make('estimated_duration_minutes')

@@ -38,9 +38,9 @@ class IndicadoresDeParos extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Indicadores de Paradas';
+    protected static ?string $navigationLabel = 'Indicadores de paradas';
 
-    protected static ?string $title = 'Indicadores de Paradas';
+    protected static ?string $title = 'Indicadores de paradas';
 
     protected static ?int $navigationSort = 2;
 

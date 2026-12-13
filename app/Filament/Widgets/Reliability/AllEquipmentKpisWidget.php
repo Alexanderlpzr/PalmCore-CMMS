@@ -25,7 +25,7 @@ class AllEquipmentKpisWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Todos los Equipos')
+            ->heading('Todos los equipos')
             ->query(EquipmentKpi::query()->with(['equipment', 'equipment.plant']))
             ->columns([
                 TextColumn::make('equipment.name')

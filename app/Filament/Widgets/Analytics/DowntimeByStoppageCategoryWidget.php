@@ -36,7 +36,7 @@ class DowntimeByStoppageCategoryWidget extends ChartWidget
         'Otro' => 'rgba(203, 213, 225, 0.8)',
     ];
 
-    protected ?string $heading = 'Horas de Parada por Causa';
+    protected ?string $heading = 'Horas de parada por causa';
 
     protected ?string $pollingInterval = null;
 

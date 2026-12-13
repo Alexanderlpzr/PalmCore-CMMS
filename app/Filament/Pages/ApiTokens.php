@@ -54,7 +54,7 @@ class ApiTokens extends Page
     {
         return [
             Action::make('createToken')
-                ->label('Crear Token')
+                ->label('Crear token')
                 ->icon('heroicon-o-plus')
                 ->form([
                     TextInput::make('token_name')

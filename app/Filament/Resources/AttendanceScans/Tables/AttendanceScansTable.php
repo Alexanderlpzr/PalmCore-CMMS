@@ -148,7 +148,7 @@ class AttendanceScansTable
                     ),
             ])
             // Los filtros a la vista: el día se cambia sin abrir un menú.
-            ->filtersLayout(FiltersLayout::AboveContentCollapsible)
+            ->filtersLayout(FiltersLayout::AboveContent)
             ->filtersFormColumns(4)
             // Lo filtrado, en Excel.
             ->headerActions([

@@ -18,7 +18,7 @@ class WorstAvailabilityWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Equipos con Peor Disponibilidad — Top 10')
+            ->heading('Equipos con peor disponibilidad — Top 10')
             ->query(
                 EquipmentKpi::query()
                     ->with(['equipment', 'equipment.plant'])

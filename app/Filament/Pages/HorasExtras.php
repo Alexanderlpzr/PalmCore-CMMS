@@ -19,6 +19,7 @@ use App\Support\Hours;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
@@ -187,60 +188,63 @@ class HorasExtras extends Page implements HasTable
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Cerrar')
                     ->modalWidth('7xl'),
-                // Sus días del periodo, para ajustar horas o anular un día sin salir de aquí.
-                Action::make('dias')
-                    ->label('Días')
-                    ->icon(Heroicon::OutlinedCalendarDays)
-                    ->modalHeading(fn (Employee $record): string => 'Días de '.$record->fullName())
-                    ->modalContent(fn (Employee $record) => view('filament.pages.partials.dias-del-trabajador', ['employee' => $record]))
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Cerrar')
-                    ->modalWidth('7xl'),
-                Action::make('verFormato')
-                    ->label('Ver')
-                    ->icon(Heroicon::OutlinedEye)
-                    ->tooltip('El formato en la ficha del trabajador')
-                    ->visible(fn (Employee $record): bool => EmployeeResource::fileUrl($record) !== null)
-                    ->url(fn (Employee $record): ?string => EmployeeResource::fileUrl($record, ['relation' => 1])),
-                // Todas sus horas del período, para volver a cargarlas (a mano o con el libro).
-                Action::make('borrarHoras')
-                    ->label('Borrar horas')
-                    ->icon(Heroicon::OutlinedTrash)
-                    ->color('danger')
-                    ->authorize(fn (): bool => auth()->user()?->can('correct', AttendanceScan::class) ?? false)
-                    ->modalHeading(fn (Employee $record): string => 'Borrar las horas de '.$record->fullName())
-                    ->modalDescription(fn (): string => self::clearDescription($this->window()))
-                    ->schema([
-                        Textarea::make('reason')
-                            ->label('Justificación (opcional)')
-                            ->rows(2),
-                    ])
-                    ->modalSubmitActionLabel('Borrar las horas')
-                    ->action(function (Employee $record, array $data, Action $action): void {
-                        $this->clearHours(collect([$record]), (string) ($data['reason'] ?? ''), $action);
-                    }),
-                Action::make('pdf')
-                    ->label('PDF')
-                    ->icon(Heroicon::OutlinedDocumentArrowDown)
-                    ->color('gray')
-                    ->action(function (Employee $record): StreamedResponse {
-                        [$from, $to] = $this->window();
-                        $service = app(Formato::class);
+                // Con los siete botones en fila, las horas quedaban fuera de la pantalla.
+                ActionGroup::make([
+                    // Sus días del periodo, para ajustar horas o anular un día sin salir de aquí.
+                    Action::make('dias')
+                        ->label('Días')
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->modalHeading(fn (Employee $record): string => 'Días de '.$record->fullName())
+                        ->modalContent(fn (Employee $record) => view('filament.pages.partials.dias-del-trabajador', ['employee' => $record]))
+                        ->modalSubmitAction(false)
+                        ->modalCancelActionLabel('Cerrar')
+                        ->modalWidth('7xl'),
+                    Action::make('verFormato')
+                        ->label('Ver')
+                        ->icon(Heroicon::OutlinedEye)
+                        ->tooltip('El formato en la ficha del trabajador')
+                        ->visible(fn (Employee $record): bool => EmployeeResource::fileUrl($record) !== null)
+                        ->url(fn (Employee $record): ?string => EmployeeResource::fileUrl($record, ['relation' => 1])),
+                    // Todas sus horas del período, para volver a cargarlas (a mano o con el libro).
+                    Action::make('borrarHoras')
+                        ->label('Borrar horas')
+                        ->icon(Heroicon::OutlinedTrash)
+                        ->color('danger')
+                        ->authorize(fn (): bool => auth()->user()?->can('correct', AttendanceScan::class) ?? false)
+                        ->modalHeading(fn (Employee $record): string => 'Borrar las horas de '.$record->fullName())
+                        ->modalDescription(fn (): string => self::clearDescription($this->window()))
+                        ->schema([
+                            Textarea::make('reason')
+                                ->label('Justificación (opcional)')
+                                ->rows(2),
+                        ])
+                        ->modalSubmitActionLabel('Borrar las horas')
+                        ->action(function (Employee $record, array $data, Action $action): void {
+                            $this->clearHours(collect([$record]), (string) ($data['reason'] ?? ''), $action);
+                        }),
+                    Action::make('pdf')
+                        ->label('PDF')
+                        ->icon(Heroicon::OutlinedDocumentArrowDown)
+                        ->color('gray')
+                        ->action(function (Employee $record): StreamedResponse {
+                            [$from, $to] = $this->window();
+                            $service = app(Formato::class);
 
-                        return response()->streamDownload(
-                            fn () => print $service->generate($record, $from, $to, auth()->user()?->can('viewSalary', $record) ?? false),
-                            $service->filename($record, $to),
-                        );
-                    }),
-                Action::make('excel')
-                    ->label('Excel')
-                    ->icon(Heroicon::OutlinedTableCells)
-                    ->color('gray')
-                    ->action(function (Employee $record): StreamedResponse {
-                        [$from, $to] = $this->window();
+                            return response()->streamDownload(
+                                fn () => print $service->generate($record, $from, $to, auth()->user()?->can('viewSalary', $record) ?? false),
+                                $service->filename($record, $to),
+                            );
+                        }),
+                    Action::make('excel')
+                        ->label('Excel')
+                        ->icon(Heroicon::OutlinedTableCells)
+                        ->color('gray')
+                        ->action(function (Employee $record): StreamedResponse {
+                            [$from, $to] = $this->window();
 
-                        return app(FormatoHorasExtrasExcel::class)->download(collect([$record]), $from, $to, auth()->user()?->can('viewSalary', $record) ?? false);
-                    }),
+                            return app(FormatoHorasExtrasExcel::class)->download(collect([$record]), $from, $to, auth()->user()?->can('viewSalary', $record) ?? false);
+                        }),
+                ]),
             ])
             ->toolbarActions([
                 BulkAction::make('borrarHorasSeleccionados')

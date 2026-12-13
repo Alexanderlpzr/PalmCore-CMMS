@@ -13,7 +13,7 @@ class SupplierInfolist
     {
         return $schema
             ->components([
-                Section::make('Información del Proveedor')
+                Section::make('Información del proveedor')
                     ->columns(2)
                     ->schema([
                         TextEntry::make('code')

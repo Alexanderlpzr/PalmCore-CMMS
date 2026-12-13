@@ -28,7 +28,7 @@ class WorkOrderForm
     {
         return $schema
             ->components([
-                Section::make('Orden de Trabajo')
+                Section::make('Orden de trabajo')
                     ->columns(2)
                     ->schema([
                         Select::make('area_filter')
@@ -160,7 +160,7 @@ class WorkOrderForm
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Impacto en Equipo')
+                Section::make('Impacto en equipo')
                     ->columns(2)
                     ->schema([
                         Toggle::make('equipment_stopped')

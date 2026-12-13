@@ -170,7 +170,7 @@ class EquipmentForm
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Fabricante y Proveedor')
+                Section::make('Fabricante y proveedor')
                     ->columns(2)
                     ->schema([
                         Select::make('manufacturer_id')
@@ -223,7 +223,7 @@ class EquipmentForm
                             ])->id),
                     ]),
 
-                Section::make('Ciclo de Vida')
+                Section::make('Ciclo de vida')
                     ->columns(2)
                     ->schema([
                         DatePicker::make('purchase_date')
@@ -246,7 +246,7 @@ class EquipmentForm
                             ->step(0.5),
                     ]),
 
-                Section::make('Información Financiera')
+                Section::make('Información financiera')
                     ->columns(3)
                     ->collapsed()
                     ->schema([

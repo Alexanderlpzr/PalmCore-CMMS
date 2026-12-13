@@ -70,7 +70,7 @@ class PartsRelationManager extends RelationManager
                         ->helperText('Solo para repuestos sin enlace de inventario.'),
                 ]),
 
-            Section::make('Enlace de Inventario')
+            Section::make('Enlace de inventario')
                 ->description('Opcional. Vincula este repuesto al módulo de inventario para reserva y trazabilidad de stock.')
                 ->columns(2)
                 ->schema([

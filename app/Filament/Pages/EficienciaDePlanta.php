@@ -32,9 +32,9 @@ class EficienciaDePlanta extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Eficiencia de Planta';
+    protected static ?string $navigationLabel = 'Eficiencia de planta';
 
-    protected static ?string $title = 'Eficiencia de Planta';
+    protected static ?string $title = 'Eficiencia de planta';
 
     protected static ?int $navigationSort = 3;
 

@@ -40,9 +40,9 @@ class PurchaseOrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
 
-    protected static ?string $modelLabel = 'Orden de Compra';
+    protected static ?string $modelLabel = 'orden de compra';
 
-    protected static ?string $pluralModelLabel = 'Órdenes de Compra';
+    protected static ?string $pluralModelLabel = 'Órdenes de compra';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
@@ -121,7 +121,7 @@ class PurchaseOrderResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Orden de Compra')
+            Section::make('Orden de compra')
                 ->columns(3)
                 ->schema([
                     TextEntry::make('po_number')->label('Número')->weight('bold')->copyable(),
@@ -149,9 +149,9 @@ class PurchaseOrderResource extends Resource
                                 ->formatStateUsing(fn ($state, $record): string => "{$record->sparePart?->code} — {$record->sparePart?->name}")
                                 ->columnSpan(1),
                             TextEntry::make('quantity_ordered')->label('Pedido')
-                                ->numeric(decimalPlaces: 2),
+                                ->numeric(maxDecimalPlaces: 2),
                             TextEntry::make('quantity_received')->label('Recibido')
-                                ->numeric(decimalPlaces: 2)
+                                ->numeric(maxDecimalPlaces: 2)
                                 ->color(fn ($record): string => $record->isFullyReceived() ? 'success' : 'warning'),
                             TextEntry::make('line_total')->label('Total renglón')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap']),
                         ]),

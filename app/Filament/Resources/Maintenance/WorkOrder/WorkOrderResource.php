@@ -28,9 +28,9 @@ class WorkOrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
 
-    protected static ?string $modelLabel = 'Orden de Trabajo';
+    protected static ?string $modelLabel = 'orden de trabajo';
 
-    protected static ?string $pluralModelLabel = 'Órdenes de Trabajo';
+    protected static ?string $pluralModelLabel = 'Órdenes de trabajo';
 
     protected static bool $hasTitleCaseModelLabel = false;
 

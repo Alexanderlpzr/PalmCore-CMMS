@@ -18,7 +18,7 @@ class CostByTypeWidget extends ChartWidget
 
     use InteractsWithPageFilters;
 
-    protected ?string $heading = 'Costos por Tipo';
+    protected ?string $heading = 'Costos por tipo';
 
     protected ?string $pollingInterval = null;
 

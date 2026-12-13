@@ -28,31 +28,25 @@ class PayrollRunsTable
             ->recordUrl(fn (PayrollRun $record): string => PayrollRunResource::getUrl(PayrollRunResource::canEdit($record) ? 'edit' : 'view', ['record' => $record]))
             ->columns([
                 TextColumn::make('name')->label('Período')->searchable()->sortable(),
-
-                TextColumn::make('period_start')
-                    ->label('Desde')
-                    ->date('d/m/Y')
-                    ->sortable(),
-
-                TextColumn::make('period_end')->label('Hasta')->date('d/m/Y'),
-
-                TextColumn::make('employee_count')->label('Trabajadores')->alignEnd(),
-
-                TextColumn::make('total_earned')->label('Devengado')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd(),
-                TextColumn::make('total_deducted')->label('Deducido')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(),
-                TextColumn::make('total_net')->label('Neto')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->sortable(),
-
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()
                     ->formatStateUsing(fn (PayrollRunStatus $state): string => $state->label())
                     ->color(fn (PayrollRunStatus $state): string => $state->color()),
-
+                TextColumn::make('period_start')
+                    ->label('Desde')
+                    ->date('d/m/Y')
+                    ->sortable(),
+                TextColumn::make('period_end')->label('Hasta')->date('d/m/Y'),
+                TextColumn::make('employee_count')->label('Trabajadores')->alignEnd(),
+                TextColumn::make('total_net')->label('Neto')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->sortable(),
+                TextColumn::make('total_earned')->label('Devengado')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd(),
+                TextColumn::make('total_deducted')->label('Deducido')->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(),
                 TextColumn::make('calculated_at')
                     ->label('Liquidada')
                     ->dateTime('d/m/Y h:i a')
                     ->placeholder('Sin liquidar')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             // El período a la vista, encima de la tabla, como en los tableros de mantenimiento.
             ->filtersLayout(FiltersLayout::AboveContent)

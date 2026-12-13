@@ -56,22 +56,26 @@ class SparePartInfolist
                             ->boolean(),
                     ]),
 
-                Section::make('Costos y Stock')
+                Section::make('Costos y stock')
                     ->columns(3)
                     ->schema([
                         TextEntry::make('unit_cost')
                             ->label('Costo unitario')
                             ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap']),
                         TextEntry::make('minimum_stock')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Stock mínimo')
                             ->placeholder('—'),
                         TextEntry::make('maximum_stock')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Stock máximo')
                             ->placeholder('—'),
                         TextEntry::make('reorder_point')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Punto de reorden')
                             ->placeholder('—'),
                         TextEntry::make('reorder_quantity')
+                            ->numeric(maxDecimalPlaces: 4)
                             ->label('Cantidad de reorden')
                             ->placeholder('—'),
                         TextEntry::make('lead_time_days')
@@ -80,7 +84,7 @@ class SparePartInfolist
                             ->placeholder('—'),
                     ]),
 
-                Section::make('Proveedor y Fabricante')
+                Section::make('Proveedor y fabricante')
                     ->columns(2)
                     ->schema([
                         TextEntry::make('manufacturer.name')

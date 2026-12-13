@@ -32,7 +32,7 @@ class DowntimeByReasonWidget extends ChartWidget
         'rgba(100, 116, 139, 0.8)',
     ];
 
-    protected ?string $heading = 'Horas no Procesadas por Tipo II';
+    protected ?string $heading = 'Horas no procesadas por Tipo II';
 
     protected ?string $pollingInterval = null;
 

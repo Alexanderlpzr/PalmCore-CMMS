@@ -13,7 +13,7 @@ class TransactionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'transactions';
 
-    protected static ?string $title = 'Historial de Movimientos';
+    protected static ?string $title = 'Historial de movimientos';
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {

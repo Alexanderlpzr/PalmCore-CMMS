@@ -45,9 +45,9 @@ class ConsumoDeEnergia extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Consumo de Energía';
+    protected static ?string $navigationLabel = 'Consumo de energía';
 
-    protected static ?string $title = 'Consumo de Energía de Planta';
+    protected static ?string $title = 'Consumo de energía de planta';
 
     protected static ?int $navigationSort = 3;
 
