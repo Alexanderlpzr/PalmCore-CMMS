@@ -31,6 +31,8 @@ class MaintenanceBudgetResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Presupuestos';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
     protected static ?int $navigationSort = 5;

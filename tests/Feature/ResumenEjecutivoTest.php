@@ -51,7 +51,7 @@ it('shows the fleet summary stats', function (): void {
 
     Livewire::test(ExecutiveSummaryWidget::class)
         ->assertOk()
-        ->assertSee('91.5%');
+        ->assertSee('91,5 %');
 });
 
 it('shows area health with its name and availability', function (): void {
@@ -67,7 +67,7 @@ it('shows area health with its name and availability', function (): void {
     Livewire::test(AreaHealthWidget::class)
         ->assertOk()
         ->assertSee($area->name)
-        ->assertSee('88.0%');
+        ->assertSee('88,0 %');
 });
 
 it('shows top critical equipment by name', function (): void {
@@ -142,9 +142,9 @@ it('scopes the monthly cost stat to the selected month range, leaving availabili
         ],
     ])
         ->assertOk()
-        ->assertSee('COP 5.000')
-        ->assertDontSee('COP 999.999')
-        ->assertSee('91.5%');
+        ->assertSee('$ 5.000')
+        ->assertDontSee('$ 999.999')
+        ->assertSee('91,5 %');
 });
 
 it('keeps the availability trend description fixed regardless of the selected cost period', function (): void {

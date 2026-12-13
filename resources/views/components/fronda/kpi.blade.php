@@ -43,15 +43,15 @@
             <p class="text-sm font-medium leading-tight text-gray-600 dark:text-gray-300">{{ $label }}</p>
         </div>
         @if ($percent !== null)
-            <span class="text-xs tabular-nums text-gray-400">{{ (int) round($percent) }} %</span>
+            <span class="text-xs tabular-nums text-gray-500">{{ (int) round($percent) }} %</span>
         @elseif ($icon)
             <x-filament::icon
                 :icon="$icon"
                 @class([
                     'h-5 w-5 shrink-0',
-                    'text-gray-400' => $tone === 'neutral',
+                    'text-gray-500' => $tone === 'neutral',
                     'text-success-600' => $tone === 'ok',
-                    'text-warning-600' => $tone === 'warning',
+                    'text-warning-700' => $tone === 'warning',
                     'text-danger-600' => $tone === 'danger',
                 ])
             />
@@ -65,7 +65,7 @@
         'whitespace-nowrap text-[length:min(1.25rem,var(--cifra))] sm:text-[length:min(1.5rem,var(--cifra))] xl:text-[length:min(1.875rem,var(--cifra))]' => $esCifra,
         'text-xl sm:text-2xl xl:text-3xl' => ! $esCifra,
         'text-gray-950 dark:text-white' => in_array($tone, ['neutral', 'ok'], true),
-        'text-warning-600 dark:text-warning-400' => $tone === 'warning',
+        'text-warning-700 dark:text-warning-400' => $tone === 'warning',
         'text-danger-600 dark:text-danger-400' => $tone === 'danger',
     ])>{{ $value }}</p>
     </div>

@@ -58,13 +58,13 @@ class BudgetVsSpentWidget extends BaseWidget
             Stat::make('Presupuesto asignado', self::money($report['budget'])),
             $spent->color($report['percent_used'] >= 100 ? 'danger' : ($report['percent_used'] >= 80 ? 'warning' : 'success')),
             Stat::make($over ? 'Sobregiro' : 'Disponible', self::money(abs($remaining)))
-                ->description($report['percent_used'].'% del presupuesto usado')
+                ->description(number_format((float) $report['percent_used'], 1, ',', '.').' % del presupuesto usado')
                 ->color($over ? 'danger' : 'success'),
         ];
     }
 
     private static function money(float $value): string
     {
-        return 'COP '.number_format($value, 0, ',', '.');
+        return '$ '.number_format($value, 0, ',', '.');
     }
 }

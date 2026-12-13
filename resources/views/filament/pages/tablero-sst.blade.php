@@ -112,7 +112,7 @@
                                                 <span class="block h-2 rounded-full bg-primary-500" style="width: {{ max(4, round($seccion['open'] / $maximo * 100)) }}%"></span>
                                             </span>
                                             <span class="w-6 text-right font-semibold tabular-nums text-gray-950 dark:text-white">{{ $seccion['open'] }}</span>
-                                            <x-filament::icon icon="heroicon-m-chevron-down" class="h-4 w-4 shrink-0 text-gray-400 transition" x-bind:class="abierta === {{ $indice }} ? 'rotate-180' : ''" />
+                                            <x-filament::icon icon="heroicon-m-chevron-down" class="h-4 w-4 shrink-0 text-gray-500 transition" x-bind:class="abierta === {{ $indice }} ? 'rotate-180' : ''" />
                                         </button>
                                         <div x-show="abierta === {{ $indice }}" x-collapse x-cloak class="ms-2 border-s-2 border-primary-200 ps-3 dark:border-primary-500/30">
                                             @foreach ($seccion['findings'] as $hallazgo)

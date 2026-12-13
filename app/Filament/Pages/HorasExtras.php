@@ -365,7 +365,7 @@ class HorasExtras extends Page implements HasTable
         $more = count($issues) > $limit ? '<li>… y '.(count($issues) - $limit).' más.</li>' : '';
         $heading = count($issues) === 1 ? 'Revise en el libro 1 aviso:' : 'Revise en el libro '.count($issues).' avisos:';
 
-        return '<p class="mt-2 font-medium text-warning-600 dark:text-warning-400">'.$heading.'</p>'
+        return '<p class="mt-2 font-medium text-warning-700 dark:text-warning-400">'.$heading.'</p>'
             .'<ul class="mt-1 list-disc space-y-0.5 ps-5 text-sm">'.$items.$more.'</ul>';
     }
 

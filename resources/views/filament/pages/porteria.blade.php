@@ -133,7 +133,7 @@
                         <tbody>
                             @foreach ($minuta as $i => $fila)
                                 <tr class="border-b border-gray-100 last:border-0 even:bg-gray-50 dark:border-white/5 dark:even:bg-white/5">
-                                    <td class="px-3 py-2 text-end tabular-nums text-gray-400 sm:px-6">{{ $i + 1 }}</td>
+                                    <td class="px-3 py-2 text-end tabular-nums text-gray-500 sm:px-6">{{ $i + 1 }}</td>
                                     <td class="px-3 py-2">
                                         <p class="font-medium text-gray-950 dark:text-white">{{ $fila['nombre'] }}</p>
                                         <p class="text-xs tabular-nums text-gray-500 dark:text-gray-400">{{ $fila['documento'] }}</p>

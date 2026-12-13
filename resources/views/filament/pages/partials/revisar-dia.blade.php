@@ -33,7 +33,7 @@
                         'text-success-700 dark:text-success-400' => $marca['entry'],
                         'text-info-700 dark:text-info-400' => ! $marca['entry'],
                     ])>{{ $marca['entry'] ? 'Entrada' : 'Salida' }}{{ $marca['manual'] ? ' (a mano)' : '' }}</span>
-                    <span class="tabular-nums text-gray-950 dark:text-white">{{ $marca['time'] }} <span class="text-xs text-gray-400">{{ $marca['date'] }}</span></span>
+                    <span class="tabular-nums text-gray-950 dark:text-white">{{ $marca['time'] }} <span class="text-xs text-gray-500">{{ $marca['date'] }}</span></span>
                 </div>
             @empty
                 <p class="text-sm text-gray-500">Sin marcas vigentes.</p>

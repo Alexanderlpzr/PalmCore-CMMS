@@ -102,22 +102,22 @@ class EquipmentInfolist
                     ->schema([
                         TextEntry::make('purchase_price')
                             ->label('Precio de compra')
-                            ->money(fn ($record) => $record->currency_code ?? 'COP')
+                            ->money(fn ($record) => $record->currency_code ?? 'COP', decimalPlaces: fn ($record): ?int => ($record->currency_code ?? 'COP') === 'COP' ? 0 : null)
                             ->placeholder('—'),
                         TextEntry::make('replacement_cost')
                             ->label('Costo de reemplazo')
-                            ->money(fn ($record) => $record->currency_code ?? 'COP')
+                            ->money(fn ($record) => $record->currency_code ?? 'COP', decimalPlaces: fn ($record): ?int => ($record->currency_code ?? 'COP') === 'COP' ? 0 : null)
                             ->placeholder('—'),
                         TextEntry::make('currency_code')
                             ->label('Moneda'),
                         TextEntry::make('components_investment_total')
                             ->label('Invertido en repuestos')
                             ->getStateUsing(fn (Equipment $record): float => $record->componentsInvestmentTotal())
-                            ->money(fn (Equipment $record) => $record->currency_code ?? 'COP'),
+                            ->money(fn (Equipment $record) => $record->currency_code ?? 'COP', decimalPlaces: fn (Equipment $record): ?int => ($record->currency_code ?? 'COP') === 'COP' ? 0 : null),
                         TextEntry::make('components_investment_ratio')
                             ->label('% del costo de reemplazo')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->componentsInvestmentRatio() !== null
-                                ? number_format($record->componentsInvestmentRatio() * 100, 1).'%'
+                                ? number_format($record->componentsInvestmentRatio() * 100, 1, ',', '.').' %'
                                 : null
                             )
                             ->placeholder('Sin costo de reemplazo registrado'),
@@ -160,7 +160,7 @@ class EquipmentInfolist
                             ->label('MTBF')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->kpi
                                 ? (float) $record->kpi->mtbf_hours !== 0.0
-                                    ? number_format((float) $record->kpi->mtbf_hours, 2).' h'
+                                    ? number_format((float) $record->kpi->mtbf_hours, 2, ',', '.').' h'
                                     : 'Sin fallas registradas'
                                 : null
                             )
@@ -174,7 +174,7 @@ class EquipmentInfolist
                             ->label('MTTR')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->kpi
                                 ? (float) $record->kpi->mttr_hours !== 0.0
-                                    ? number_format((float) $record->kpi->mttr_hours, 2).' h'
+                                    ? number_format((float) $record->kpi->mttr_hours, 2, ',', '.').' h'
                                     : 'Sin fallas registradas'
                                 : null
                             )
@@ -183,7 +183,7 @@ class EquipmentInfolist
                         TextEntry::make('kpi.availability_percentage')
                             ->label('Disponibilidad')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->kpi
-                                ? number_format((float) $record->kpi->availability_percentage, 2).'%'
+                                ? number_format((float) $record->kpi->availability_percentage, 1, ',', '.').' %'
                                 : null
                             )
                             ->placeholder('—'),
@@ -191,7 +191,7 @@ class EquipmentInfolist
                         TextEntry::make('kpi.unplanned_availability_percentage')
                             ->label('Disp. no planificada')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->kpi
-                                ? number_format((float) $record->kpi->unplanned_availability_percentage, 2).'%'
+                                ? number_format((float) $record->kpi->unplanned_availability_percentage, 1, ',', '.').' %'
                                 : null
                             )
                             ->placeholder('—'),
@@ -207,7 +207,7 @@ class EquipmentInfolist
                         TextEntry::make('kpi.downtime_hours')
                             ->label('Horas de parada')
                             ->getStateUsing(fn (Equipment $record): ?string => $record->kpi
-                                ? number_format((float) $record->kpi->downtime_hours, 2).' h'
+                                ? number_format((float) $record->kpi->downtime_hours, 2, ',', '.').' h'
                                 : null
                             )
                             ->placeholder('—'),

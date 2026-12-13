@@ -221,7 +221,7 @@ class TableroAlmacen extends Page
         return Action::make('levantar')
             ->label('Levantar repuesto')
             ->icon('heroicon-o-qr-code')
-            ->color('info')
+            ->color('gray')
             ->authorize(fn (): bool => self::allows('spare-parts.create') && self::allows('inventory.entry'))
             ->modalHeading('Levantar repuesto')
             ->modalDescription('Lo que encuentra en el estante: el sistema le asigna el código y lo deja como existencia inicial.')

@@ -9,8 +9,8 @@
     $cortos = \App\Filament\Pages\PlanAnual::MONTHS;
     $mes = $meses[$this->month];
     $tn = fn (?float $v, int $dec = 0): string => $v === null ? '—' : number_format($v, $dec, ',', '.');
-    $pesos = fn (?float $v): string => $v === null ? '—' : '$'.number_format($v, 0, ',', '.');
-    $millones = fn (?float $v): string => $v === null ? '—' : '$'.number_format($v / 1_000_000, 0, ',', '.').' M';
+    $pesos = fn (?float $v): string => $v === null ? '—' : '$ '.number_format($v, 0, ',', '.');
+    $millones = fn (?float $v): string => $v === null ? '—' : '$ '.number_format($v / 1_000_000, 0, ',', '.').' M';
     $pct = fn (?float $v): string => $v === null ? '—' : number_format($v, 1, ',', '.').' %';
     $avance = fn (?float $ratio): ?float => $ratio === null ? null : $ratio * 100;
     // Verde desde el 95 % del plan, ámbar desde el 85 %, rojo por debajo.
@@ -60,7 +60,7 @@
             class="lg:col-span-2"
             :label="'Ventas facturadas · '.$mes"
             :value="$c['invoiced'] / 1_000_000"
-            prefix="$"
+            prefix="$ "
             suffix=" M"
             :badge="'Año: '.$millones($y['invoiced'])"
             icon="heroicon-o-banknotes"
@@ -83,7 +83,7 @@
 
         <div class="grid grid-cols-1 gap-4">
             <x-fronda.kpi label="Costo de transformación por tonelada" :value="$pesos($c['cost_per_ton'])" icon="heroicon-o-scale"
-                :detail="$y['cost_per_ton'] === null ? 'Personal más mantenimiento, por tonelada procesada' : 'Año: $'.number_format($y['cost_per_ton'], 0, ',', '.').' por tonelada'"
+                :detail="$y['cost_per_ton'] === null ? 'Personal más mantenimiento, por tonelada procesada' : 'Año: $ '.number_format($y['cost_per_ton'], 0, ',', '.').' por tonelada'"
                 role="button" tabindex="0" class="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" x-on:click="$dispatch('fronda-ver', 'composicion')" />
             <x-fronda.kpi label="Fruta recibida" :value="$tn($s['fruit_month_received']).' tn'" icon="heroicon-o-truck"
                 :percent="$g['has_plan'] && $s['fruit_month_projected'] > 0 ? min(100, $avance($s['fruit_month_ratio'])) : null"
@@ -121,7 +121,7 @@
                                 <td class="py-1.5 text-right tabular-nums">{{ $tn($cliente['ytd_dispatched']) }}</td>
                                 <td class="py-1.5 pl-3">
                                     @if ($r === null)
-                                        <span class="text-xs text-gray-400">Sin plan</span>
+                                        <span class="text-xs text-gray-500">Sin plan</span>
                                     @else
                                         <div class="flex items-center gap-2">
                                             <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10">
@@ -144,7 +144,7 @@
                 </div>
                 <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
                     Palmiste en el año: {{ $tn($s['pko_ytd_dispatched']) }} tn.
-                    Aceite nacional: <span @class(['font-semibold', 'text-danger-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'danger', 'text-warning-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'warning', 'text-success-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'success'])>{{ $nacional === null ? '—' : $pct($nacional * 100) }}</span> de lo despachado.
+                    Aceite nacional: <span @class(['font-semibold', 'text-danger-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'danger', 'text-warning-700' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'warning', 'text-success-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'success'])>{{ $nacional === null ? '—' : $pct($nacional * 100) }}</span> de lo despachado.
                 </p>
             @endif
         </x-filament::section>
@@ -421,11 +421,11 @@
                         ])>
                         <x-filament::icon
                             :icon="$aviso['tone'] === 'danger' ? 'heroicon-o-exclamation-circle' : 'heroicon-o-exclamation-triangle'"
-                            @class(['mt-0.5 h-5 w-5 shrink-0', 'text-danger-600' => $aviso['tone'] === 'danger', 'text-warning-600' => $aviso['tone'] === 'warning'])
+                            @class(['mt-0.5 h-5 w-5 shrink-0', 'text-danger-600' => $aviso['tone'] === 'danger', 'text-warning-700' => $aviso['tone'] === 'warning'])
                         />
                         <div class="min-w-0">
                             <p class="font-semibold text-gray-950 dark:text-white">{{ $aviso['title'] }}</p>
-                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ $aviso['detail'] }}@if ($url) <span class="text-primary-600 group-hover:underline">Ver →</span>@endif</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ $aviso['detail'] }}@if ($url) <span class="text-primary-600 dark:text-primary-400 group-hover:underline">Ver →</span>@endif</p>
                         </div>
                     </{{ $url ? 'a' : 'div' }}>
                 @endforeach

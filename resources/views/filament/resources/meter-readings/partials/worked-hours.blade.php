@@ -57,10 +57,10 @@
                         <tr class="border-b border-gray-100 dark:border-white/5">
                             <td class="px-3 py-1.5">
                                 <span class="font-medium text-gray-900 dark:text-white">{{ $row['code'] }}</span>
-                                <span class="text-gray-400">— {{ $row['name'] }}</span>
+                                <span class="text-gray-500">— {{ $row['name'] }}</span>
                             </td>
                             <td class="px-3 py-1.5 text-right font-semibold text-gray-900 tabular-nums dark:text-white">
-                                {{ number_format($row['total_hours'], 0) }} h
+                                {{ number_format($row['total_hours'], 0, ',', '.') }} h
                             </td>
                         </tr>
                     @endforeach
@@ -68,8 +68,8 @@
                 <tfoot>
                     <tr class="border-t-2 border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
                         <td class="px-3 py-2 font-semibold text-gray-700 dark:text-gray-200">Total</td>
-                        <td class="px-3 py-2 text-right font-bold text-violet-700 tabular-nums dark:text-violet-400">
-                            {{ number_format($total, 0) }} h
+                        <td class="px-3 py-2 text-right font-bold text-primary-700 tabular-nums dark:text-primary-400">
+                            {{ number_format($total, 0, ',', '.') }} h
                         </td>
                     </tr>
                 </tfoot>

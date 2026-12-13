@@ -109,7 +109,7 @@
                                             class="w-28 rounded-lg border-gray-300 bg-white/0 px-2 py-1 text-right text-sm tabular-nums shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:text-gray-200"
                                         />
                                     @elseif ($celda['accumulated'] === null)
-                                        <span class="text-gray-300 dark:text-gray-600">—</span>
+                                        <span class="text-gray-500 dark:text-gray-400">—</span>
                                     @else
                                         {{ number_format($celda['accumulated'], 0, ',', '.') }}
                                     @endif
@@ -117,13 +117,13 @@
 
                                 <td class="text-right px-3 py-2 border-b border-gray-100 dark:border-white/5 tabular-nums whitespace-nowrap font-medium">
                                     @if ($celda['delta'] === null)
-                                        <span class="text-gray-300 dark:text-gray-600">—</span>
+                                        <span class="text-gray-500 dark:text-gray-400">—</span>
                                     @else
                                         {{ number_format($celda['delta'], 0, ',', '.') }}
                                         {{-- Un contador reemplazado arranca casi de cero: sin
                                              marcarlo, su consumo parece un error de captura. --}}
                                         @if ($celda['is_reset'])
-                                            <span class="text-warning-600 dark:text-warning-400"
+                                            <span class="text-warning-700 dark:text-warning-400"
                                                   title="Contador reemplazado">↺</span>
                                         @endif
                                     @endif

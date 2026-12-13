@@ -139,7 +139,7 @@ class PartsRelationManager extends RelationManager
                                 ->first();
 
                             if ($wsp === null) {
-                                return new HtmlString('<span class="text-warning-600 font-medium">Sin registro de stock en este almacén</span>');
+                                return new HtmlString('<span class="text-warning-700 font-medium">Sin registro de stock en este almacén</span>');
                             }
 
                             $available = $wsp->available_stock;
@@ -204,13 +204,13 @@ class PartsRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('unit_cost_snapshot')
                     ->label('Costo snap.')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('total_cost')
                     ->label('Total')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->getStateUsing(fn (WorkOrderPart $record): float => $record->hasInventoryLink()
                         ? round((float) $record->issued_quantity * (float) $record->unit_cost_snapshot, 2)
@@ -250,7 +250,7 @@ class PartsRelationManager extends RelationManager
                             $record->hasInventoryLink()
                                 ? round((float) $record->issued_quantity * (float) $record->unit_cost_snapshot, 2)
                                 : (float) ($record->total_cost ?? 0),
-                            2
+                            2, ',', '.'
                         ),
                     ])
                     ->schema([

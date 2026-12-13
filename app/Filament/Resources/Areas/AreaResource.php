@@ -28,6 +28,8 @@ class AreaResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Secciones';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
 
     protected static ?int $navigationSort = 2;

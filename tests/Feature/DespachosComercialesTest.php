@@ -207,7 +207,7 @@ it('lands the director on her cross table and shows the loads cycle in four numb
         ->assertOk()
         ->assertSee('En tránsito')
         ->assertSee('Por cobrar')
-        ->assertSee('$150 M')
+        ->assertSee('$ 150 M')
         ->assertCanSeeTableRecords(SalesDispatch::query()->get());
 
     Livewire::test(ListSalesDispatches::class, ['activeTab' => DispatchStatus::Facturado->value])

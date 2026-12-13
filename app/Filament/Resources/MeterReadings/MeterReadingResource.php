@@ -32,6 +32,8 @@ class MeterReadingResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Horómetros';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
     protected static ?int $navigationSort = 6;

@@ -66,7 +66,7 @@ class DashboardSummaryWidget extends Widget
                 [
                     'section' => 'produccion',
                     'label' => 'Producción',
-                    'value' => ($production['tons'] ?? null) !== null ? $number($production['tons']).' t' : 'Sin dato',
+                    'value' => ($production['tons'] ?? null) !== null ? $number($production['tons']).' tn' : 'Sin dato',
                     'detail' => match (true) {
                         $change === null => 'Sin el mismo período del año anterior',
                         default => ($change >= 0 ? '▲ ' : '▼ ').$number(abs($change), 1).' % contra '.($from->year - 1)

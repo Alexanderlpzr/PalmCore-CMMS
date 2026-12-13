@@ -31,7 +31,7 @@
                 <div class="kpi-box">
                     <div class="kpi-value">
                         @if($summary->avg_availability)
-                            {{ number_format($summary->avg_availability, 1) }}%
+                            {{ number_format($summary->avg_availability, 1, ',', '.') }} %
                         @else
                             —
                         @endif
@@ -43,7 +43,7 @@
                 <div class="kpi-box">
                     <div class="kpi-value">
                         @if($summary->avg_mtbf)
-                            {{ number_format($summary->avg_mtbf, 1) }}h
+                            {{ number_format($summary->avg_mtbf, 1, ',', '.') }}h
                         @else
                             —
                         @endif
@@ -55,7 +55,7 @@
                 <div class="kpi-box">
                     <div class="kpi-value">
                         @if($summary->avg_mttr)
-                            {{ number_format($summary->avg_mttr, 1) }}h
+                            {{ number_format($summary->avg_mttr, 1, ',', '.') }}h
                         @else
                             —
                         @endif
@@ -72,7 +72,7 @@
             <td>
                 <div class="kpi-box">
                     <div class="kpi-value">
-                        {{ $summary->total_downtime ? number_format($summary->total_downtime, 1).'h' : '0h' }}
+                        {{ $summary->total_downtime ? number_format($summary->total_downtime, 1, ',', '.').'h' : '0h' }}
                     </div>
                     <div class="kpi-label">Horas totales de parada</div>
                 </div>
@@ -117,15 +117,15 @@
                         <div class="avail-bar-outer">
                             <div class="avail-bar-inner {{ $barColor }}" style="width:{{ $barWidth }}px;"></div>
                         </div>
-                        {{ number_format($avail, 1) }}%
+                        {{ number_format($avail, 1, ',', '.') }} %
                     @else
                         —
                     @endif
                 </td>
-                <td>{{ $kpi->mtbf_hours ? number_format($kpi->mtbf_hours, 1) : '—' }}</td>
-                <td>{{ $kpi->mttr_hours ? number_format($kpi->mttr_hours, 1) : '—' }}</td>
+                <td>{{ $kpi->mtbf_hours ? number_format($kpi->mtbf_hours, 1, ',', '.') : '—' }}</td>
+                <td>{{ $kpi->mttr_hours ? number_format($kpi->mttr_hours, 1, ',', '.') : '—' }}</td>
                 <td>{{ $kpi->failure_count ?? 0 }}</td>
-                <td>{{ $kpi->downtime_hours ? number_format($kpi->downtime_hours, 1) : '—' }}</td>
+                <td>{{ $kpi->downtime_hours ? number_format($kpi->downtime_hours, 1, ',', '.') : '—' }}</td>
                 <td>{{ $kpi->equipment?->last_failure_at?->format('d/m/Y') ?? '—' }}</td>
                 <td>{{ $kpi->last_calculated_at?->format('d/m/Y') ?? '—' }}</td>
             </tr>

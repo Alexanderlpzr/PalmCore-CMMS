@@ -41,7 +41,7 @@
                     <div class="summary-label">OT programadas</div>
                 </td>
                 <td>
-                    <div class="summary-stat">{{ $planned_hours !== null ? number_format($planned_hours, 1).' h' : '—' }}</div>
+                    <div class="summary-stat">{{ $planned_hours !== null ? number_format($planned_hours, 1, ',', '.').' h' : '—' }}</div>
                     <div class="summary-label">Horas planificadas</div>
                 </td>
                 <td>
@@ -130,7 +130,7 @@
                                     —
                                 @endif
                             </td>
-                            <td>{{ $wo->plannedHours() !== null ? number_format($wo->plannedHours(), 1).' h' : '—' }}</td>
+                            <td>{{ $wo->plannedHours() !== null ? number_format($wo->plannedHours(), 1, ',', '.').' h' : '—' }}</td>
                             <td class="write-in"></td>
                             <td class="write-in"></td>
                             <td class="write-in"></td>

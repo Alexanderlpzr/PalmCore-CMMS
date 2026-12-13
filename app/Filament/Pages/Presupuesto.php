@@ -168,7 +168,7 @@ class Presupuesto extends BaseDashboard
                     ->helperText('El techo de gasto de este mes para esta planta.')
                     ->numeric()
                     ->minValue(0)
-                    ->prefix('COP')
+                    ->prefix('$')
                     ->required(),
             ])
             ->action(function (array $data): void {

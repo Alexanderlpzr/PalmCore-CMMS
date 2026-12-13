@@ -36,7 +36,7 @@
                 <td style="width:33.3%">
                     <div class="kpi-box">
                         <div class="kpi-value">
-                            {{ $kpis['efficiency_percentage'] !== null ? number_format($kpis['efficiency_percentage'], 2, ',', '.').'%' : '—' }}
+                            {{ $kpis['efficiency_percentage'] !== null ? number_format($kpis['efficiency_percentage'], 2, ',', '.').' %' : '—' }}
                         </div>
                         <div class="kpi-label">EFICIENCIA</div>
                         @if ($kpis['efficiency_percentage'] !== null)
@@ -52,13 +52,13 @@
                         <div class="kpi-value">
                             {{ $kpis['productivity_tons_per_hour'] !== null ? number_format($kpis['productivity_tons_per_hour'], 2, ',', '.') : '—' }}
                         </div>
-                        <div class="kpi-label">PRODUCTIVIDAD (t/h)</div>
+                        <div class="kpi-label">PRODUCTIVIDAD (tn/h)</div>
                     </div>
                 </td>
                 <td style="width:33.3%">
                     <div class="kpi-box">
                         <div class="kpi-value">
-                            {{ $kpis['availability_percentage'] !== null ? number_format($kpis['availability_percentage'], 2, ',', '.').'%' : '—' }}
+                            {{ $kpis['availability_percentage'] !== null ? number_format($kpis['availability_percentage'], 2, ',', '.').' %' : '—' }}
                         </div>
                         <div class="kpi-label">DISPONIBILIDAD</div>
                         @if ($kpis['availability_percentage'] !== null)
@@ -139,7 +139,7 @@
                 <tr>
                     <td>
                         <div class="field-label">Fruta procesada (RFF)</div>
-                        <div class="field-value">{{ number_format($kpis['processed_tons'], 2, ',', '.') }} t</div>
+                        <div class="field-value">{{ number_format($kpis['processed_tons'], 2, ',', '.') }} tn</div>
                         <div class="field-label">Fallas en el período</div>
                         <div class="field-value">{{ $kpis['failure_count'] }}</div>
                     </td>

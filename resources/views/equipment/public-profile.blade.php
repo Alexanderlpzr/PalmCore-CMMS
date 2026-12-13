@@ -97,7 +97,7 @@
 
     {{-- Footer --}}
     <p class="text-center text-xs text-gray-400 mt-8">
-        PAJUIL CMMS &mdash; Escaneos: {{ number_format($qrCode->scan_count) }}
+        PAJUIL CMMS &mdash; Escaneos: {{ number_format($qrCode->scan_count, 0, ',', '.') }}
     </p>
 
 </div>

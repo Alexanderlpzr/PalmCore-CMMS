@@ -32,6 +32,8 @@ class WorkOrderResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Órdenes de Trabajo';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
     protected static ?int $navigationSort = 3;

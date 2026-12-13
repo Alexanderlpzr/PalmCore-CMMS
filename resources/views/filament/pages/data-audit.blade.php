@@ -9,7 +9,7 @@
 <x-filament-panels::page>
     @if (empty($findings))
         <div class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-300 py-16 text-center dark:border-gray-700">
-            <x-filament::icon icon="heroicon-o-check-badge" class="h-12 w-12 text-emerald-500" />
+            <x-filament::icon icon="heroicon-o-check-badge" class="h-12 w-12 text-success-500" />
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Todo en orden</h2>
             <p class="max-w-md text-sm text-gray-500 dark:text-gray-400">
                 No se encontraron problemas de integridad en los datos de mantenimiento de esta empresa.
@@ -46,7 +46,7 @@
                                 <span class="rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-700 dark:bg-white/5 dark:text-gray-300">{{ $label }}</span>
                             @endforeach
                             @if ($finding->count > count($finding->sample))
-                                <span class="rounded-md px-2 py-1 text-xs text-gray-400">+{{ $finding->count - count($finding->sample) }} más</span>
+                                <span class="rounded-md px-2 py-1 text-xs text-gray-500">+{{ $finding->count - count($finding->sample) }} más</span>
                             @endif
                         </div>
                     @endif

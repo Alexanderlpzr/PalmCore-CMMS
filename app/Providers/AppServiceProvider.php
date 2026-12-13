@@ -61,6 +61,7 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as FilamentLoginResponse;
 use Filament\Facades\Filament;
 use Filament\Pages\BasePage;
+use Filament\Schemas\Schema;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentView;
@@ -178,8 +179,12 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureFilamentTables(): void
     {
+        // «1.234,5» y no «1,234.5»: el que no dice su formato escribe como en Colombia.
+        Schema::configureUsing(fn (Schema $schema): Schema => $schema->defaultNumberLocale('es_CO'));
+
         Table::configureUsing(function (Table $table): void {
             $table
+                ->defaultNumberLocale('es_CO')
                 ->striped()
                 /*
                  * Estado vacío por defecto. El genérico de Filament no distingue

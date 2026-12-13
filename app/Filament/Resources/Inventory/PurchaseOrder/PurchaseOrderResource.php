@@ -44,6 +44,8 @@ class PurchaseOrderResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Órdenes de Compra';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 
     protected static ?int $navigationSort = 4;
@@ -128,7 +130,7 @@ class PurchaseOrderResource extends Resource
                         ->badge()
                         ->color(fn (PurchaseOrderStatus $state): string => $state->color())
                         ->formatStateUsing(fn (PurchaseOrderStatus $state): string => $state->label()),
-                    TextEntry::make('total')->label('Total')->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap']),
+                    TextEntry::make('total')->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap']),
                     TextEntry::make('supplier.name')->label('Proveedor')->placeholder('—'),
                     TextEntry::make('warehouse.name')->label('Almacén'),
                     TextEntry::make('expected_at')->label('Esperada')->date('d/m/Y')->placeholder('—'),
@@ -151,7 +153,7 @@ class PurchaseOrderResource extends Resource
                             TextEntry::make('quantity_received')->label('Recibido')
                                 ->numeric(decimalPlaces: 2)
                                 ->color(fn ($record): string => $record->isFullyReceived() ? 'success' : 'warning'),
-                            TextEntry::make('line_total')->label('Total renglón')->money('COP', locale: 'es_CO')->extraAttributes(['class' => 'whitespace-nowrap']),
+                            TextEntry::make('line_total')->label('Total renglón')->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap']),
                         ]),
                 ]),
         ]);
@@ -170,7 +172,7 @@ class PurchaseOrderResource extends Resource
                     ->color(fn (PurchaseOrderStatus $state): string => $state->color())
                     ->formatStateUsing(fn (PurchaseOrderStatus $state): string => $state->label()),
                 TextColumn::make('lines_count')->counts('lines')->label('Renglones'),
-                TextColumn::make('total')->label('Total')->money('COP', locale: 'es_CO')
+                TextColumn::make('total')->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()->sortable(),
                 TextColumn::make('expected_at')->label('Esperada')->date('d/m/Y')->placeholder('—')->sortable(),
             ])

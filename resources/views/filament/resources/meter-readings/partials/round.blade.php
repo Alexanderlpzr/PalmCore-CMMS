@@ -11,8 +11,8 @@
         @if ($total > 0)
             <span @class([
                 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
-                'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' => $pending === 0,
-                'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' => $pending > 0,
+                'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-300' => $pending === 0,
+                'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-300' => $pending > 0,
             ])>
                 @if ($pending === 0)
                     <x-filament::icon icon="heroicon-m-check-circle" class="h-4 w-4" /> Ronda completa
@@ -36,18 +36,18 @@
             @foreach ($rows as $row)
                 <div @class([
                     'flex items-center gap-3 px-4 py-3',
-                    'bg-emerald-50/40 dark:bg-emerald-500/5' => $row['filled'],
+                    'bg-success-50/40 dark:bg-success-500/5' => $row['filled'],
                 ])>
                     <div class="min-w-0 flex-1">
                         <div class="truncate">
                             <span class="font-semibold text-gray-900 dark:text-white">{{ $row['code'] }}</span>
                             <span class="text-gray-500 dark:text-gray-400">— {{ $row['name'] }}</span>
                         </div>
-                        <div class="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+                        <div class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                             @if ($row['daily_hours'])
                                 Horas trabajadas del día
                             @elseif ($row['reference'] !== null)
-                                Última: <span class="tabular-nums">{{ number_format($row['reference'], 0) }}</span> h
+                                Última: <span class="tabular-nums">{{ number_format($row['reference'], 0, ',', '.') }}</span> h
                                 @if ($row['reference_ago']) · {{ $row['reference_ago'] }} @endif
                             @else
                                 Sin lecturas previas
@@ -59,18 +59,18 @@
                         @if ($row['filled'])
                             <span @class([
                                 'hidden text-xs font-medium tabular-nums sm:inline',
-                                'text-gray-400' => $row['baseline'],
-                                'text-emerald-600 dark:text-emerald-400' => ! $row['baseline'],
+                                'text-gray-500' => $row['baseline'],
+                                'text-success-600 dark:text-success-400' => ! $row['baseline'],
                             ])>
                                 @if ($row['baseline'])
                                     1ª lectura
                                 @elseif ($row['daily_hours'])
-                                    {{ number_format($row['hours'], 0) }} h
+                                    {{ number_format($row['hours'], 0, ',', '.') }} h
                                 @else
-                                    +{{ number_format($row['hours'], 0) }} h
+                                    +{{ number_format($row['hours'], 0, ',', '.') }} h
                                 @endif
                                 @if ($row['reset'])
-                                    <span title="Cambio de dial (reset)" class="text-amber-600">⟳</span>
+                                    <span title="Cambio de dial (reset)" class="text-warning-700">⟳</span>
                                 @endif
                             </span>
                             <input
@@ -84,7 +84,7 @@
                                 x-on:keydown.enter.prevent="$wire.saveEditedReading(@js($row['reading_id']), v)"
                                 x-on:blur="$wire.saveEditedReading(@js($row['reading_id']), v)"
                                 title="Corrige el valor y Enter. Vacíalo para borrar la lectura."
-                                class="w-28 rounded-lg border-emerald-300 bg-white px-3 py-2 text-right text-base font-semibold text-gray-900 tabular-nums focus:border-emerald-500 focus:ring-emerald-500 dark:border-emerald-500/40 dark:bg-white/5 dark:text-white"
+                                class="w-28 rounded-lg border-success-300 bg-white px-3 py-2 text-right text-base font-semibold text-gray-900 tabular-nums focus:border-primary-500 focus:ring-primary-500 dark:border-success-500/40 dark:bg-white/5 dark:text-white"
                             />
                         @else
                             <input
@@ -97,10 +97,10 @@
                                 wire:keydown.enter="saveCell('{{ $row['id'] }}', '{{ $periodKey }}')"
                                 wire:blur="saveCell('{{ $row['id'] }}', '{{ $periodKey }}')"
                                 placeholder="{{ $row['daily_hours'] ? 'Horas' : 'Horómetro' }}"
-                                class="w-28 rounded-lg border-gray-300 bg-white px-3 py-2 text-right text-base tabular-nums focus:border-emerald-500 focus:ring-emerald-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                                class="w-28 rounded-lg border-gray-300 bg-white px-3 py-2 text-right text-base tabular-nums focus:border-primary-500 focus:ring-primary-500 dark:border-white/10 dark:bg-white/5 dark:text-white"
                             />
                         @endif
-                        <span class="text-xs text-gray-400">h</span>
+                        <span class="text-xs text-gray-500">h</span>
                     </div>
                 </div>
             @endforeach

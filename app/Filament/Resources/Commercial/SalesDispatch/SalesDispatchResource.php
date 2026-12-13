@@ -62,6 +62,8 @@ class SalesDispatchResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Despachos';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Despachos';
 
     protected static string|UnitEnum|null $navigationGroup = 'Comercial';
@@ -245,7 +247,7 @@ class SalesDispatchResource extends Resource
                     TextEntry::make('flete')->label('Costo del flete')
                         ->state(fn (SalesDispatch $record): ?float => $record->freightCost())
                         ->money('COP', locale: 'es_CO', decimalPlaces: 0)->extraAttributes(['class' => 'whitespace-nowrap'])
-                        ->helperText(fn (SalesDispatch $record): ?string => $record->freight_rate_per_ton === null ? null : '$'.number_format((float) $record->freight_rate_per_ton, 0, ',', '.').' por tonelada')
+                        ->helperText(fn (SalesDispatch $record): ?string => $record->freight_rate_per_ton === null ? null : '$ '.number_format((float) $record->freight_rate_per_ton, 0, ',', '.').' por tonelada')
                         ->placeholder('—'),
                     TextEntry::make('precio')->label('Precio neto por tonelada')
                         ->state(fn (SalesDispatch $record): ?float => $record->netPricePerTon())

@@ -29,21 +29,21 @@
         <table>
             <tr>
                 <td>
-                    <div class="summary-stat">{{ number_format($totalHours, 1) }} h</div>
+                    <div class="summary-stat">{{ number_format($totalHours, 1, ',', '.') }} h</div>
                     <div class="summary-label">Horas perdidas</div>
                 </td>
                 <td>
-                    <div class="summary-stat">{{ number_format($kpis['programmed_hours'], 1) }} h</div>
+                    <div class="summary-stat">{{ number_format($kpis['programmed_hours'], 1, ',', '.') }} h</div>
                     <div class="summary-label">Horas programadas</div>
                 </td>
                 <td>
                     <div class="summary-stat">
-                        {{ $kpis['efficiency_percentage'] !== null ? number_format($kpis['efficiency_percentage'], 2).' %' : '—' }}
+                        {{ $kpis['efficiency_percentage'] !== null ? number_format($kpis['efficiency_percentage'], 2, ',', '.').' %' : '—' }}
                     </div>
                     <div class="summary-label">Eficiencia</div>
                 </td>
                 <td>
-                    <div class="summary-stat">{{ number_format($kpis['maintenance_lost_hours'], 1) }} h</div>
+                    <div class="summary-stat">{{ number_format($kpis['maintenance_lost_hours'], 1, ',', '.') }} h</div>
                     <div class="summary-label">De mantenimiento</div>
                 </td>
             </tr>
@@ -86,7 +86,7 @@
                         <td>{{ $row['code'] ?? '—' }}</td>
                         <td>{{ $row['name'] }}</td>
                         <td>{{ $row['events'] }}</td>
-                        <td><strong>{{ number_format($row['hours'], 2) }}</strong></td>
+                        <td><strong>{{ number_format($row['hours'], 2, ',', '.') }}</strong></td>
                         <td>
                             <div class="bar-track">
                                 <div class="bar" style="width: {{ max(2, round($row['hours'] / $worst * 100)) }}%;"></div>
@@ -94,7 +94,7 @@
                         </td>
                         {{-- El 80 % está donde hay que mirar. --}}
                         <td style="{{ $row['cumulative_percentage'] <= 80 ? 'font-weight:bold; color:#dc2626;' : 'color:#94a3b8;' }}">
-                            {{ number_format($row['cumulative_percentage'], 0) }} %
+                            {{ number_format($row['cumulative_percentage'], 0, ',', '.') }} %
                         </td>
                     </tr>
                 @endforeach
@@ -104,7 +104,7 @@
 
     @if($plantWideHours > 0)
         <p class="note">
-            Además, {{ number_format($plantWideHours, 2) }} h de paros de planta (falta de fruta,
+            Además, {{ number_format($plantWideHours, 2, ',', '.') }} h de paros de planta (falta de fruta,
             corte de energía, arranque) que no pertenecen a ningún equipo y no se reparten entre ellos.
         </p>
     @endif
@@ -128,7 +128,7 @@
                             {{ $row['is_maintenance'] ? 'Mantenimiento' : 'Otras áreas' }}
                         </span>
                     </td>
-                    <td><strong>{{ number_format($row['hours'], 2) }}</strong></td>
+                    <td><strong>{{ number_format($row['hours'], 2, ',', '.') }}</strong></td>
                 </tr>
             @empty
                 <tr><td colspan="3" style="color:#94a3b8; font-style:italic;">Sin paros en el periodo.</td></tr>

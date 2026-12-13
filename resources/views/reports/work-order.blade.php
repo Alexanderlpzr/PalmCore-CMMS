@@ -70,7 +70,7 @@
                     <div class="field-value">
                         {{ $workOrder->equipment_stopped ? 'Sí' : 'No' }}
                         @if($workOrder->downtime_minutes)
-                            — {{ number_format($workOrder->downtime_minutes / 60, 1) }} h
+                            — {{ number_format($workOrder->downtime_minutes / 60, 1, ',', '.') }} h
                         @endif
                     </div>
                 </td>
@@ -111,8 +111,8 @@
                 <tr>
                     <td>{{ $tech->user?->name ?? '—' }}</td>
                     <td>{{ $tech->role ?? '—' }}</td>
-                    <td>{{ $tech->planned_hours ? number_format($tech->planned_hours, 1) : '—' }}</td>
-                    <td>{{ $tech->hourly_rate ? number_format($tech->hourly_rate, 2) : '—' }}</td>
+                    <td>{{ $tech->planned_hours ? number_format($tech->planned_hours, 1, ',', '.') : '—' }}</td>
+                    <td>{{ $tech->hourly_rate ? number_format($tech->hourly_rate, 2, ',', '.') : '—' }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -140,7 +140,7 @@
                     <td>{{ $log->user?->name ?? '—' }}</td>
                     <td>{{ $log->started_at?->format('d/m/Y H:i') ?? '—' }}</td>
                     <td>{{ $log->ended_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                    <td>{{ $log->hours ? number_format($log->hours, 2) : '—' }}</td>
+                    <td>{{ $log->hours ? number_format($log->hours, 2, ',', '.') : '—' }}</td>
                     <td>{{ $log->description ?? '' }}</td>
                 </tr>
                 @endforeach
@@ -171,8 +171,8 @@
                     <td>{{ $part->description ?? $part->sparePart?->name ?? '—' }}</td>
                     <td>{{ $part->quantity }}</td>
                     <td>{{ $part->unit ?? $part->sparePart?->unit->value ?? '—' }}</td>
-                    <td>{{ $part->unit_cost ? number_format($part->unit_cost, 2) : '—' }}</td>
-                    <td>{{ $part->total_cost ? number_format($part->total_cost, 2) : '—' }}</td>
+                    <td>{{ $part->unit_cost ? number_format($part->unit_cost, 2, ',', '.') : '—' }}</td>
+                    <td>{{ $part->total_cost ? number_format($part->total_cost, 2, ',', '.') : '—' }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -188,24 +188,24 @@
             <tr>
                 <td class="field-label" style="padding:3px 8px;">Mano de obra:</td>
                 <td style="text-align:right; padding:3px 8px; font-size:10px;">
-                    {{ number_format((float)$workOrder->actual_cost_labor, 2) }} {{ $workOrder->currency_code ?? 'USD' }}
+                    {{ number_format((float)$workOrder->actual_cost_labor, 2, ',', '.') }} {{ $workOrder->currency_code ?? 'USD' }}
                 </td>
             </tr>
             <tr>
                 <td class="field-label" style="padding:3px 8px;">Repuestos:</td>
                 <td style="text-align:right; padding:3px 8px; font-size:10px;">
-                    {{ number_format((float)$workOrder->actual_cost_parts, 2) }} {{ $workOrder->currency_code ?? 'USD' }}
+                    {{ number_format((float)$workOrder->actual_cost_parts, 2, ',', '.') }} {{ $workOrder->currency_code ?? 'USD' }}
                 </td>
             </tr>
             <tr>
                 <td class="field-label" style="padding:3px 8px;">Externos:</td>
                 <td style="text-align:right; padding:3px 8px; font-size:10px;">
-                    {{ number_format((float)$workOrder->actual_cost_external, 2) }} {{ $workOrder->currency_code ?? 'USD' }}
+                    {{ number_format((float)$workOrder->actual_cost_external, 2, ',', '.') }} {{ $workOrder->currency_code ?? 'USD' }}
                 </td>
             </tr>
         </table>
         <div class="cost-total" style="width:300px; margin-left: auto; margin-top:4px;">
-            Total: {{ number_format($workOrder->totalActualCost(), 2) }} {{ $workOrder->currency_code ?? 'USD' }}
+            Total: {{ number_format($workOrder->totalActualCost(), 2, ',', '.') }} {{ $workOrder->currency_code ?? 'USD' }}
         </div>
     </div>
     @endif

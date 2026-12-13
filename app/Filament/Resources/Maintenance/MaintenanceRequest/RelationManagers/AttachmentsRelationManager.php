@@ -78,7 +78,7 @@ class AttachmentsRelationManager extends RelationManager
                 TextColumn::make('file_size')
                     ->label('Tamaño')
                     ->alignEnd()
-                    ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 1).' KB'),
+                    ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 1, ',', '.').' KB'),
                 TextColumn::make('caption')
                     ->label('Descripción')
                     ->placeholder('—')

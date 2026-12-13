@@ -52,6 +52,8 @@ class SalesOfferResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Ofertas mercantiles';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Ofertas mercantiles';
 
     protected static string|UnitEnum|null $navigationGroup = 'Comercial';

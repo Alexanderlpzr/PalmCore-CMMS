@@ -2,30 +2,30 @@
     /**
      * HOME-2.2 — Fronda Workspace Experience (Premium Polish).
      *
-     * Tone → class maps centralise the 5 Design-System roles (brand/emerald,
+     * Tone → class maps centralise the 5 Design-System roles (brand/primary,
      * info/blue, warning/amber, danger/red, neutral/gray). NO violet, no new
      * colors, no scattered hardcoding — every section reads tones from here.
      */
     $toneDot = [
-        'brand' => 'bg-emerald-500', 'info' => 'bg-blue-500',
+        'brand' => 'bg-primary-500', 'info' => 'bg-blue-500',
         'warning' => 'bg-amber-500', 'danger' => 'bg-red-500', 'neutral' => 'bg-gray-400',
     ];
     $toneIconChip = [
-        'brand' => 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
+        'brand' => 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-400',
         'info' => 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
         'warning' => 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
         'danger' => 'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400',
         'neutral' => 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300',
     ];
     $toneAccent = [
-        'brand' => 'text-emerald-600 dark:text-emerald-400',
+        'brand' => 'text-primary-600 dark:text-primary-400',
         'info' => 'text-blue-600 dark:text-blue-400',
         'warning' => 'text-amber-600 dark:text-amber-400',
         'danger' => 'text-red-600 dark:text-red-400',
         'neutral' => 'text-gray-500 dark:text-gray-400',
     ];
     $toneRing = [
-        'brand' => 'hover:ring-emerald-300 dark:hover:ring-emerald-500/40',
+        'brand' => 'hover:ring-primary-300 dark:hover:ring-primary-500/40',
         'info' => 'hover:ring-blue-300 dark:hover:ring-blue-500/40',
         'warning' => 'hover:ring-amber-300 dark:hover:ring-amber-500/40',
         'danger' => 'hover:ring-red-300 dark:hover:ring-red-500/40',
@@ -33,19 +33,19 @@
     ];
     // Soft tinted pill for the HERO status — the container now accompanies the tone.
     $toneStatusPill = [
-        'brand' => 'border-emerald-200 bg-emerald-50/80 text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200',
+        'brand' => 'border-primary-200 bg-primary-50/80 text-primary-800 dark:border-primary-500/20 dark:bg-primary-500/10 dark:text-primary-200',
         'warning' => 'border-amber-200 bg-amber-50/80 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200',
         'danger' => 'border-red-200 bg-red-50/80 text-red-800 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-200',
         'neutral' => 'border-gray-200 bg-white/70 text-gray-700 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-200',
     ];
     $newsBadge = [
         'blue' => 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
-        'emerald' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+        'emerald' => 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300',
     ];
     // Category-tinted placeholder so image-less news cards keep their identity.
     $newsPlaceholder = [
         'blue' => 'from-blue-50 to-blue-100/40 dark:from-blue-500/10 dark:to-blue-500/5',
-        'emerald' => 'from-emerald-50 to-emerald-100/40 dark:from-emerald-500/10 dark:to-emerald-500/5',
+        'emerald' => 'from-primary-50 to-primary-100/40 dark:from-primary-500/10 dark:to-primary-500/5',
     ];
     $heroTone = $home->hero['tone'] ?? ($home->hero['status']['tone'] ?? 'brand');
     $heroBackdrop = $home->carouselSlides[0]['image_url'] ?? null;
@@ -65,12 +65,12 @@
                 <img src="{{ $heroBackdrop }}" alt="" aria-hidden="true"
                      class="absolute inset-0 h-full w-full object-cover opacity-[0.07] dark:opacity-[0.05]">
             @endif
-            <div class="absolute inset-0 bg-gradient-to-br from-white via-white to-emerald-50/40 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-950/20"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-white via-white to-primary-50/40 dark:from-gray-900 dark:via-gray-900 dark:to-primary-950/20"></div>
 
             {{-- Subtle corporate watermark: the company initial, very faint --}}
             @if ($companyInitial)
                 <span aria-hidden="true"
-                      class="pointer-events-none absolute -right-2 top-1/2 hidden -translate-y-1/2 select-none text-[12rem] font-black leading-none text-emerald-950/[0.04] lg:block dark:text-white/[0.03]">
+                      class="pointer-events-none absolute -right-2 top-1/2 hidden -translate-y-1/2 select-none text-[12rem] font-black leading-none text-primary-950/[0.04] lg:block dark:text-white/[0.03]">
                     {{ $companyInitial }}
                 </span>
             @endif
@@ -120,7 +120,7 @@
                     'warning' => 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
                     'info' => 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
                     'gray' => 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
-                    'success' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+                    'success' => 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300',
                 ];
             @endphp
             <section aria-labelledby="my-work-orders-heading"
@@ -146,7 +146,7 @@
                             </div>
                             <p class="text-sm text-gray-600 line-clamp-1 dark:text-gray-300">{{ $wo['title'] }}</p>
                             @if ($wo['equipment'])
-                                <p class="text-xs text-gray-400">{{ $wo['equipment'] }}</p>
+                                <p class="text-xs text-gray-500">{{ $wo['equipment'] }}</p>
                             @endif
                             @if ($wo['is_overdue'])
                                 <span class="text-xs font-semibold text-red-600 dark:text-red-400">Atrasada</span>
@@ -176,13 +176,13 @@
                            type="button"
                            x-on:click="abierta = abierta === {{ $clave }} ? null : {{ $clave }}"
                            x-bind:aria-expanded="abierta === {{ $clave }}"
-                           x-bind:class="abierta === {{ $clave }} ? 'ring-2 !ring-emerald-500' : ''"
+                           x-bind:class="abierta === {{ $clave }} ? 'ring-2 !ring-primary-500' : ''"
                        @else
                            href="{{ $item['route'] }}"
                        @endif
                        aria-label="{{ $item['count'] }}{{ $item['suffix'] ?? '' }} {{ $item['label'] }} — {{ $item['hint'] }}"
                        @class([
-                            'group relative flex flex-col gap-3 rounded-2xl border p-5 text-left shadow-sm ring-1 ring-transparent transition duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+                            'group relative flex flex-col gap-3 rounded-2xl border p-5 text-left shadow-sm ring-1 ring-transparent transition duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
                             'border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800' => ! $isZero,
                             $toneRing[$item['tone']] => ! $isZero,
                             // Zero → the whole card recedes: it requires no attention.
@@ -193,7 +193,7 @@
                                 <x-filament::icon :icon="$item['icon']" class="h-6 w-6" />
                             </span>
                             @if ($isZero)
-                                <span class="text-3xl font-bold tabular-nums text-gray-300 dark:text-gray-600">0{{ $item['suffix'] ?? '' }}</span>
+                                <span class="text-3xl font-bold tabular-nums text-gray-500 dark:text-gray-400">0{{ $item['suffix'] ?? '' }}</span>
                             @else
                                 <span class="inline-flex items-baseline gap-0.5">
                                     <span
@@ -223,7 +223,7 @@
                         </div>
                         <span aria-hidden="true"
                               @class([
-                                  'absolute bottom-4 right-4 text-gray-300 transition dark:text-gray-500',
+                                  'absolute bottom-4 right-4 text-gray-300 transition dark:text-gray-400',
                                   'opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100' => ! $despliega,
                               ])
                               @if ($despliega) x-bind:class="abierta === {{ $clave }} ? 'rotate-180' : ''" @endif>
@@ -240,7 +240,7 @@
                         <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                             <div class="mb-2 flex items-center justify-between gap-3">
                                 <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $item['label'] }}</p>
-                                <a href="{{ $item['route'] }}" class="text-sm font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400">
+                                <a href="{{ $item['route'] }}" class="text-sm font-medium text-primary-600 hover:text-primary-500 dark:text-primary-400">
                                     {{ (int) $item['count'] > count($item['preview']) ? 'Ver los '.$item['count'] : 'Ver la lista' }} →
                                 </a>
                             </div>
@@ -254,7 +254,7 @@
                                                     <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ $caso['detail'] }}</span>
                                                 @endif
                                             </span>
-                                            <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 shrink-0 text-gray-300 dark:text-gray-500" />
+                                            <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 shrink-0 text-gray-300 dark:text-gray-400" />
                                         </a>
                                     </li>
                                 @endforeach
@@ -277,7 +277,7 @@
                 @foreach ($home->quickActions as $action)
                     <a href="{{ $action['route'] }}"
                        aria-label="{{ $action['label'] }} — {{ $action['description'] }}"
-                       class="group flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-emerald-500/40">
+                       class="group flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-primary-500/40">
                         <span class="flex h-11 w-11 items-center justify-center rounded-xl transition duration-200 group-hover:scale-110 {{ $toneIconChip[$action['tone']] }}">
                             <x-filament::icon :icon="$action['icon']" class="h-6 w-6" />
                         </span>
@@ -327,7 +327,7 @@
                 @mouseenter="stop()" @mouseleave="start()"
                 @keydown.left.prevent="prev(); reset()" @keydown.right.prevent="next(); reset()"
                 tabindex="0"
-                class="relative -mx-4 overflow-hidden rounded-none bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:-mx-6 sm:rounded-3xl lg:-mx-8"
+                class="relative -mx-4 overflow-hidden rounded-none bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 sm:-mx-6 sm:rounded-3xl lg:-mx-8"
             >
                 <div class="relative h-64 sm:h-80 lg:h-[26rem]">
                     @foreach ($home->carouselSlides as $i => $slide)
@@ -347,14 +347,14 @@
                                      @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif
                                      class="absolute inset-0 h-full w-full object-cover">
                             @else
-                                <div class="absolute inset-0 bg-gradient-to-br from-emerald-600 via-emerald-700 to-gray-900"></div>
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-gray-900"></div>
                             @endif
                             <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent"></div>
 
                             <div class="relative flex h-full items-center">
                                 <div class="max-w-2xl px-8 sm:px-12 lg:px-16">
                                     @if ($slide['subtitle'])
-                                        <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-emerald-300">{{ $slide['subtitle'] }}</p>
+                                        <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-primary-300">{{ $slide['subtitle'] }}</p>
                                     @endif
                                     @if ($slide['title'])
                                         <h3 class="text-2xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">{{ $slide['title'] }}</h3>
@@ -364,7 +364,7 @@
                                     @endif
                                     @if ($slide['button_label'] && $slide['button_url'])
                                         <a href="{{ $slide['button_url'] }}"
-                                           class="mt-5 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                                           class="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                                             {{ $slide['button_label'] }}
                                             <x-filament::icon icon="heroicon-m-arrow-right" class="h-4 w-4" />
                                         </a>
@@ -429,7 +429,7 @@
                                         {{ $news['category_label'] ?? 'Noticia' }}
                                     </span>
                                     @if ($news['published_human'])
-                                        <span class="text-xs text-gray-400">{{ $news['published_human'] }}</span>
+                                        <span class="text-xs text-gray-500">{{ $news['published_human'] }}</span>
                                     @endif
                                 </div>
                                 <h3 class="font-semibold leading-snug text-gray-900 dark:text-white">{{ $news['title'] }}</h3>
@@ -437,7 +437,7 @@
                                     <p class="mt-1.5 flex-1 text-sm text-gray-600 line-clamp-3 dark:text-gray-300">{{ $news['summary'] }}</p>
                                 @endif
                                 <a href="{{ $news['button_url'] ?? '#' }}"
-                                   class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 transition hover:text-emerald-800 focus:outline-none focus-visible:underline dark:text-emerald-400">
+                                   class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-600 transition hover:text-primary-800 focus:outline-none focus-visible:underline dark:text-primary-400">
                                     {{ $news['button_label'] }}
                                     <x-filament::icon icon="heroicon-m-arrow-right" class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                                 </a>
@@ -475,7 +475,7 @@
                                     <span class="text-gray-500 dark:text-gray-400">{{ $event['action'] }}</span>
                                     <span class="font-medium">{{ $event['title'] }}</span>
                                 </p>
-                                <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-400">
+                                <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-500">
                                     @if ($event['meta'])
                                         <span>{{ $event['meta'] }}</span>
                                         <span aria-hidden="true">·</span>

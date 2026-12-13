@@ -54,7 +54,7 @@ class MaintenanceComplianceWidget extends BaseWidget
 
         $pct = $compliance['compliance'];
 
-        return Stat::make('Cumplimiento de Preventivo', $pct.'%')
+        return Stat::make('Cumplimiento de Preventivo', number_format((float) $pct, 1, ',', '.').' %')
             ->description("{$compliance['on_schedule']} al día · {$compliance['overdue']} vencidos")
             ->descriptionIcon($pct >= 90 ? 'heroicon-m-check-circle' : 'heroicon-m-exclamation-triangle')
             ->color($pct >= 90 ? 'success' : ($pct >= 70 ? 'warning' : 'danger'));
@@ -98,7 +98,7 @@ class MaintenanceComplianceWidget extends BaseWidget
 
         $pct = $mix['preventive_pct'];
 
-        return Stat::make('Preventivo vs Correctivo', $pct.'% preventivo')
+        return Stat::make('Preventivo vs Correctivo', number_format((float) $pct, 1, ',', '.').' % preventivo')
             ->description("{$mix['preventive']} preventivas · {$mix['corrective']} correctivas (12 meses)")
             ->descriptionIcon('heroicon-m-wrench-screwdriver')
             ->color($pct >= 70 ? 'success' : ($pct >= 50 ? 'warning' : 'danger'));

@@ -6,35 +6,27 @@
         $tabs['control'] = [
             'label' => 'Control de Mantenimiento',
             'icon' => 'heroicon-m-wrench-screwdriver',
-            'on' => 'bg-emerald-600 text-white shadow-sm',
-            'off' => 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20',
         ];
     }
 
     $tabs['diario'] = [
         'label' => 'Registro Diario',
         'icon' => 'heroicon-m-calendar-days',
-        'on' => 'bg-blue-600 text-white shadow-sm',
-        'off' => 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20',
     ];
 
     $tabs['semanal'] = [
         'label' => 'Registro Semanal',
         'icon' => 'heroicon-m-calendar',
-        'on' => 'bg-amber-500 text-white shadow-sm',
-        'off' => 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20',
     ];
 
     $tabs['horas'] = [
         'label' => 'Horas Trabajadas',
         'icon' => 'heroicon-m-clock',
-        'on' => 'bg-violet-600 text-white shadow-sm',
-        'off' => 'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20',
     ];
 @endphp
 
 <x-filament-panels::page>
-    {{-- Pestañas de color: un solo lugar para todo lo de horómetros --}}
+    {{-- Pestañas: un solo lugar para todo lo de horómetros --}}
     <div class="flex flex-wrap gap-2">
         @foreach ($tabs as $key => $t)
             <button
@@ -42,8 +34,8 @@
                 wire:click="selectTab('{{ $key }}')"
                 @class([
                     'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition',
-                    $t['on'] => $tab === $key,
-                    $t['off'] => $tab !== $key,
+                    'bg-primary-600 text-white shadow-sm' => $tab === $key,
+                    'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:ring-white/10 dark:hover:bg-white/10' => $tab !== $key,
                 ])
             >
                 <x-filament::icon :icon="$t['icon']" class="h-4 w-4" />

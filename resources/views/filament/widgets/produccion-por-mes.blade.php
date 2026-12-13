@@ -204,7 +204,7 @@
                     <tbody class="divide-y divide-gray-100 dark:divide-white/5">
                         @foreach ($comparacion['rows'] as $fila)
                             <tr @class([
-                                'text-gray-400 dark:text-gray-500' => $fila['tons'] === null,
+                                'text-gray-500 dark:text-gray-400' => $fila['tons'] === null,
                                 'text-gray-950 dark:text-white' => $fila['tons'] !== null,
                                 'bg-primary-50/60 dark:bg-primary-500/10' => $comparacion['best'] && $fila['label'] === $comparacion['best']['label'],
                             ])>

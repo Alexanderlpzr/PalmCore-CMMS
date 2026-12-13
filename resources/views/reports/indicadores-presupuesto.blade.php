@@ -41,7 +41,7 @@
             <td style="width:33.3%">
                 <div class="kpi-box">
                     <div class="kpi-value">
-                        {!! $porcentaje === null ? '<span class="empty">—</span>' : number_format($porcentaje, 1, ',', '.').'%' !!}
+                        {!! $porcentaje === null ? '<span class="empty">—</span>' : number_format($porcentaje, 1, ',', '.').' %' !!}
                     </div>
                     <div class="kpi-label">EJECUCIÓN</div>
                 </div>
@@ -113,7 +113,7 @@
                         <td>{{ \App\Domain\Reports\Services\PresupuestoPdfService::categoryLabel($categoria) }}</td>
                         <td style="text-align:right">{!! $money($monto) !!}</td>
                         <td style="text-align:right">
-                            {{ $gastado > 0 ? number_format($monto / $gastado * 100, 1, ',', '.').'%' : '—' }}
+                            {{ $gastado > 0 ? number_format($monto / $gastado * 100, 1, ',', '.').' %' : '—' }}
                         </td>
                     </tr>
                 @endforeach
@@ -160,7 +160,7 @@
                                 <span class="empty">—</span>
                             @else
                                 <span class="badge {{ $mes['is_over_budget'] ? 'badge-danger' : 'badge-success' }}">
-                                    {{ number_format($mes['percent_used'], 1, ',', '.') }}%
+                                    {{ number_format($mes['percent_used'], 1, ',', '.') }} %
                                 </span>
                             @endif
                         </td>

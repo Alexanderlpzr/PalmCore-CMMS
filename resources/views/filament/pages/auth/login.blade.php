@@ -96,7 +96,7 @@
                 @endif
 
                 @if (filled($heading))
-                    <h1 class="mb-6 font-[Fraunces] text-2xl font-medium text-petrol-900 dark:text-white">{{ $heading }}</h1>
+                    <h1 class="mb-6 text-2xl font-semibold tracking-tight text-petrol-900 dark:text-white">{{ $heading }}</h1>
                 @endif
 
                 @if (filled($subheading))

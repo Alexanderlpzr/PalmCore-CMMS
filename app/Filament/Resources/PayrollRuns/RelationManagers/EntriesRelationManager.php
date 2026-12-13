@@ -51,41 +51,41 @@ class EntriesRelationManager extends RelationManager
 
                 TextColumn::make('basic_earned')
                     ->label('Básico')
-                    ->money('COP', locale: 'es_CO')->alignEnd()->toggleable(isToggledHiddenByDefault: true),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('surcharges_total')
                     ->label('Recargos y extras')
-                    ->money('COP', locale: 'es_CO')->alignEnd()
-                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO')),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()
+                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)),
 
                 // Las horas que la regla del bono pagó como bonificación constitutiva.
                 TextColumn::make('hours_bonus_total')
                     ->label('Bonificación por horas')
-                    ->money('COP', locale: 'es_CO')->alignEnd()->toggleable()
-                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO')),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable()
+                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)),
 
                 TextColumn::make('bonuses_total')
                     ->label('Bonificaciones')
-                    ->money('COP', locale: 'es_CO')->alignEnd()->toggleable(isToggledHiddenByDefault: true),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('transport_allowance')
                     ->label('Auxilio')
-                    ->money('COP', locale: 'es_CO')->alignEnd()->toggleable(isToggledHiddenByDefault: true),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('total_earned')
                     ->label('Devengado')
-                    ->money('COP', locale: 'es_CO')->alignEnd()
-                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO')),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()
+                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)),
 
                 TextColumn::make('total_deducted')
                     ->label('Deducido')
-                    ->money('COP', locale: 'es_CO')->alignEnd()
-                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO')),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()
+                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)),
 
                 TextColumn::make('net_pay')
                     ->label('Neto')
-                    ->money('COP', locale: 'es_CO')->alignEnd()->sortable()
-                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO')),
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)->alignEnd()->sortable()
+                    ->summarize(Sum::make()->label('Total')->money('COP', locale: 'es_CO', decimalPlaces: 0)),
 
                 IconColumn::make('warnings')
                     ->label('Revisar')

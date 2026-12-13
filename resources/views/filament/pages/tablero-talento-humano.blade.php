@@ -51,7 +51,7 @@
         ])>
             <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/5">
                 <p class="text-sm font-semibold text-gray-950 dark:text-white">Accesos rápidos</p>
-                <x-filament::icon icon="heroicon-o-bolt" class="h-5 w-5 text-gray-400" />
+                <x-filament::icon icon="heroicon-o-bolt" class="h-5 w-5 text-gray-500" />
             </div>
             <div class="grid flex-1 grid-cols-2 content-start gap-2 p-3">
                 @foreach ($shortcuts as $atajo)

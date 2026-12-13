@@ -230,7 +230,7 @@ trait InteractsWithMaintenanceControl
 
         Notification::make()
             ->title('Mantenimiento registrado')
-            ->body('Último a las '.number_format($meter, 0).' h. Próximo en '.number_format((float) $plan->meter_interval, 0).' h.')
+            ->body('Último a las '.number_format($meter, 0, ',', '.').' h. Próximo en '.number_format((float) $plan->meter_interval, 0, ',', '.').' h.')
             ->success()
             ->send();
     }

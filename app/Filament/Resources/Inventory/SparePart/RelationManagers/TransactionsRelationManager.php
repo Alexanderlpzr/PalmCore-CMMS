@@ -47,16 +47,16 @@ class TransactionsRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('quantity')
                     ->label('Cantidad')
-                    ->numeric(decimalPlaces: 4)
+                    ->numeric(maxDecimalPlaces: 4)
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('unit_cost')
                     ->label('Costo unit.')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd(),
                 TextColumn::make('new_stock')
                     ->label('Stock resultante')
-                    ->numeric(decimalPlaces: 4)
+                    ->numeric(maxDecimalPlaces: 4)
                     ->alignEnd(),
                 TextColumn::make('performedBy.name')
                     ->label('Realizado por')

@@ -107,7 +107,7 @@ class InvoiceHistory
 
         return match ($field) {
             'invoiced_on', 'paid_on' => implode('/', array_reverse(explode('-', $value))),
-            'invoice_amount' => '$'.number_format((float) $value, 0, ',', '.'),
+            'invoice_amount' => '$ '.number_format((float) $value, 0, ',', '.'),
             'status' => DispatchStatus::tryFrom($value)?->label() ?? $value,
             default => $value,
         };

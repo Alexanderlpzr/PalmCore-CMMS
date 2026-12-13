@@ -29,9 +29,11 @@ class CarouselSlideResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Slide';
+    protected static ?string $modelLabel = 'Imagen del carrusel';
 
-    protected static ?string $pluralModelLabel = 'Slides del Carrusel';
+    protected static ?string $pluralModelLabel = 'Imágenes del carrusel';
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     public static function shouldRegisterNavigation(): bool
     {

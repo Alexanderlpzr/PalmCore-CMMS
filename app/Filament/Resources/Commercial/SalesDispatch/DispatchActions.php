@@ -91,7 +91,7 @@ final class DispatchActions
             ->color('success')
             ->visible(fn (SalesDispatch $record): bool => ! $record->trashed() && $record->status === DispatchStatus::Facturado && (auth()->user()?->can('manageInvoice', $record) ?? false))
             ->modalHeading(fn (SalesDispatch $record): string => "Pago de la factura {$record->invoice_number}")
-            ->modalDescription(fn (SalesDispatch $record): string => 'Factura por $'.number_format((float) $record->invoice_amount, 0, ',', '.').' a '.$record->customer?->name.'.')
+            ->modalDescription(fn (SalesDispatch $record): string => 'Factura por $ '.number_format((float) $record->invoice_amount, 0, ',', '.').' a '.$record->customer?->name.'.')
             ->schema([
                 DatePicker::make('paid_on')->label('Fecha de pago')
                     ->default(fn (): string => SalesDispatch::today())
@@ -133,7 +133,7 @@ final class DispatchActions
                 TextInput::make('invoice_amount')->label('Valor de la factura')
                     ->numeric()->prefix('$')->minValue(0)->required()
                     ->helperText(fn (SalesDispatch $record): ?string => $record->expectedInvoiceAmount() === null ? null
-                        : 'Según la liquidación: $'.number_format($record->expectedInvoiceAmount(), 0, ',', '.').'.'),
+                        : 'Según la liquidación: $ '.number_format($record->expectedInvoiceAmount(), 0, ',', '.').'.'),
                 Select::make('invoice_status')->label('Estado de la factura')
                     ->options([
                         DispatchStatus::Facturado->value => 'Por cobrar',
@@ -175,6 +175,6 @@ final class DispatchActions
 
         $expected = (float) $record->settlement_amount + (float) ($record->quality_bonus ?? 0) + (float) ($get('billed_freight') ?: 0);
 
-        return 'Según la liquidación: $'.number_format($expected, 0, ',', '.').' (total + bonificación + flete cobrado).';
+        return 'Según la liquidación: $ '.number_format($expected, 0, ',', '.').' (total + bonificación + flete cobrado).';
     }
 }

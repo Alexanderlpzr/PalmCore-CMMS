@@ -23,8 +23,8 @@
         'titulo' => $tabla['monthLabel'] ?: 'Este mes',
         'descripcion' => match ($diasAnotados) {
             0 => 'Sin jornadas todavía',
-            1 => '1 día anotado · '.number_format($tabla['total_tons'], 2, ',', '.').' t',
-            default => $diasAnotados.' días anotados · '.number_format($tabla['total_tons'], 2, ',', '.').' t',
+            1 => '1 día anotado · '.number_format($tabla['total_tons'], 2, ',', '.').' tn',
+            default => $diasAnotados.' días anotados · '.number_format($tabla['total_tons'], 2, ',', '.').' tn',
         },
         'plegada' => $this->mesPlegado,
         'accion' => 'toggleMes',
@@ -91,7 +91,7 @@
                                         class="w-24 rounded-lg border-gray-300 bg-white/0 px-2 py-1 text-right text-sm tabular-nums shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:text-gray-200"
                                     />
                                 @elseif ($day['hours'] === null)
-                                    <span class="text-gray-300 dark:text-gray-600">—</span>
+                                    <span class="text-gray-500 dark:text-gray-400">—</span>
                                 @else
                                     {{ number_format($day['hours'], 2, ',', '.') }}
                                 @endif
@@ -113,7 +113,7 @@
                                         class="w-24 rounded-lg border-gray-300 bg-white/0 px-2 py-1 text-right text-sm tabular-nums shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:text-gray-200"
                                     />
                                 @elseif ($day['tons'] === null)
-                                    <span class="text-gray-300 dark:text-gray-600">—</span>
+                                    <span class="text-gray-500 dark:text-gray-400">—</span>
                                 @else
                                     {{ number_format($day['tons'], 2, ',', '.') }}
                                 @endif
@@ -121,7 +121,7 @@
 
                             <td class="text-right px-3 py-2 border-b border-l border-gray-100 dark:border-white/5 tabular-nums whitespace-nowrap font-semibold">
                                 @if ($day['accumulated_tons'] === null)
-                                    <span class="text-gray-300 dark:text-gray-600">—</span>
+                                    <span class="text-gray-500 dark:text-gray-400">—</span>
                                 @else
                                     {{ number_format($day['accumulated_tons'], 2, ',', '.') }}
                                 @endif

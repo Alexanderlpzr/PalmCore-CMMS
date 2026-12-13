@@ -317,7 +317,7 @@ it('la vista de energía incrusta la torta como imagen, que es lo único que Dom
     // «simplifica» algún día, el gráfico desaparece del PDF en silencio y este test es lo
     // único que lo diría.
     expect($vista)->toContain('data:image/svg+xml;base64,')
-        ->and($vista)->toContain('50,0%');
+        ->and($vista)->toContain('50,0 %');
 });
 
 // ── La aritmética de la torta ────────────────────────────────────────────────

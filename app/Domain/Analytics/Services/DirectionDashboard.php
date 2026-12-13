@@ -219,7 +219,7 @@ class DirectionDashboard
     {
         $m = $data['management'];
         $s = $m['summary'];
-        $millones = fn (float $v): string => '$'.number_format($v / 1_000_000, 0, ',', '.').' M';
+        $millones = fn (float $v): string => '$ '.number_format($v / 1_000_000, 0, ',', '.').' M';
         $tn = fn (float $v): string => number_format($v, 0, ',', '.');
         $items = [];
 

@@ -27,13 +27,13 @@ class ExecutiveSummaryWidget extends BaseWidget
         $summary = app(ExecutiveDashboardService::class)->summary(Filament::getTenant()->id, $from, $to);
 
         return [
-            Stat::make('Disponibilidad', $summary['availability'].'%')
+            Stat::make('Disponibilidad', number_format((float) $summary['availability'], 1, ',', '.').' %')
                 ->color($summary['availability'] >= 90 ? 'success' : ($summary['availability'] >= 75 ? 'warning' : 'danger')),
 
-            Stat::make('MTBF', number_format($summary['mtbf_hours'], 0).' h')
+            Stat::make('MTBF', number_format($summary['mtbf_hours'], 0, ',', '.').' h')
                 ->description('Tiempo medio entre fallas'),
 
-            Stat::make('MTTR', number_format($summary['mttr_hours'], 1).' h')
+            Stat::make('MTTR', number_format($summary['mttr_hours'], 1, ',', '.').' h')
                 ->description('Tiempo medio de reparación'),
 
             Stat::make('OT Abiertas', (string) $summary['open_work_orders'])
@@ -42,7 +42,7 @@ class ExecutiveSummaryWidget extends BaseWidget
             Stat::make('Preventivos Vencidos', (string) $summary['overdue_preventives'])
                 ->color($summary['overdue_preventives'] > 0 ? 'danger' : 'success'),
 
-            Stat::make('Costo Mensual', 'COP '.number_format($summary['monthly_cost'], 0, ',', '.'))
+            Stat::make('Costo Mensual', '$ '.number_format($summary['monthly_cost'], 0, ',', '.'))
                 ->description('Mantenimiento total — '.DashboardPeriod::labelForSnapshot($this->pageFilters)),
         ];
     }

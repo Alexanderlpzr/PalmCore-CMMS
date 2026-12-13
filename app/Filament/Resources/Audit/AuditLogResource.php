@@ -26,6 +26,8 @@ class AuditLogResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Registros de Auditoría';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Sistema';
 
     protected static ?int $navigationSort = 10;

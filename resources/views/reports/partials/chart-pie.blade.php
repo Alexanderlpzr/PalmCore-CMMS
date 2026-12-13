@@ -34,7 +34,7 @@
                             </td>
                             <td style="padding:2px 4px; color:#334155;">{{ $porcion['label'] }}</td>
                             <td style="padding:2px 0; text-align:right; font-weight:bold; white-space:nowrap;">
-                                {{ number_format($porcion['percentage'], 1, ',', '.') }}%
+                                {{ number_format($porcion['percentage'], 1, ',', '.') }} %
                             </td>
                             <td style="padding:2px 0 2px 8px; text-align:right; color:#64748b; white-space:nowrap;">
                                 {{ number_format($porcion['value'], $decimales ?? 0, ',', '.') }}{{ $unidad ? ' '.$unidad : '' }}

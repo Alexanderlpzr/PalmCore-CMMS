@@ -37,6 +37,8 @@ class ProductionCalendarResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Producción';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
     protected static ?int $navigationSort = 7;

@@ -37,7 +37,7 @@
                                 <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $fila['hint'] }}</span>
                             </td>
                             @foreach ($fila['months'] as $valor)
-                                <td @class([$celda, 'text-gray-400 dark:text-gray-500' => $valor == 0])>{{ $tn($valor) }}</td>
+                                <td @class([$celda, 'text-gray-500 dark:text-gray-400' => $valor == 0])>{{ $tn($valor) }}</td>
                             @endforeach
                             <td class="{{ $celda }} font-semibold text-gray-950 dark:text-white border-l border-gray-200 dark:border-white/10">{{ $tn($fila['total']) }}</td>
                         </tr>

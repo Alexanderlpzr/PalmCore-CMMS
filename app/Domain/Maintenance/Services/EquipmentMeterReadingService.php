@@ -413,7 +413,7 @@ class EquipmentMeterReadingService
             return null;
         }
 
-        return $remaining <= 0 ? 'Vencido' : number_format($remaining, 0).' h';
+        return $remaining <= 0 ? 'Vencido' : number_format($remaining, 0, ',', '.').' h';
     }
 
     /**

@@ -108,7 +108,7 @@ class MonthlyProductionWidget extends ChartWidget
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { callback: (value) => Number(value).toLocaleString('es-CO') + ' t' },
+                        ticks: { callback: (value) => Number(value).toLocaleString('es-CO') + ' tn' },
                     },
                 },
                 plugins: {
@@ -117,7 +117,7 @@ class MonthlyProductionWidget extends ChartWidget
                         callbacks: {
                             label: (context) => context.dataset.label + ': ' + (context.parsed.y === null
                                 ? 'sin dato'
-                                : Number(context.parsed.y).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' t'),
+                                : Number(context.parsed.y).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' tn'),
                         },
                     },
                     // Solo la cifra del año que se mira, encima de su barra: con las dos

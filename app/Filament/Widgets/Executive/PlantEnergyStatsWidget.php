@@ -55,10 +55,10 @@ class PlantEnergyStatsWidget extends BaseWidget
         return [
             'label' => 'Energía por tonelada · '.DashboardPeriod::label($this->pageFilters),
             'value' => $energy['kwh_per_ton'],
-            'suffix' => ' kWh/t',
+            'suffix' => ' kWh/tn',
             'decimals' => 2,
             'icon' => 'heroicon-o-bolt',
-            'badge' => $energy['kwh_per_ton'] === null ? null : ($energy['kwh_per_ton'] <= 25 ? 'Dentro de la meta' : 'Por encima de 25 kWh/t'),
+            'badge' => $energy['kwh_per_ton'] === null ? null : ($energy['kwh_per_ton'] <= 25 ? 'Dentro de la meta' : 'Por encima de 25 kWh/tn'),
             'empty' => $energy['kwh_per_ton'] === null ? 'Falta el consumo o la fruta del período.' : number_format($energy['processed_tons'], 0, ',', '.').' t procesadas',
             'percent' => $energy['clean_energy_percentage'],
             'progressLabel' => 'Energía limpia (turbina)',
@@ -85,10 +85,10 @@ class PlantEnergyStatsWidget extends BaseWidget
         $clean = $energy['clean_energy_percentage'];
 
         return [
-            Stat::make('KWh por tonelada', $kwhPerTon !== null ? number_format($kwhPerTon, 2, ',', '.').' kWh/t' : 'Sin dato')
+            Stat::make('KWh por tonelada', $kwhPerTon !== null ? number_format($kwhPerTon, 2, ',', '.').' kWh/tn' : 'Sin dato')
                 ->description($kwhPerTon !== null
                     ? number_format((float) $total, 0, ',', '.').' kWh sobre '
-                        .number_format($energy['processed_tons'], 0, ',', '.').' t · '.$period
+                        .number_format($energy['processed_tons'], 0, ',', '.').' tn · '.$period
                     : 'Falta el consumo o la fruta del período')
                 // Menos kWh por tonelada es mejor: es lo que cuesta procesar la fruta.
                 ->color(match (true) {
@@ -102,7 +102,7 @@ class PlantEnergyStatsWidget extends BaseWidget
                 ->description($this->sourceBreakdown($energy).' · '.$period)
                 ->color('primary'),
 
-            Stat::make('Energía limpia', $clean !== null ? number_format($clean, 2, ',', '.').'%' : 'Sin dato')
+            Stat::make('Energía limpia', $clean !== null ? number_format($clean, 1, ',', '.').' %' : 'Sin dato')
                 ->description($clean !== null
                     ? number_format((float) $energy['kwh_turbine'], 0, ',', '.').' kWh de turbina · '.$period
                     : 'Sin lectura de turbina en el período')

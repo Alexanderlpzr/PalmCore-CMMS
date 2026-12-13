@@ -29,6 +29,8 @@ class ManufacturerResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Fabricantes';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
 
     protected static ?int $navigationSort = 6;

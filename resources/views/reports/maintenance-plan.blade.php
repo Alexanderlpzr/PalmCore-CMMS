@@ -63,7 +63,7 @@
 
                     @if($plan->meter_interval)
                     <div class="field-label">Intervalo de horómetro</div>
-                    <div class="field-value">{{ number_format($plan->meter_interval) }} h</div>
+                    <div class="field-value">{{ number_format($plan->meter_interval, 0, ',', '.') }} h</div>
                     @endif
 
                     <div class="field-label">Última generación</div>

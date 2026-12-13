@@ -40,6 +40,8 @@ class AlertResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Alertas';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Centro de Alertas';
 
     protected static ?int $navigationSort = 1;

@@ -25,6 +25,8 @@ class PermissionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Permisos';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Usuarios & Acceso';
 
     protected static ?int $navigationSort = 3;

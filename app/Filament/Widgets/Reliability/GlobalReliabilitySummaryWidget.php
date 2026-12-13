@@ -36,18 +36,18 @@ class GlobalReliabilitySummaryWidget extends BaseWidget
         $totalDowntime = round((float) ($summary->total_downtime ?? 0), 2);
 
         return [
-            Stat::make('Equipos Monitoreados', number_format($totalEquipment)),
+            Stat::make('Equipos Monitoreados', number_format($totalEquipment, 0, ',', '.')),
 
-            Stat::make('Disponibilidad Promedio', $avgAvailability.'%')
+            Stat::make('Disponibilidad Promedio', number_format((float) $avgAvailability, 1, ',', '.').' %')
                 ->color($avgAvailability >= 95 ? 'success' : ($avgAvailability >= 85 ? 'warning' : 'danger')),
 
-            Stat::make('MTBF Promedio', $avgMtbf !== null ? number_format($avgMtbf, 2).' h' : 'Sin fallas registradas'),
+            Stat::make('MTBF Promedio', $avgMtbf !== null ? number_format($avgMtbf, 2, ',', '.').' h' : 'Sin fallas registradas'),
 
-            Stat::make('MTTR Promedio', $avgMttr !== null ? number_format($avgMttr, 2).' h' : 'Sin fallas registradas'),
+            Stat::make('MTTR Promedio', $avgMttr !== null ? number_format($avgMttr, 2, ',', '.').' h' : 'Sin fallas registradas'),
 
-            Stat::make('Total de Fallas', number_format($totalFailures)),
+            Stat::make('Total de Fallas', number_format($totalFailures, 0, ',', '.')),
 
-            Stat::make('Horas Totales de Parada', number_format($totalDowntime, 2).' h'),
+            Stat::make('Horas Totales de Parada', number_format($totalDowntime, 2, ',', '.').' h'),
         ];
     }
 }

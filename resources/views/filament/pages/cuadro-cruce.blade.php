@@ -5,8 +5,8 @@
     $proveedores = $this->suppliers();
     $meses = \App\Filament\Pages\PlanAnual::MONTHS;
     $tn = fn (?float $v, int $d = 2): string => $v === null ? '—' : number_format($v, $d, ',', '.');
-    $pesos = fn (float $v): string => '$'.number_format($v, 0, ',', '.');
-    $millones = fn (float $v): string => '$'.number_format($v / 1_000_000, 0, ',', '.').' M';
+    $pesos = fn (float $v): string => '$ '.number_format($v, 0, ',', '.');
+    $millones = fn (float $v): string => '$ '.number_format($v / 1_000_000, 0, ',', '.').' M';
     $pct = fn (?float $r): string => $r === null ? '—' : number_format($r * 100, 1, ',', '.').' %';
     $nombre = fn (string $id): string => $id === \App\Domain\Commercial\Services\AnnualPlanService::UNASSIGNED ? 'Por concretar' : ($clientes[$id]['name'] ?? '—');
     $cpo = $datos['products']['cpo'];
@@ -24,7 +24,7 @@
     $frutaPlan = array_sum($datos['fruit_plan_months']);
     $frutaReal = array_sum($datos['fruit_real_months']);
     $despachosUrl = \App\Filament\Resources\Commercial\SalesDispatch\SalesDispatchResource::getUrl('index');
-    $colorCumplimiento = fn (?float $r): string => match (true) { $r === null => '', $r >= 0.95 => 'text-success-600 dark:text-success-400', $r >= 0.8 => 'text-warning-600 dark:text-warning-400', default => 'text-danger-600 dark:text-danger-400' };
+    $colorCumplimiento = fn (?float $r): string => match (true) { $r === null => '', $r >= 0.95 => 'text-success-600 dark:text-success-400', $r >= 0.8 => 'text-warning-700 dark:text-warning-400', default => 'text-danger-600 dark:text-danger-400' };
     $celdaTh = 'text-right font-semibold px-2 py-2 border-b border-gray-200 dark:border-white/10 whitespace-nowrap';
     $celda = 'text-right tabular-nums px-2 py-1.5 border-b border-gray-100 dark:border-white/5 whitespace-nowrap';
 @endphp
@@ -114,7 +114,7 @@
         <x-slot name="heading">Aceite nacional y de exportación</x-slot>
         <x-slot name="description">
             Semáforo de la parte nacional: <span class="font-semibold text-danger-600 dark:text-danger-400">rojo</span> con {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} o menos,
-            <span class="font-semibold text-warning-600 dark:text-warning-400">ámbar</span> entre {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} y {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }},
+            <span class="font-semibold text-warning-700 dark:text-warning-400">ámbar</span> entre {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalRedAtMost') }} y {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }},
             <span class="font-semibold text-success-600 dark:text-success-400">verde</span> desde {{ \App\Domain\Commercial\Support\CommercialSettings::current()->percent('nationalGreenFrom') }}. Lo proyectado va por el destino de cada cliente; lo despachado, por el de cada cargue. «Por concretar» no entra: aún no tiene destino.
         </x-slot>
         <div class="overflow-x-auto -mx-2 px-2">
@@ -338,7 +338,7 @@
                                             wire:click="mountAction('ajustarProyectado', @js(['customer' => (string) $id, 'month' => $numero]))"
                                             title="{{ $marca['note'] ?? 'Ajustar lo proyectado' }}"
                                             aria-label="Ajustar lo proyectado de {{ $fila['label'] }} en {{ $mes }}"
-                                            class="group ms-auto flex min-h-4 items-center justify-end gap-1 rounded text-xs text-gray-400 hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-gray-500 dark:hover:text-primary-400"
+                                            class="group ms-auto flex min-h-4 items-center justify-end gap-1 rounded text-xs text-gray-500 hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:text-primary-400"
                                         >
                                             @if ($marca)
                                                 <span class="inline-block size-1.5 shrink-0 rounded-full bg-primary-500"></span>
@@ -347,7 +347,7 @@
                                             <span class="underline decoration-dotted underline-offset-2">{{ $textoPlan }}</span>
                                         </button>
                                     @elseif ($real > 0 || $proy > 0)
-                                        <span class="flex items-center justify-end gap-1 text-xs text-gray-400 dark:text-gray-500" @if ($marca) title="{{ $marca['note'] }}" @endif>
+                                        <span class="flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400" @if ($marca) title="{{ $marca['note'] }}" @endif>
                                             @if ($marca)
                                                 <span class="inline-block size-1.5 shrink-0 rounded-full bg-primary-500"></span>
                                             @endif
@@ -454,13 +454,13 @@
                                 <td class="{{ $celda }}">
                                     @if ($real > 0 || $proy > 0)
                                         <span @class(['block', $colorCumplimiento($proy > 0 ? $real / $proy : null) => $proy > 0 && $real > 0])>{{ $real > 0 ? $tn($real, 0) : '—' }}</span>
-                                        <span class="block text-xs text-gray-400 dark:text-gray-500">{{ $proy > 0 ? 'de '.$tn($proy, 0) : 'sin plan' }}</span>
+                                        <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $proy > 0 ? 'de '.$tn($proy, 0) : 'sin plan' }}</span>
                                     @endif
                                 </td>
                             @endforeach
                             <td class="{{ $celda }} border-l">
                                 <span class="block font-semibold">{{ $tn($totalReal, 0) }}</span>
-                                <span class="block text-xs text-gray-400 dark:text-gray-500">{{ $totalPlan > 0 ? 'de '.$tn($totalPlan, 0).' · '.$pct($totalReal / $totalPlan) : '' }}</span>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $totalPlan > 0 ? 'de '.$tn($totalPlan, 0).' · '.$pct($totalReal / $totalPlan) : '' }}</span>
                             </td>
                         </tr>
                     @endforeach

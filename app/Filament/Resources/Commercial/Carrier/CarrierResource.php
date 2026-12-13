@@ -34,6 +34,8 @@ class CarrierResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Transportadoras';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Comercial';
 
     protected static ?int $navigationSort = 6;

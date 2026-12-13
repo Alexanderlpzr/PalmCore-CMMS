@@ -93,7 +93,7 @@
                 @forelse ($composicion as [$nombre, $valor, $color])
                     <div class="flex items-center justify-between gap-2">
                         <span class="flex items-center gap-2 text-gray-600 dark:text-gray-300"><span class="h-2.5 w-2.5 rounded-full" style="background-color: {{ $color }}"></span>{{ $nombre }}</span>
-                        <span class="tabular-nums text-gray-950 dark:text-white">{{ $horas($valor) }} <span class="text-xs text-gray-400">{{ number_format($valor * 100 / $sumaComposicion, 0) }} %</span></span>
+                        <span class="tabular-nums text-gray-950 dark:text-white">{{ $horas($valor) }} <span class="text-xs text-gray-500">{{ number_format($valor * 100 / $sumaComposicion, 0, ',', '.') }} %</span></span>
                     </div>
                 @empty
                     <p class="text-gray-500 dark:text-gray-400">Sin horas en el corte.</p>
@@ -147,7 +147,7 @@
         </div>
         <div class="mt-3 grid grid-cols-7 gap-1.5 text-center text-xs">
             @foreach (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as $diaSemana)
-                <div class="font-medium text-gray-400">{{ $diaSemana }}</div>
+                <div class="font-medium text-gray-500">{{ $diaSemana }}</div>
             @endforeach
             @for ($i = 0; $i < $primerDia; $i++)
                 <div></div>
@@ -163,7 +163,7 @@
                         'bg-gray-50 ring-gray-100 dark:bg-white/5 dark:ring-white/5' => ! $dia['status'] && ! $dia['novelty'],
                     ])
                 >
-                    <span @class(['font-semibold', 'text-gray-950 dark:text-white' => $dia['status'], 'text-gray-400' => ! $dia['status']])>{{ $dia['date']->day }}</span>
+                    <span @class(['font-semibold', 'text-gray-950 dark:text-white' => $dia['status'], 'text-gray-500' => ! $dia['status']])>{{ $dia['date']->day }}</span>
                     <span class="tabular-nums text-[11px] text-gray-500 dark:text-gray-400">{{ $dia['worked'] > 0 ? rtrim(rtrim(number_format($dia['worked'], 1, ',', ''), '0'), ',').' h' : ($dia['novelty'] ? mb_substr($dia['novelty'], 0, 6) : '') }}</span>
                     @if ($dia['overtime'] > 0)
                         <span class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary-600"></span>

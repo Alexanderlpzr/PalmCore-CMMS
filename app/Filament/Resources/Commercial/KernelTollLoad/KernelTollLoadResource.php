@@ -40,6 +40,8 @@ class KernelTollLoadResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Maquila de almendra';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Maquila de almendra';
 
     protected static string|UnitEnum|null $navigationGroup = 'Producción';

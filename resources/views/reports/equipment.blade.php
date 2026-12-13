@@ -92,12 +92,12 @@
                 <td>
                     <div class="field-label">Precio de compra</div>
                     <div class="field-value">
-                        {{ $equipment->purchase_price ? number_format($equipment->purchase_price, 2).' '.$equipment->currency_code : '—' }}
+                        {{ $equipment->purchase_price ? number_format($equipment->purchase_price, 2, ',', '.').' '.$equipment->currency_code : '—' }}
                     </div>
 
                     <div class="field-label">Costo de reemplazo</div>
                     <div class="field-value">
-                        {{ $equipment->replacement_cost ? number_format($equipment->replacement_cost, 2).' '.$equipment->currency_code : '—' }}
+                        {{ $equipment->replacement_cost ? number_format($equipment->replacement_cost, 2, ',', '.').' '.$equipment->currency_code : '—' }}
                     </div>
 
                     <div class="field-label">Garantía hasta</div>
@@ -118,19 +118,19 @@
             <tr>
                 <td>
                     <div class="kpi-box">
-                        <div class="kpi-value">{{ $equipment->kpi->availability_percentage ? number_format($equipment->kpi->availability_percentage, 1).'%' : '—' }}</div>
+                        <div class="kpi-value">{{ $equipment->kpi->availability_percentage ? number_format($equipment->kpi->availability_percentage, 1, ',', '.').' %' : '—' }}</div>
                         <div class="kpi-label">Disponibilidad</div>
                     </div>
                 </td>
                 <td>
                     <div class="kpi-box">
-                        <div class="kpi-value">{{ $equipment->kpi->mtbf_hours ? number_format($equipment->kpi->mtbf_hours, 1).'h' : '—' }}</div>
+                        <div class="kpi-value">{{ $equipment->kpi->mtbf_hours ? number_format($equipment->kpi->mtbf_hours, 1, ',', '.').'h' : '—' }}</div>
                         <div class="kpi-label">MTBF</div>
                     </div>
                 </td>
                 <td>
                     <div class="kpi-box">
-                        <div class="kpi-value">{{ $equipment->kpi->mttr_hours ? number_format($equipment->kpi->mttr_hours, 1).'h' : '—' }}</div>
+                        <div class="kpi-value">{{ $equipment->kpi->mttr_hours ? number_format($equipment->kpi->mttr_hours, 1, ',', '.').'h' : '—' }}</div>
                         <div class="kpi-label">MTTR</div>
                     </div>
                 </td>
@@ -142,7 +142,7 @@
                 </td>
                 <td>
                     <div class="kpi-box">
-                        <div class="kpi-value">{{ $equipment->kpi->downtime_hours ? number_format($equipment->kpi->downtime_hours, 1).'h' : '0h' }}</div>
+                        <div class="kpi-value">{{ $equipment->kpi->downtime_hours ? number_format($equipment->kpi->downtime_hours, 1, ',', '.').'h' : '0h' }}</div>
                         <div class="kpi-label">Tiempo parada</div>
                     </div>
                 </td>

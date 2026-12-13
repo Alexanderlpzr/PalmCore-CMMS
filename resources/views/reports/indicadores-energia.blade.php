@@ -93,7 +93,7 @@
                         <td style="text-align:right">{!! $num($resumen[$campo]) !!}</td>
                         <td style="text-align:right">
                             @if ($resumen[$campo] !== null && $resumen['kwh_total'] > 0)
-                                {{ number_format($resumen[$campo] / $resumen['kwh_total'] * 100, 1, ',', '.') }}%
+                                {{ number_format($resumen[$campo] / $resumen['kwh_total'] * 100, 1, ',', '.') }} %
                             @else
                                 <span class="empty">—</span>
                             @endif
@@ -109,7 +109,7 @@
             {{-- «Sin dato» y cero no son lo mismo: cero kWh de turbina afirma que la planta
                  funcionó a diésel, y no saberlo dice que nadie pasó a leer el contador. --}}
             <p style="font-size:8px; color:#64748b; margin-top:4px;">
-                Fruta procesada en el período: {{ number_format($resumen['processed_tons'], 2, ',', '.') }} t.
+                Fruta procesada en el período: {{ number_format($resumen['processed_tons'], 2, ',', '.') }} tn.
                 Una fuente «sin dato» es un contador sin lecturas en el rango, no un consumo de cero.
             </p>
         </div>

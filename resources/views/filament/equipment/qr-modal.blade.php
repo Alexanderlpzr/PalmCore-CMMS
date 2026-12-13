@@ -17,7 +17,7 @@
             <p class="text-xs font-mono font-bold text-gray-500 tracking-widest uppercase">{{ $equipment->code }}</p>
             <p class="text-sm font-semibold text-gray-800 mt-0.5">{{ $equipment->name }}</p>
             @if ($equipment->area)
-                <p class="text-xs text-gray-400 mt-0.5">{{ $equipment->plant?->name }} — {{ $equipment->area->name }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $equipment->plant?->name }} — {{ $equipment->area->name }}</p>
             @endif
         </div>
 
@@ -33,11 +33,11 @@
         {{-- Stats --}}
         <div class="grid grid-cols-2 gap-3 text-center">
             <div class="bg-gray-50 rounded-lg px-3 py-2">
-                <p class="text-xs text-gray-400">Escaneos</p>
-                <p class="text-lg font-bold text-gray-700">{{ number_format($qrCode->scan_count) }}</p>
+                <p class="text-xs text-gray-500">Escaneos</p>
+                <p class="text-lg font-bold text-gray-700">{{ number_format($qrCode->scan_count, 0, ',', '.') }}</p>
             </div>
             <div class="bg-gray-50 rounded-lg px-3 py-2">
-                <p class="text-xs text-gray-400">Último escaneo</p>
+                <p class="text-xs text-gray-500">Último escaneo</p>
                 <p class="text-xs font-semibold text-gray-700 mt-1">
                     {{ $qrCode->last_scanned_at?->diffForHumans() ?? 'Nunca' }}
                 </p>
@@ -72,7 +72,7 @@
         <div class="text-center py-4" wire:poll.3s="$refresh">
             <div class="text-4xl mb-3">⏳</div>
             <p class="text-sm font-medium text-gray-700">QR en generación</p>
-            <p class="text-xs text-gray-400 mt-1">El QR se genera automáticamente tras crear el equipo.<br>Esta ventana se actualiza sola cuando esté listo.</p>
+            <p class="text-xs text-gray-500 mt-1">El QR se genera automáticamente tras crear el equipo.<br>Esta ventana se actualiza sola cuando esté listo.</p>
 
             <div class="mt-4">
                 {{ $action->getModalAction('regenerate') }}

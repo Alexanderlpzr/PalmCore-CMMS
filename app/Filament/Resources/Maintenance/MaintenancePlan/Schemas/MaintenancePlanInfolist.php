@@ -155,7 +155,7 @@ class MaintenancePlanInfolist
 
         $hours = app(EquipmentMeterReadingService::class)->metersSinceLastCompletion($record->equipment, $record);
 
-        return $hours !== null ? number_format($hours, 1).' h' : null;
+        return $hours !== null ? number_format($hours, 1, ',', '.').' h' : null;
     }
 
     private static function hoursRemaining(MaintenancePlan $record): ?string
@@ -166,6 +166,6 @@ class MaintenancePlanInfolist
 
         $hours = app(EquipmentMeterReadingService::class)->metersRemaining($record->equipment, $record);
 
-        return $hours !== null ? number_format($hours, 1).' h' : null;
+        return $hours !== null ? number_format($hours, 1, ',', '.').' h' : null;
     }
 }

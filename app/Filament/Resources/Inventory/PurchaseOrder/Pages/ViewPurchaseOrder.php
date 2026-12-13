@@ -33,7 +33,7 @@ class ViewPurchaseOrder extends ViewRecord
             Action::make('send')
                 ->label('Enviar al proveedor')
                 ->icon(Heroicon::OutlinedPaperAirplane)
-                ->color('info')
+                ->color('primary')
                 ->visible(fn (PurchaseOrder $record): bool => $record->status->isEditable()
                     && (auth()->user()->is_super_admin || auth()->user()->can('inventory.entry')))
                 ->requiresConfirmation()

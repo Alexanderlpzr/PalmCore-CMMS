@@ -78,7 +78,7 @@ class PlantHoursBreakdownWidget extends BaseWidget
                 ->description('Operativas, falta de RFF, atascamiento, externos')
                 ->color($metrics['other_lost_hours'] > 0 ? 'warning' : 'gray'),
 
-            Stat::make('FP · Fruta procesada', number_format($metrics['processed_tons'], 1, ',', '.').' t')
+            Stat::make('FP · Fruta procesada', number_format($metrics['processed_tons'], 1, ',', '.').' tn')
                 ->description('Del calendario de producción')
                 ->color('primary'),
 

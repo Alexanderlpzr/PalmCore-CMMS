@@ -54,7 +54,7 @@ class CostBreakdownWidget extends BaseWidget
 
     private static function money(float $value): string
     {
-        return 'COP '.number_format($value, 0, ',', '.');
+        return '$ '.number_format($value, 0, ',', '.');
     }
 
     private static function share(float $part, float $total): string

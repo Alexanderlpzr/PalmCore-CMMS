@@ -27,6 +27,8 @@ class AutomationRuleResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Automatizaciones';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Automatizaciones';
 
     protected static ?int $navigationSort = 1;

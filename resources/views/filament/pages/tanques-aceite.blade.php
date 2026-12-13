@@ -26,7 +26,7 @@
         @endif
         <x-fronda.kpi label="Acidez de la mezcla" :value="$ultimo ? $acidez($ultimo['acidity']) : '—'" icon="heroicon-o-exclamation-triangle"
             :tone="$ultimo && $ultimo['acidity'] !== null && $ultimo['acidity'] > $limite ? 'danger' : 'ok'"
-            :detail="'Ponderada por lo que tiene cada tanque · límite '.number_format($limite, 0).' %'" />
+            :detail="'Ponderada por lo que tiene cada tanque · límite '.number_format($limite, 0, ',', '.').' %'" />
         <x-fronda.kpi :label="'Producción de '.$this->monthStart()->locale('es')->translatedFormat('F')" :value="$tn($datos['production']).' tn'" icon="heroicon-o-chart-bar"
             :detail="$datos['expected'] !== null ? 'El plan esperaba '.$tn($datos['expected']).' tn en el mes' : 'Calculada con los tanques y los despachos'" />
     </div>
@@ -116,9 +116,9 @@
                                     <td class="{{ $celda }}">
                                         @if ($tanque)
                                             <span class="block">{{ $tn($tanque['level']) }}</span>
-                                            <span @class(['block text-xs', 'text-danger-600 dark:text-danger-400 font-semibold' => $tanque['acidity'] !== null && $tanque['acidity'] > $limite, 'text-gray-400 dark:text-gray-500' => $tanque['acidity'] === null || $tanque['acidity'] <= $limite])>{{ $acidez($tanque['acidity']) }}</span>
+                                            <span @class(['block text-xs', 'text-danger-600 dark:text-danger-400 font-semibold' => $tanque['acidity'] !== null && $tanque['acidity'] > $limite, 'text-gray-500 dark:text-gray-400' => $tanque['acidity'] === null || $tanque['acidity'] <= $limite])>{{ $acidez($tanque['acidity']) }}</span>
                                         @else
-                                            <span class="text-gray-400">sin medir</span>
+                                            <span class="text-gray-500">sin medir</span>
                                         @endif
                                     </td>
                                 @endforeach
@@ -127,11 +127,11 @@
                                 <td class="{{ $celda }}">{{ $dia['dispatched'] > 0 ? $tn($dia['dispatched']) : '' }}</td>
                                 <td @class([$celda, 'font-semibold', 'text-danger-600 dark:text-danger-400' => $dia['production'] !== null && $dia['production'] < 0])>
                                     @if ($dia['production'] === null)
-                                        <span class="text-xs font-normal text-gray-400" title="Es la primera medición, o no se midieron los mismos tanques que la vez anterior">—</span>
+                                        <span class="text-xs font-normal text-gray-500" title="Es la primera medición, o no se midieron los mismos tanques que la vez anterior">—</span>
                                     @else
                                         {{ $tn($dia['production']) }}
                                         @if ($dia['days'] > 1)
-                                            <span class="block text-xs font-normal text-gray-400">en {{ $dia['days'] }} días</span>
+                                            <span class="block text-xs font-normal text-gray-500">en {{ $dia['days'] }} días</span>
                                         @endif
                                     @endif
                                 </td>

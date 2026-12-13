@@ -132,26 +132,26 @@ class PlantEfficiencyStatsWidget extends BaseWidget
         };
 
         return [
-            Stat::make('Eficiencia', $efficiency !== null ? $efficiency.'%' : 'Sin horas pagadas')
+            Stat::make('Eficiencia', $efficiency !== null ? number_format((float) $efficiency, 1, ',', '.').' %' : 'Sin horas pagadas')
                 ->description($efficiency !== null
-                    ? number_format($metrics['effective_hours'], 1).' h prensadas de '.number_format($pressable, 1).' h prensables · '.$period
+                    ? number_format($metrics['effective_hours'], 1, ',', '.').' h prensadas de '.number_format($pressable, 1, ',', '.').' h prensables · '.$period
                     : 'Falta el calendario de producción — cárgalo aquí')
                 ->url($efficiency === null ? $captureUrl : null)
                 ->color($percentColor($efficiency)),
 
-            Stat::make('Productividad', $productivity !== null ? number_format($productivity, 2).' t/h' : 'Sin fruta registrada')
+            Stat::make('Productividad', $productivity !== null ? number_format($productivity, 2, ',', '.').' tn/h' : 'Sin fruta registrada')
                 ->description($productivity !== null
-                    ? number_format($metrics['processed_tons'], 0).' t sobre '.number_format($pressable, 1).' h prensables · '.$period
+                    ? number_format($metrics['processed_tons'], 0, ',', '.').' tn sobre '.number_format($pressable, 1, ',', '.').' h prensables · '.$period
                     : 'Captura las toneladas de la semana — hazlo aquí')
                 ->url($productivity === null ? $captureUrl : null)
                 ->color($productivity !== null ? 'primary' : 'gray'),
 
-            Stat::make('Disponibilidad', $availability !== null ? $availability.'%' : 'Sin horas pagadas')
-                ->description(number_format($metrics['maintenance_lost_hours'], 1).' h que mantenimiento le quitó a la planta · '.$period)
+            Stat::make('Disponibilidad', $availability !== null ? number_format((float) $availability, 1, ',', '.').' %' : 'Sin horas pagadas')
+                ->description(number_format($metrics['maintenance_lost_hours'], 1, ',', '.').' h que mantenimiento le quitó a la planta · '.$period)
                 ->color($percentColor($availability)),
 
-            Stat::make('MTBF / MTTR Planta', ($metrics['mtbf_hours'] !== null ? number_format($metrics['mtbf_hours'], 1) : '—').
-                ' / '.($metrics['mttr_hours'] !== null ? number_format($metrics['mttr_hours'], 1) : '—').' h')
+            Stat::make('MTBF / MTTR Planta', ($metrics['mtbf_hours'] !== null ? number_format($metrics['mtbf_hours'], 1, ',', '.') : '—').
+                ' / '.($metrics['mttr_hours'] !== null ? number_format($metrics['mttr_hours'], 1, ',', '.') : '—').' h')
                 ->description($metrics['failure_count'].' falla(s) de mantenimiento · '.$period),
         ];
     }

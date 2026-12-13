@@ -117,7 +117,7 @@ class WorkOrderTable
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('actual_cost_total')
                     ->label('Costo total')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—')
                     ->sortable()
@@ -136,8 +136,8 @@ class WorkOrderTable
                         $pct = $record->costVariancePercentage();
 
                         return $pct !== null
-                            ? ($pct > 0 ? '+' : '').$pct.'%'
-                            : ($variance > 0 ? '+' : '−').'$'.number_format(abs($variance), 0, ',', '.');
+                            ? ($pct > 0 ? '+' : '').number_format((float) $pct, 1, ',', '.').' %'
+                            : ($variance > 0 ? '+' : '−').'$ '.number_format(abs($variance), 0, ',', '.');
                     })
                     ->color(fn (WorkOrder $record): string => match (true) {
                         $record->costVariance() === null => 'gray',

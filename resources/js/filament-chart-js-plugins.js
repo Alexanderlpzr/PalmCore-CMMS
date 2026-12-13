@@ -13,7 +13,26 @@ import ChartDataLabels from 'chartjs-plugin-datalabels'
  * los complementos que registren otros.
  */
 window.filamentChartJsPlugins ??= []
+
+/*
+ * Los números de las gráficas, como en el resto de la plataforma: «22.615.200» y no
+ * «22615200». Vale para las cifras dibujadas que no traen su propio formato y, con el
+ * idioma puesto antes de dibujar, para los ejes y el recuadro que sale al señalar.
+ */
+const porDefecto = ChartDataLabels.defaults.formatter
+
+ChartDataLabels.defaults.formatter = (valor, contexto) =>
+    typeof valor === 'number'
+        ? valor.toLocaleString('es-CO', { maximumFractionDigits: 1 })
+        : porDefecto(valor, contexto)
+
 window.filamentChartJsPlugins.push(ChartDataLabels)
+window.filamentChartJsPlugins.push({
+    id: 'frondaIdioma',
+    beforeInit(chart) {
+        chart.config.options.locale ??= 'es-CO'
+    },
+})
 
 /*
  * El complemento trae su propia copia de Chart.js y Filament dibuja con otra, así que

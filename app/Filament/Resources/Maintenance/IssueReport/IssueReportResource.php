@@ -24,6 +24,8 @@ class IssueReportResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Reportes de Novedad';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
     protected static ?int $navigationSort = 1;
@@ -44,7 +46,7 @@ class IssueReportResource extends Resource
     {
         return [
             'index' => ListIssueReports::route('/'),
-            'view'  => ViewIssueReport::route('/{record}'),
+            'view' => ViewIssueReport::route('/{record}'),
         ];
     }
 }

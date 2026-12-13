@@ -41,7 +41,7 @@
                     <div class="summary-label">Bajo mínimo</div>
                 </td>
                 <td>
-                    <div class="summary-stat">{{ number_format($totalValue, 2) }}</div>
+                    <div class="summary-stat">{{ number_format($totalValue, 2, ',', '.') }}</div>
                     <div class="summary-label">Valor total (costo prom.)</div>
                 </td>
             </tr>
@@ -83,11 +83,11 @@
                 <td>{{ $part->category_type?->label() ?? '—' }}</td>
                 <td>{{ $part->manufacturer?->name ?? '—' }}</td>
                 <td>{{ $part->unit?->value ?? '—' }}</td>
-                <td class="{{ $isLow ? 'stock-low' : 'stock-ok' }}">{{ rtrim(rtrim(number_format($totalStock, 2), '0'), '.') ?: '0' }}</td>
-                <td>{{ rtrim(rtrim(number_format($part->minimum_stock ?? 0, 2), '0'), '.') ?: '0' }}</td>
+                <td class="{{ $isLow ? 'stock-low' : 'stock-ok' }}">{{ rtrim(rtrim(number_format($totalStock, 2, ',', '.'), '0'), ',') ?: '0' }}</td>
+                <td>{{ rtrim(rtrim(number_format($part->minimum_stock ?? 0, 2, ',', '.'), '0'), ',') ?: '0' }}</td>
                 <td>{{ $locations ?: '—' }}</td>
-                <td>{{ $avgCost ? number_format($avgCost, 2) : '—' }}</td>
-                <td>{{ $totalVal > 0 ? number_format($totalVal, 2) : '—' }}</td>
+                <td>{{ $avgCost ? number_format($avgCost, 2, ',', '.') : '—' }}</td>
+                <td>{{ $totalVal > 0 ? number_format($totalVal, 2, ',', '.') : '—' }}</td>
                 <td>
                     <span class="badge {{ $part->is_active ? 'badge-success' : 'badge-gray' }}">
                         {{ $part->is_active ? 'Activo' : 'Inactivo' }}

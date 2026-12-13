@@ -137,7 +137,7 @@ class SparePartsRelationManager extends RelationManager
                 // Solo el dato: cuánto cuesta el repuesto. No suma ni alimenta nada.
                 TextColumn::make('unit_cost')
                     ->label('Costo')
-                    ->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP')
+                    ->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP', decimalPlaces: fn (): ?int => ($this->getOwnerRecord()->currency_code ?? 'COP') === 'COP' ? 0 : null)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('notes')

@@ -49,22 +49,22 @@ class SparePartsRelationManager extends RelationManager
                     ->formatStateUsing(fn (SparePartCategoryType $state): string => $state->label()),
                 TextColumn::make('current_stock')
                     ->label('Stock actual')
-                    ->numeric(decimalPlaces: 4)
+                    ->numeric(maxDecimalPlaces: 4)
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('reserved_stock')
                     ->label('Reservado')
-                    ->numeric(decimalPlaces: 4)
+                    ->numeric(maxDecimalPlaces: 4)
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('available_stock')
                     ->label('Disponible')
                     ->getStateUsing(fn (WarehouseSparePart $record): float => $record->available_stock)
-                    ->numeric(decimalPlaces: 4)
+                    ->numeric(maxDecimalPlaces: 4)
                     ->alignEnd(),
                 TextColumn::make('average_unit_cost')
                     ->label('Costo prom.')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('bin_location')

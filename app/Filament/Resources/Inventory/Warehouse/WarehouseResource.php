@@ -29,6 +29,8 @@ class WarehouseResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Almacenes';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 
     protected static ?int $navigationSort = 3;

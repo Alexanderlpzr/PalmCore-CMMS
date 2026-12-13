@@ -50,7 +50,7 @@ class PlantMonthlyProductivityHistoryWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Productividad (t/h)',
+                    'label' => 'Productividad (tn/h)',
                     'data' => $months->map(fn (PlantMonthlyKpi $m) => $m->productivity_tons_per_hour)->all(),
                     'backgroundColor' => 'rgba(26, 126, 66, 0.75)',
                     'borderColor' => 'rgba(26, 126, 66, 1)',

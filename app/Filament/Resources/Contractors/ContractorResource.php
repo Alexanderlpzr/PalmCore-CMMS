@@ -27,6 +27,8 @@ class ContractorResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Contratistas';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
 
     protected static ?int $navigationSort = 8;

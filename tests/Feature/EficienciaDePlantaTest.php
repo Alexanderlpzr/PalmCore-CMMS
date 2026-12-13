@@ -44,7 +44,7 @@ it('shows the current month efficiency for the selected plant', function (): voi
 
     Livewire::test(PlantEfficiencyStatsWidget::class, ['pageFilters' => ['plant_id' => $plant->id]])
         ->assertOk()
-        ->assertSee('100%');
+        ->assertSee('100,0 %');
 });
 
 it('shows the closed months history for the selected plant', function (): void {

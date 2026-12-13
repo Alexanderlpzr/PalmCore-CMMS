@@ -98,10 +98,10 @@ it('ages the receivables by days past due, with each customer payment terms', fu
     Livewire::test(CuadroCruce::class)
         ->assertSee('Cartera por antigüedad')
         ->assertSee('140 días vencida')
-        ->assertSee('Vencido $350 M');
+        ->assertSee('Vencido $ 350 M');
 
     Livewire::test(ListSalesDispatches::class, ['activeTab' => DispatchStatus::Facturado->value])
-        ->assertSee('vencido $350 M')
+        ->assertSee('vencido $ 350 M')
         ->filterTable('overdue')
         ->assertCanSeeTableRecords([$vencida18, $biod])
         ->assertCanNotSeeTableRecords([$alDia]);
@@ -128,7 +128,7 @@ it('warns the director once about new overdue invoices, loads left uninvoiced an
 
     Notification::assertSentTo($this->directora, InboxNotification::class, fn (InboxNotification $n): bool => $n->title === 'Se vencieron 2 facturas sin pagar'
         && $n->kind === NotificationKind::Commercial
-        && str_contains((string) $n->body, '$180,0 M')
+        && str_contains((string) $n->body, '$ 180,0 M')
         && str_contains((string) $n->body, 'Manuelita (1), BioD (1)'));
     Notification::assertSentTo($this->directora, InboxNotification::class, fn (InboxNotification $n): bool => $n->title === 'Un cargue recibido sin facturar');
     Notification::assertSentTo($this->directora, InboxNotification::class, fn (InboxNotification $n): bool => $n->title === 'A una oferta le queda un cargue'

@@ -104,8 +104,8 @@ it('reads only the month the filter asks for', function (): void {
 
     Livewire::test(PlantHoursBreakdownWidget::class, ['pageFilters' => $filters])
         ->assertOk()
-        ->assertSee('300,0 t')
-        ->assertDontSee('400,0 t');
+        ->assertSee('300,0 tn')
+        ->assertDontSee('400,0 tn');
 });
 
 it('adds up a range of months instead of one', function (): void {
@@ -124,7 +124,7 @@ it('adds up a range of months instead of one', function (): void {
         'range_to_month' => 2,
     ]])
         ->assertOk()
-        ->assertSee('550,0 t');
+        ->assertSee('550,0 tn');
 });
 
 it('covers the whole year when the year preset is chosen', function (): void {
@@ -139,7 +139,7 @@ it('covers the whole year when the year preset is chosen', function (): void {
         'year' => (int) $start->year,
     ]])
         ->assertOk()
-        ->assertSee('800,0 t');
+        ->assertSee('800,0 tn');
 });
 
 // ── La incoherencia que había ─────────────────────────────────────────────────

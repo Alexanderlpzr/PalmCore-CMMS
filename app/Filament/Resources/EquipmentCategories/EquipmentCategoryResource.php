@@ -29,6 +29,8 @@ class EquipmentCategoryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Categorías de Equipos';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Gestión de Activos';
 
     protected static ?int $navigationSort = 5;

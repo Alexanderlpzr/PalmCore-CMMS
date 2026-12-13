@@ -77,7 +77,7 @@ class CommercialNotices
 
         $this->notify($tenant, self::INVOICING,
             $count === 1 ? 'Se venció una factura sin pagar' : "Se vencieron {$count} facturas sin pagar",
-            'Por $'.self::millions($amount).': '.self::byCustomer($invoices).'.',
+            'Por $ '.self::millions($amount).': '.self::byCustomer($invoices).'.',
             'danger',
             fn (): string => SalesDispatchResource::getUrl('index', ['tab' => DispatchStatus::Facturado->value, 'filters' => ['overdue' => ['isActive' => true]]], panel: 'admin', tenant: $tenant),
             'Ver facturas',

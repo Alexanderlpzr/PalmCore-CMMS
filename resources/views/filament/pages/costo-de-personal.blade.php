@@ -111,7 +111,7 @@
                     @if (count($dia['entries']) > 0)
                         {{ count($dia['entries']) }} {{ count($dia['entries']) === 1 ? 'entrada' : 'entradas' }}
                     @endif
-                    <x-filament::icon icon="heroicon-o-arrow-right-end-on-rectangle" class="h-5 w-5 text-gray-400" />
+                    <x-filament::icon icon="heroicon-o-arrow-right-end-on-rectangle" class="h-5 w-5 text-gray-500" />
                 </span>
             </div>
 
@@ -147,7 +147,7 @@
             @empty
                 <div class="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-10 text-center">
                     <span class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 dark:bg-white/5">
-                        <x-filament::icon icon="heroicon-o-qr-code" class="h-6 w-6 text-gray-400" />
+                        <x-filament::icon icon="heroicon-o-qr-code" class="h-6 w-6 text-gray-500" />
                     </span>
                     <p class="text-sm font-medium text-gray-950 dark:text-white">{{ $enVivo ? 'Todavía no ha entrado nadie' : 'Nadie entró este día' }}</p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">Cada carné que se escanea en portería aparece aquí.</p>

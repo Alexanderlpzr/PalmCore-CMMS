@@ -48,7 +48,7 @@ class BudgetStatsWidget extends BaseWidget
             'value' => (float) $report['total'],
             'prefix' => '$ ',
             'icon' => 'heroicon-o-banknotes',
-            'badge' => $report['budget'] === null ? 'Sin presupuesto asignado' : ($report['is_over_budget'] ? 'Se pasó del presupuesto' : ($percent ?? 0).' % usado'),
+            'badge' => $report['budget'] === null ? 'Sin presupuesto asignado' : ($report['is_over_budget'] ? 'Se pasó del presupuesto' : number_format((float) ($percent ?? 0), 1, ',', '.').' % usado'),
             'percent' => $report['budget'] === null ? null : min(100, (float) ($percent ?? 0)),
             'progressLabel' => $report['budget'] === null ? null : 'Del presupuesto del mes',
             'empty' => $report['budget'] === null ? 'Use «Asignar presupuesto» para fijar el techo del mes y ver cuánto queda.' : null,
@@ -88,7 +88,7 @@ class BudgetStatsWidget extends BaseWidget
             Stat::make('Restante', self::money($report['remaining']))
                 ->description($report['is_over_budget'] ? 'Se pasó del presupuesto' : 'Disponible del mes')
                 ->color($report['is_over_budget'] ? 'danger' : 'success'),
-            Stat::make('% usado', ($percent ?? 0).'%')
+            Stat::make('% usado', number_format((float) ($percent ?? 0), 1, ',', '.').' %')
                 ->color(self::color($percent)),
         ];
     }

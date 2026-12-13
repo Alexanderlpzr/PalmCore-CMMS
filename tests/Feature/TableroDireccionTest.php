@@ -107,7 +107,7 @@ it('lists first what needs attention, worst first', function (): void {
     $d = app(DirectionDashboard::class)->build($this->tenant, 2026, 3);
 
     expect(array_column($d['attention'], 'link'))->toBe(['overdue', 'sst', 'uninvoiced'])
-        ->and($d['attention'][0]['title'])->toBe('Cartera vencida: $400 M')
+        ->and($d['attention'][0]['title'])->toBe('Cartera vencida: $ 400 M')
         ->and($d['attention'][2]['title'])->toBe('1 cargues recibidos sin facturar')
         ->and($d['management']['aging_buckets']['over90'])->toBe(400_000_000.0)
         ->and($d['management']['debtors'][0]['name'])->toBe($cliente->name)
@@ -139,13 +139,13 @@ it('is for management, read-only, and lands the management account on it', funct
         ->assertOk()
         // Lo que requiere atención va al final, debajo de toda la información (2026-12-11).
         ->assertSeeInOrder(['Ventas facturadas', 'Mes a mes', 'Requiere atención'])
-        ->assertSee('Cartera vencida: $400 M')
+        ->assertSee('Cartera vencida: $ 400 M')
         ->assertSeeHtml('filters%5Boverdue%5D%5BisActive%5D=1')
         ->assertSee('Ventas facturadas · Marzo')
         ->assertSee('Aceite por cliente · en el año')
         ->assertSee('Cartera por antigüedad · hoy')
         ->assertSee('Costo de transformación por tonelada')
-        ->assertSee('$120.000 por tonelada')
+        ->assertSee('$ 120.000 por tonelada')
         ->assertSee('Personal por área')
         // El detalle va en pestañas; las tarjetas de costos abren la suya.
         ->assertSeeHtml('data-pestana="composicion"')

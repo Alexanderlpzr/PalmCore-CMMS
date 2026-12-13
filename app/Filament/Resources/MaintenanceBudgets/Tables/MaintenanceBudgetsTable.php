@@ -36,7 +36,7 @@ class MaintenanceBudgetsTable
                     ->sortable(),
                 TextColumn::make('amount')
                     ->label('Monto asignado')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('createdBy.name')

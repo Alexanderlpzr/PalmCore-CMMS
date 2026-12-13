@@ -54,3 +54,17 @@
 .fi-wi-chart-text-color:where(.dark, .dark *) {
     color: var(--gray-200);
 }
+
+/*
+ * El texto de «sin dato» de las tablas y las fichas: el gris 400 de Filament no llega al
+ * contraste mínimo sobre blanco y la raya no se veía (2026-12-12).
+ */
+.fi-ta-cell .fi-ta-placeholder,
+.fi-in-entry .fi-in-placeholder {
+    color: var(--gray-500);
+}
+
+.fi-ta-cell .fi-ta-placeholder:where(.dark, .dark *),
+.fi-in-entry .fi-in-placeholder:where(.dark, .dark *) {
+    color: var(--gray-400);
+}

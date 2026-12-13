@@ -113,7 +113,7 @@
                             {{-- El 80% es donde hay que mirar: por encima de esa línea está
                                  el puñado de equipos que explica la mayor parte del paro. --}}
                             <td style="text-align:right; {{ $equipo['cumulative_percentage'] <= 80 ? 'font-weight:bold; color:#dc2626;' : 'color:#94a3b8;' }}">
-                                {{ number_format($equipo['cumulative_percentage'], 1, ',', '.') }}%
+                                {{ number_format($equipo['cumulative_percentage'], 1, ',', '.') }} %
                             </td>
                         </tr>
                     @endforeach
@@ -159,7 +159,7 @@
                     @if ($cumplimiento['compliance'] === null)
                         <span class="empty">—</span>
                     @else
-                        <strong>{{ number_format($cumplimiento['compliance'], 1, ',', '.') }}%</strong>
+                        <strong>{{ number_format($cumplimiento['compliance'], 1, ',', '.') }} %</strong>
                     @endif
                 </td>
             </tr>
@@ -189,7 +189,7 @@
                     @if ($planificado['preventive_pct'] === null)
                         <span class="empty">—</span>
                     @else
-                        <strong>{{ number_format($planificado['preventive_pct'], 1, ',', '.') }}%</strong>
+                        <strong>{{ number_format($planificado['preventive_pct'], 1, ',', '.') }} %</strong>
                     @endif
                 </td>
             </tr>

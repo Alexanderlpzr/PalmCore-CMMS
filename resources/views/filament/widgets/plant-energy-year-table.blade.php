@@ -1,5 +1,5 @@
 @php
-    $guion = '<span class="text-gray-300 dark:text-gray-600">—</span>';
+    $guion = '<span class="text-gray-500 dark:text-gray-400">—</span>';
     $num = fn (?float $v, int $dec = 0) => $v === null ? null : number_format($v, $dec, ',', '.');
 @endphp
 
@@ -85,7 +85,7 @@
                             >
                                 <th class="text-left px-3 py-2 border-b border-gray-100 dark:border-white/5 whitespace-nowrap font-medium">
                                     <span @class([
-                                        'inline-block align-middle text-gray-400 transition-transform dark:text-gray-500',
+                                        'inline-block align-middle text-gray-500 transition-transform dark:text-gray-400',
                                         '-rotate-180' => ! $abierto,
                                     ])>
                                         <x-filament::icon icon="heroicon-m-chevron-up" class="h-4 w-4" />
@@ -159,7 +159,7 @@
                                                             <th rowspan="2" class="text-right font-semibold px-2 py-1 whitespace-nowrap align-bottom">HORAS PLANTA</th>
                                                             <th rowspan="2" class="text-right font-semibold px-2 py-1 whitespace-nowrap align-bottom">GALONES</th>
                                                         </tr>
-                                                        <tr class="text-gray-400 dark:text-gray-500">
+                                                        <tr class="text-gray-500 dark:text-gray-400">
                                                             @foreach ($dailyDetail['meters'] as $meter)
                                                                 <th class="text-right font-normal px-2 py-1 border-l border-gray-200 dark:border-white/10 whitespace-nowrap">acum.</th>
                                                                 <th class="text-right font-normal px-2 py-1 whitespace-nowrap">consumo</th>
@@ -178,7 +178,7 @@
                                                                     <td class="text-right px-2 py-1 tabular-nums whitespace-nowrap">
                                                                         {!! $num($celda['delta']) ?? $guion !!}
                                                                         @if ($celda['is_reset'])
-                                                                            <span class="text-warning-600 dark:text-warning-400" title="Contador reemplazado">↺</span>
+                                                                            <span class="text-warning-700 dark:text-warning-400" title="Contador reemplazado">↺</span>
                                                                         @endif
                                                                     </td>
                                                                 @endforeach

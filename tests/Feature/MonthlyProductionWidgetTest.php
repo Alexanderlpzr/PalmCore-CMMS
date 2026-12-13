@@ -141,7 +141,7 @@ it('shows a summary on top and only the charts of the chosen tab', function (): 
     Livewire::test(DashboardSummaryWidget::class, ['seccion' => 'paros', 'pageFilters' => ['plant_id' => $this->plant->id, 'preset' => 'month', 'year' => 2026, 'month' => 10]])
         ->assertOk()
         ->assertSee('Producción')
-        ->assertSee('4.670 t')
+        ->assertSee('4.670 tn')
         ->assertSee('▼ 6,6 % contra 2025')
         ->assertSee('Disponibilidad')
         ->assertSee('Horas de paro')

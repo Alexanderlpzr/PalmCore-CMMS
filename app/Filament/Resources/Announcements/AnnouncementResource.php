@@ -33,6 +33,8 @@ class AnnouncementResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Contenido';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     public static function shouldRegisterNavigation(): bool
     {
         // Portal de Inicio: oculto para los roles de tenant; solo el superadministrador de plataforma lo ve.

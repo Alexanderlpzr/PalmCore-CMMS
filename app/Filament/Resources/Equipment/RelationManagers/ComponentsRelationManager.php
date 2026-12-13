@@ -167,11 +167,11 @@ class ComponentsRelationManager extends RelationManager
                     ->limit(35),
                 TextColumn::make('unit_cost')
                     ->label('Valor')
-                    ->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP')
+                    ->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP', decimalPlaces: fn (): ?int => ($this->getOwnerRecord()->currency_code ?? 'COP') === 'COP' ? 0 : null)
                     ->placeholder('—')
                     ->alignEnd()
                     ->summarize(
-                        Sum::make()->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP')
+                        Sum::make()->money(fn (): string => $this->getOwnerRecord()->currency_code ?? 'COP', decimalPlaces: fn (): ?int => ($this->getOwnerRecord()->currency_code ?? 'COP') === 'COP' ? 0 : null)
                     ),
             ])
             ->headerActions([
@@ -374,7 +374,7 @@ class ComponentsRelationManager extends RelationManager
 
         return $urgent['remaining'] <= 0
             ? 'Vencido'
-            : number_format($urgent['remaining'], 0).' h';
+            : number_format($urgent['remaining'], 0, ',', '.').' h';
     }
 
     /**
@@ -417,7 +417,7 @@ class ComponentsRelationManager extends RelationManager
                     $remaining = $meterService->metersRemaining($equipment, $plan);
 
                     return $remaining !== null
-                        ? ['label' => "{$plan->name}: ".number_format($remaining, 0).' h', 'sort' => $remaining]
+                        ? ['label' => "{$plan->name}: ".number_format($remaining, 0, ',', '.').' h', 'sort' => $remaining]
                         : null;
                 }
 

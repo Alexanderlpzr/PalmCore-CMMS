@@ -302,7 +302,7 @@ it('pliega el mes y deja su cabecera, como la agrupación de Equipos', function 
         ->assertSet('mesPlegado', true)
         // La cabecera se queda, con el total que se venía a mirar.
         ->assertSee('Agosto de 2026')
-        ->assertSee('1 día anotado · 196,35 t')
+        ->assertSee('1 día anotado · 196,35 tn')
         ->assertDontSee('RFF ACUMULADO')
         ->call('toggleMes')
         ->assertSee('RFF ACUMULADO');

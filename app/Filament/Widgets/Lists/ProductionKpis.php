@@ -25,8 +25,8 @@ class ProductionKpis extends ListKpis
         return [
             [
                 'label' => 'Toneladas del mes',
-                'value' => number_format($tons, 1, ',', '.').' t',
-                'detail' => $previous > 0 ? 'Mes anterior: '.number_format($previous, 1, ',', '.').' t' : 'De fruto procesado',
+                'value' => number_format($tons, 1, ',', '.').' tn',
+                'detail' => $previous > 0 ? 'Mes anterior: '.number_format($previous, 1, ',', '.').' tn' : 'De fruto procesado',
                 'color' => FrondaPalette::Brand[600],
                 'icon' => 'heroicon-o-scale',
             ],
@@ -38,7 +38,7 @@ class ProductionKpis extends ListKpis
             ],
             [
                 'label' => 'Productividad',
-                'value' => $hours > 0 ? number_format($tons / $hours, 2, ',', '.').' t/h' : '—',
+                'value' => $hours > 0 ? number_format($tons / $hours, 2, ',', '.').' tn/h' : '—',
                 'detail' => 'Toneladas por hora programada',
                 'icon' => 'heroicon-o-arrow-trending-up',
             ],

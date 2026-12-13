@@ -100,7 +100,7 @@
                             <span class="mcal-load-name">{{ $tech['name'] }}</span>
                             <span class="mcal-load-metrics">
                                 <span>{{ $tech['count'] }} OT</span>
-                                <span class="mcal-load-hours">{{ number_format($tech['hours'], 1) }} h</span>
+                                <span class="mcal-load-hours">{{ number_format($tech['hours'], 1, ',', '.') }} h</span>
                             </span>
                         </div>
                     @endforeach

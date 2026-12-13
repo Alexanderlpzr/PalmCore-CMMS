@@ -33,6 +33,8 @@ class DowntimeEventResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Paradas de Planta';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Paradas de Planta';
 
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';

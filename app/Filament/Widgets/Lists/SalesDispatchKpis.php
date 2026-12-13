@@ -60,9 +60,9 @@ class SalesDispatchKpis extends ListKpis
             ],
             [
                 'label' => 'Por cobrar',
-                'value' => '$'.number_format($receivableAmount / 1_000_000, 0, ',', '.').' M',
+                'value' => '$ '.number_format($receivableAmount / 1_000_000, 0, ',', '.').' M',
                 'detail' => number_format((int) ($receivable->loads ?? 0), 0, ',', '.').' facturas'
-                    .($overdueAmount > 0 ? ' · vencido $'.number_format($overdueAmount / 1_000_000, 0, ',', '.').' M' : ' · nada vencido'),
+                    .($overdueAmount > 0 ? ' · vencido $ '.number_format($overdueAmount / 1_000_000, 0, ',', '.').' M' : ' · nada vencido'),
                 'icon' => 'heroicon-o-banknotes',
                 'tone' => $overdueAmount > 0 ? 'danger' : ($receivableAmount > 0 ? 'warning' : 'ok'),
                 'percent' => $receivableAmount > 0 ? $overdueAmount * 100 / $receivableAmount : null,

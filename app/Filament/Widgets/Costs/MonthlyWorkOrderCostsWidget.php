@@ -53,27 +53,27 @@ class MonthlyWorkOrderCostsWidget extends BaseWidget
                     ->sortable(),
                 TextColumn::make('actual_cost_labor')
                     ->label('Mano de obra')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('actual_cost_parts')
                     ->label('Repuestos')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('actual_cost_consumables')
                     ->label('Consumibles')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('actual_cost_external')
                     ->label('Terceros')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
                 TextColumn::make('actual_cost_total')
                     ->label('Total')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->weight('bold')
                     ->placeholder('—')

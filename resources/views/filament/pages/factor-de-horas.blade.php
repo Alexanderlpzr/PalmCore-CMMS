@@ -98,7 +98,7 @@
                         El ordinario es el sueldo del mes de quien está contratado, como en el Excel.
                     @endif
                     @if ($informe['estimated'])
-                        <span class="font-medium text-warning-600 dark:text-warning-400">Estimado: incluye horas sin confirmar.</span>
+                        <span class="font-medium text-warning-700 dark:text-warning-400">Estimado: incluye horas sin confirmar.</span>
                     @endif
                 </x-slot>
 

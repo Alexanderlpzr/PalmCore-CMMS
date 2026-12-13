@@ -49,7 +49,7 @@ class MaintenanceBudgetForm
                     ->helperText('Lo que la gerencia le asigna al área de mantenimiento para ese mes.')
                     ->numeric()
                     ->minValue(0)
-                    ->prefix('COP')
+                    ->prefix('$')
                     ->required(),
                 Textarea::make('notes')
                     ->label('Notas')

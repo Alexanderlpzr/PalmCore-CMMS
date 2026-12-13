@@ -77,7 +77,7 @@ class WorkOrdersRelationManager extends RelationManager
                     ->placeholder('—'),
                 TextColumn::make('actual_cost_total')
                     ->label('Costo total')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->placeholder('—'),
             ])

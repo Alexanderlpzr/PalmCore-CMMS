@@ -49,7 +49,7 @@
     </div>
 
     <span @class([
-        'text-gray-400 transition-transform dark:text-gray-500',
+        'text-gray-500 transition-transform dark:text-gray-400',
         '-rotate-180' => $plegada,
     ])>
         <x-filament::icon

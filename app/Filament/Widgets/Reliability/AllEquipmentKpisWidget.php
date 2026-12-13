@@ -41,7 +41,7 @@ class AllEquipmentKpisWidget extends BaseWidget
                     ->label('Disponibilidad')
                     ->alignEnd()
                     ->formatStateUsing(fn (?string $state): string => $state !== null
-                        ? number_format((float) $state, 2).'%'
+                        ? number_format((float) $state, 1, ',', '.').' %'
                         : '—'
                     )
                     ->sortable(),
@@ -50,7 +50,7 @@ class AllEquipmentKpisWidget extends BaseWidget
                     ->label('MTBF')
                     ->alignEnd()
                     ->formatStateUsing(fn (?string $state): string => $state !== null
-                        ? number_format((float) $state, 2).' h'
+                        ? number_format((float) $state, 2, ',', '.').' h'
                         : 'Sin fallas registradas'
                     )
                     ->sortable(),
@@ -59,7 +59,7 @@ class AllEquipmentKpisWidget extends BaseWidget
                     ->label('MTTR')
                     ->alignEnd()
                     ->formatStateUsing(fn (?string $state): string => $state !== null
-                        ? number_format((float) $state, 2).' h'
+                        ? number_format((float) $state, 2, ',', '.').' h'
                         : 'Sin fallas registradas'
                     )
                     ->sortable(),
@@ -71,7 +71,7 @@ class AllEquipmentKpisWidget extends BaseWidget
                 TextColumn::make('downtime_hours')
                     ->label('Horas de parada')
                     ->alignEnd()
-                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2).' h')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').' h')
                     ->sortable(),
             ])
             ->defaultSort('availability_percentage')

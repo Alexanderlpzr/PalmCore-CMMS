@@ -37,6 +37,8 @@ class KernelInventoryCountResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Inventario de palmiste y torta';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Inventario de palmiste';
 
     protected static string|UnitEnum|null $navigationGroup = 'Producción';

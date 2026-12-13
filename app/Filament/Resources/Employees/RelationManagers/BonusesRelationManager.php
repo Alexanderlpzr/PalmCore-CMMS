@@ -84,7 +84,7 @@ class BonusesRelationManager extends RelationManager
                     ->color(fn (BonusType $state): string => $state->color()),
                 TextColumn::make('amount')
                     ->label('Valor')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->description(fn (EmployeeBonus $record): ?string => $record->prorate_by_worked_days ? 'Por días laborados' : null)
                     ->alignEnd()
                     ->sortable(),

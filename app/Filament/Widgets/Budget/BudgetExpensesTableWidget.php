@@ -47,7 +47,7 @@ class BudgetExpensesTableWidget extends BaseWidget
                     ->color(fn (?ExpenseCategory $state): string => $state?->color() ?? 'gray'),
                 TextColumn::make('amount')
                     ->label('Monto')
-                    ->money('COP', locale: 'es_CO')
+                    ->money('COP', locale: 'es_CO', decimalPlaces: 0)
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('description')
@@ -92,7 +92,7 @@ class BudgetExpensesTableWidget extends BaseWidget
                 ->label('Monto')
                 ->numeric()
                 ->minValue(0)
-                ->prefix('COP')
+                ->prefix('$')
                 ->required(),
             Textarea::make('description')
                 ->label('Descripción')

@@ -30,6 +30,8 @@ class MaintenanceRequestResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Solicitudes de Mantenimiento';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
     protected static ?int $navigationSort = 2;

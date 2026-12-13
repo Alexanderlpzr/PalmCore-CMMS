@@ -49,14 +49,14 @@ class DowntimeEventsTable
                     ->label('Tiempo (h)')
                     ->formatStateUsing(fn (?int $state): string => $state === null
                         ? 'En curso'
-                        : number_format($state / 60, 2))
+                        : number_format($state / 60, 2, ',', '.'))
                     // El total de lo que se está mirando, filtros incluidos: es la
                     // cifra que el supervisor busca al final del turno y que hasta
                     // ahora tenía que sumar a mano de la pantalla.
                     ->summarize(
                         Sum::make()
                             ->label('Total horas')
-                            ->formatStateUsing(fn (?float $state): string => number_format(((float) $state) / 60, 2).' h')
+                            ->formatStateUsing(fn (?float $state): string => number_format(((float) $state) / 60, 2, ',', '.').' h')
                     )
                     ->alignEnd()
                     ->sortable(),

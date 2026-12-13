@@ -30,6 +30,8 @@ class WebhookSubscriptionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Webhooks';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static string|UnitEnum|null $navigationGroup = 'Integraciones';
 
     protected static ?int $navigationSort = 1;

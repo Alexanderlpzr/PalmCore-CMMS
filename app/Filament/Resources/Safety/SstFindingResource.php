@@ -63,6 +63,8 @@ class SstFindingResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Hallazgos SST y ambientales';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $navigationLabel = 'Hallazgos';
 
     protected static string|UnitEnum|null $navigationGroup = 'Seguridad y Salud en el Trabajo';

@@ -334,7 +334,7 @@ it('shows the director who changed what, and not the assistant', function (): vo
         ->and($lineas[0])->toContain('Auxiliar')
         ->toContain('Número: 1500 → 1501')
         ->toContain('Fecha: 01/11/2026 → 02/11/2026')
-        ->toContain('Valor: $100.000.000 → $120.000.000')
+        ->toContain('Valor: $ 100.000.000 → $ 120.000.000')
         ->toContain('Estado: Por cobrar → Pagado')
         ->toContain('Fecha de pago: — → 19/11/2026');
 
