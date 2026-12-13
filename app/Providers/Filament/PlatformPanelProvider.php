@@ -9,6 +9,7 @@ use App\Http\Middleware\EnforceTwoFactor;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\RedirectNonSuperAdminsToAdminPanel;
+use App\Livewire\Notifications\Campana;
 use App\Support\FrondaPalette;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -75,6 +76,11 @@ class PlatformPanelProvider extends PanelProvider
             // Local data-URI initials avatars — keeps the strict CSP (no
             // ui-avatars.com request) consistent with the admin panel.
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            // La misma campana del panel admin. Los avisos de la plataforma —una copia de
+            // seguridad que falla, el scheduler muerto— son para el superadministrador, y
+            // aquí, donde entra, no tenía dónde verlos (2026-12-12).
+            ->databaseNotifications(livewireComponent: Campana::class)
+            ->databaseNotificationsPolling('30s')
             // Cuatro grupos, en el orden en que se usan: las empresas y su gente todos
             // los días; quién entró, de vez en cuando; la salud del sistema cuando algo
             // falla; y el contenido de las portadas, casi nunca. Antes eran seis grupos

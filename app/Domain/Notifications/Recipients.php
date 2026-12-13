@@ -17,6 +17,20 @@ use Illuminate\Support\Facades\DB;
 class Recipients
 {
     /**
+     * Los superadministradores activos: los avisos de la plataforma misma, que no son de
+     * ninguna empresa.
+     *
+     * @return Collection<int, User>
+     */
+    public static function superAdmins(): Collection
+    {
+        return User::query()
+            ->where('is_super_admin', true)
+            ->where('is_active', true)
+            ->get();
+    }
+
+    /**
      * @param  list<string>  $roles
      * @return Collection<int, User>
      */

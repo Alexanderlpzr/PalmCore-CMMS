@@ -258,7 +258,12 @@ return [
     'notifications' => [
         'notifications' => [
             // Only failure alerts by default; success/health are noisy
-            BackupHasFailedNotification::class => ['mail'],
+            //
+            // La falla de una copia la avisa App\Listeners\NotifyBackupFailure, por la
+            // campana. Este correo se queda apagado aunque algún día haya servidor de
+            // correo: para redactarlo, el paquete consulta el destino que acaba de fallar,
+            // y como corre primero, con Cloudflare caído revienta y nuestro aviso no sale.
+            BackupHasFailedNotification::class => [],
             UnhealthyBackupWasFoundNotification::class => ['mail'],
             CleanupHasFailedNotification::class => ['mail'],
             BackupWasSuccessfulNotification::class => [],

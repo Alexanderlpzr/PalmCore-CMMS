@@ -55,6 +55,57 @@ class BackupService
     }
 
     /**
+     * Cómo va cada sitio donde se guardan las copias: el servidor y, fuera de él,
+     * Cloudflare. Se miran todos porque fallan por separado: con la copia del servidor al
+     * día, la de Cloudflare puede llevar semanas sin llegar, y es la única que queda si el
+     * servidor se pierde.
+     *
+     * La fecha sale de la lista y no de preguntar archivo por archivo: en Cloudflare cada
+     * pregunta es un viaje por internet.
+     *
+     * @return list<array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, error: ?string}>
+     */
+    public function destinations(): array
+    {
+        $name = (string) config('backup.backup.name');
+
+        return array_map(function (string $disk) use ($name): array {
+            $latest = null;
+            $error = null;
+
+            try {
+                foreach (Storage::disk($disk)->listContents($name) as $file) {
+                    if ($file->isFile() && str_ends_with($file->path(), '.zip')) {
+                        $latest = max($latest, $file->lastModified());
+                    }
+                }
+            } catch (Throwable $e) {
+                $error = $e->getMessage();
+            }
+
+            $latestAt = $latest === null ? null : Carbon::createFromTimestamp($latest);
+
+            return [
+                'disk' => $disk,
+                'label' => self::diskLabel($disk),
+                'latest_at' => $latestAt,
+                'hours' => $latestAt === null ? null : (int) $latestAt->diffInHours(now()),
+                'error' => $error,
+            ];
+        }, array_values((array) config('backup.backup.destination.disks', ['local'])));
+    }
+
+    /** El nombre de un destino, dicho para una persona. */
+    public static function diskLabel(string $disk): string
+    {
+        return match ($disk) {
+            'local' => 'Servidor',
+            'r2' => 'Cloudflare',
+            default => $disk,
+        };
+    }
+
+    /**
      * Lanza un respaldo ahora. Solo la base: los archivos de media viven en S3 y tienen
      * su propia redundancia; meterlos aquí haría el respaldo tan lento que nadie lo
      * correría nunca.

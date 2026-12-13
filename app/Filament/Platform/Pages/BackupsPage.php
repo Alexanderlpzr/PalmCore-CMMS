@@ -60,7 +60,7 @@ class BackupsPage extends Page
             ->modalHeading($enabled ? 'Desactivar el respaldo automático' : 'Activar el respaldo automático')
             ->modalDescription($enabled
                 ? 'Dejarán de guardarse copias de la base de datos cada noche. Si el servidor se pierde mañana, se pierde todo lo que no hayas respaldado a mano. Puedes volver a activarlo cuando quieras.'
-                : 'Cada noche a la 1:00 se guardará una copia de la base de datos.')
+                : 'Cada noche a las 8:00 (hora de Colombia) se guardará una copia de la base de datos.')
             ->action(function () use ($settings, $enabled): void {
                 $settings->setAutomaticBackups(! $enabled, auth()->user());
 
@@ -147,6 +147,7 @@ class BackupsPage extends Page
         return [
             'backups' => $service->list(),
             'disk' => $service->disk(),
+            'destinations' => $service->destinations(),
             'automaticEnabled' => $settings->automaticBackupsEnabled(),
             'changedBy' => $settings->automaticBackupsChangedBy(),
         ];

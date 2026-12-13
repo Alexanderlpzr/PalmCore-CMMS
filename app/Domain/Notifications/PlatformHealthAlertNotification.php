@@ -69,15 +69,28 @@ class PlatformHealthAlertNotification extends Notification implements ShouldQueu
                     $this->problems,
                 )),
             'url' => '/platform',
+            // El color en la campana: sin esto, un problema crítico salía en azul, como
+            // si fuera una noticia más.
+            'status' => match (true) {
+                $this->recovered => 'success',
+                $this->critical() !== [] => 'danger',
+                default => 'warning',
+            },
         ];
+    }
+
+    /** @return list<array{key: string, label: string, status: HealthStatus, value: string, detail: ?string}> */
+    private function critical(): array
+    {
+        return array_values(array_filter(
+            $this->problems,
+            fn (array $problem): bool => $problem['status'] === HealthStatus::Critical,
+        ));
     }
 
     private function summary(): string
     {
-        $critical = array_filter(
-            $this->problems,
-            fn (array $problem): bool => $problem['status'] === HealthStatus::Critical,
-        );
+        $critical = $this->critical();
 
         return $critical !== []
             ? count($critical).' problema(s) crítico(s) en la plataforma'

@@ -14,6 +14,30 @@
         </div>
     @endif
 
+    {{-- Cada destino por separado: fallan por separado. --}}
+    @if (count($destinations) > 1)
+        <div class="grid gap-3 sm:grid-cols-2">
+            @foreach ($destinations as $destination)
+                @php $late = $destination['hours'] === null || $destination['hours'] > 36; @endphp
+                <div class="rounded-xl border p-4 shadow-sm
+                    {{ $late
+                        ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20'
+                        : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900' }}">
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $destination['label'] }}</p>
+                    <p class="mt-1 text-sm {{ $late ? 'font-medium text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400' }}">
+                        @if ($destination['error'] !== null)
+                            No se pudo consultar ahora.
+                        @elseif ($destination['hours'] === null)
+                            Sin ninguna copia.
+                        @else
+                            Última copia {{ $destination['hours'] < 1 ? 'hace menos de una hora' : 'hace '.$destination['hours'].' h' }}
+                        @endif
+                    </p>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     @if (empty($backups))
         <div class="rounded-xl border p-6 shadow-sm
             {{ $automaticEnabled
@@ -85,8 +109,12 @@
 
         {{-- Un respaldo que vive en el mismo servidor que la base no protege de perder el servidor. --}}
         <p class="text-xs text-gray-500 dark:text-gray-400">
-            Estas copias están en el mismo servidor que la base de datos. Te protegen de un borrado
-            accidental, no de perder la máquina: descarga las que te importen.
+            @if (count($destinations) > 1)
+                Esta lista es la de las copias del servidor. Cada una se guarda también fuera de él, cifrada.
+            @else
+                Estas copias están en el mismo servidor que la base de datos. Te protegen de un borrado
+                accidental, no de perder la máquina: descarga las que te importen.
+            @endif
         </p>
     @endif
 

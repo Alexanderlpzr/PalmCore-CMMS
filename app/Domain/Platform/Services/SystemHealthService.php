@@ -248,9 +248,6 @@ class SystemHealthService
     /** @return array<string, mixed> */
     private function backups(): array
     {
-        $disk = config('backup.backup.destination.disks.0', 'local');
-        $name = config('backup.backup.name');
-
         // Apagado a propósito no es lo mismo que roto — pero tampoco es «todo bien».
         // El superadministrador decidió no tener copias y eso deja de ser una
         // emergencia; sigue siendo un riesgo, y el panel no va a fingir lo contrario
@@ -265,44 +262,41 @@ class SystemHealthService
             );
         }
 
-        try {
-            $files = collect(Storage::disk($disk)->files($name))
-                ->filter(fn (string $path): bool => str_ends_with($path, '.zip'));
+        $destinations = array_map($this->backupDestination(...), app(BackupService::class)->destinations());
 
-            if ($files->isEmpty()) {
-                return $this->check(
-                    'backups',
-                    'Respaldos',
-                    HealthStatus::Critical,
-                    'Ninguno',
-                    "No hay un solo respaldo en el disco «{$disk}».",
-                );
-            }
-
-            $latest = $files
-                ->map(fn (string $path): array => [
-                    'path' => $path,
-                    'at' => Carbon::createFromTimestamp(Storage::disk($disk)->lastModified($path)),
-                ])
-                ->sortByDesc('at')
-                ->first();
-
-            $hours = (int) $latest['at']->diffInHours(now());
-        } catch (Throwable $e) {
-            return $this->check('backups', 'Respaldos', HealthStatus::Unknown, 'No se pudo leer el disco', $e->getMessage());
-        }
+        // Manda el peor destino: una copia al día en el servidor no compensa que la de
+        // Cloudflare haya dejado de llegar.
+        $worst = $this->overallStatus($destinations);
+        $problems = array_filter($destinations, fn (array $destination): bool => $destination['status'] !== HealthStatus::Ok);
 
         return $this->check(
             'backups',
             'Respaldos',
-            match (true) {
-                $hours > 72 => HealthStatus::Critical,
-                $hours > 36 => HealthStatus::Warning,
-                default => HealthStatus::Ok,
-            },
-            $hours < 1 ? 'Hace menos de una hora' : "Hace {$hours} h",
-            $hours > 36 ? 'El respaldo diario no se está ejecutando.' : null,
+            $worst,
+            $problems === []
+                ? $destinations[0]['value']
+                : implode(' · ', array_map(fn (array $d): string => "{$d['label']}: {$d['value']}", $problems)),
+            $problems === [] ? null : implode(' ', array_filter(array_column($problems, 'detail'))),
         );
+    }
+
+    /**
+     * @param  array{disk: string, label: string, latest_at: ?Carbon, hours: ?int, error: ?string}  $destination
+     * @return array{label: string, status: HealthStatus, value: string, detail: ?string}
+     */
+    private function backupDestination(array $destination): array
+    {
+        ['label' => $label, 'hours' => $hours, 'error' => $error] = $destination;
+
+        [$status, $value, $detail] = match (true) {
+            $error !== null => [HealthStatus::Unknown, 'no se pudo leer', $error],
+            $hours === null => [HealthStatus::Critical, 'ninguno', "No hay un solo respaldo en «{$label}»."],
+            $hours > 72 => [HealthStatus::Critical, "hace {$hours} h", "El respaldo diario no está llegando a «{$label}»."],
+            $hours > 36 => [HealthStatus::Warning, "hace {$hours} h", "El respaldo diario no está llegando a «{$label}»."],
+            default => [HealthStatus::Ok, $hours < 1 ? 'Hace menos de una hora' : "Hace {$hours} h", null],
+        };
+
+        return compact('label', 'status', 'value', 'detail');
     }
 
     /** @return array<string, mixed> */

@@ -3,8 +3,8 @@
 namespace App\Domain\Platform\Services;
 
 use App\Domain\Notifications\PlatformHealthAlertNotification;
+use App\Domain\Notifications\Recipients;
 use App\Domain\Platform\Enums\HealthStatus;
-use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
@@ -41,7 +41,8 @@ class HealthWatchService
             return ['notified' => false, 'recovered' => false, 'problems' => count($problems)];
         }
 
-        $recipients = $this->recipients();
+        // Los únicos que pueden hacer algo al respecto.
+        $recipients = Recipients::superAdmins();
 
         if ($recipients->isEmpty()) {
             Cache::forever(self::STATE_KEY, $state);
@@ -66,14 +67,6 @@ class HealthWatchService
         Cache::forever(self::STATE_KEY, $state);
 
         return ['notified' => true, 'recovered' => $recovered, 'problems' => count($problems)];
-    }
-
-    /** Los superadministradores activos: los únicos que pueden hacer algo al respecto. */
-    private function recipients()
-    {
-        return User::where('is_super_admin', true)
-            ->where('is_active', true)
-            ->get();
     }
 
     /**
