@@ -132,11 +132,18 @@ class Certificados extends Page
                         ->options(function (Get $get): array {
                             $employee = $this->employee($get('employee_id'));
 
-                            return $employee ? CertificateType::options($this->hasLeft($employee)) : [];
+                            return $employee ? $this->documentOptions($employee) : [];
                         })
-                        ->helperText(fn (Get $get): ?string => ($employee = $this->employee($get('employee_id')))
-                            ? ($this->hasLeft($employee) ? 'Se retiró: salen los documentos del egreso.' : 'Está activo: sale la certificación laboral.')
-                            : null)
+                        ->helperText(function (Get $get): ?string {
+                            $employee = $this->employee($get('employee_id'));
+
+                            return match (true) {
+                                $employee === null => null,
+                                $this->leavesLater($employee) => 'Trabaja hasta el '.$employee->termination_date->format('d/m/Y').': sale la certificación de activo y los documentos del egreso, para tenerlos listos ese día.',
+                                $this->hasLeft($employee) => 'Se retiró: salen los documentos del egreso.',
+                                default => 'Está activo: sale la certificación laboral.',
+                            };
+                        })
                         ->required()
                         ->native(false)
                         ->live()
@@ -185,6 +192,8 @@ class Certificados extends Page
                         ->placeholder('Yopal (Casanare)')
                         ->helperText(fn (Get $get): ?string => blank($get('document_issue_place')) ? 'No está en la ficha: si lo deja vacío, sale la raya para escribirlo a mano.' : null)
                         ->maxLength(120)
+                        ->regex('/\p{L}/u')
+                        ->validationMessages(['regex' => 'Escriba la ciudad, no el número de la cédula.'])
                         ->visible(fn (Get $get): bool => $type($get)?->statesIssuePlace() ?? false),
                     Radio::make('salary_mode')
                         ->label('Salario en la certificación')
@@ -467,9 +476,24 @@ class Certificados extends Page
             ->orderBy('last_name')
             ->get()
             ->mapWithKeys(fn (Employee $e): array => [
-                $e->id => $e->fullName().($e->position ? ' · '.$e->position : '').($this->hasLeft($e) ? ' · retirado' : ''),
+                $e->id => $e->fullName().($e->position ? ' · '.$e->position : '').($this->hasLeft($e) && ! $this->leavesLater($e) ? ' · retirado' : ''),
             ])
             ->all();
+    }
+
+    /** @return array<string, string> los documentos que le aplican a la persona hoy */
+    private function documentOptions(Employee $employee): array
+    {
+        return ($this->leavesLater($employee) ? CertificateType::options(false) : [])
+            + CertificateType::options($this->hasLeft($employee));
+    }
+
+    /** Sigue trabajando, con la fecha de retiro ya puesta en la ficha. */
+    private function leavesLater(Employee $employee): bool
+    {
+        return $employee->status !== EmploymentStatus::Retirado
+            && $employee->termination_date !== null
+            && $employee->termination_date->toDateString() > CarbonImmutable::now($this->tenant()->plantTimezone())->toDateString();
     }
 
     private function hasLeft(Employee $employee): bool

@@ -40,6 +40,12 @@ class CertificateWordService
     /** La imagen de la firma dentro de las plantillas que la llevan. */
     private const SIGNATURE_MEDIA = 'word/media/image1.png';
 
+    /**
+     * La letra de las casillas ☐ y ☒. Arial, la del formato, no las tiene, y Word las busca
+     * en otra cualquiera del equipo: salían como letras sueltas. Esta viene con Windows.
+     */
+    private const CHECKBOX_FONT = 'Segoe UI Symbol';
+
     /** Los días hábiles que tiene quien se retira para el examen de egreso. */
     public const EXIT_EXAM_BUSINESS_DAYS = 5;
 
@@ -100,7 +106,7 @@ class CertificateWordService
             'end_date' => $end?->toDateString(),
             'position' => $employee->position,
             'contract_type' => array_key_exists((string) $employee->contract_type, self::contractTypes()) ? $employee->contract_type : null,
-            'document_issue_place' => $employee->document_issue_place,
+            'document_issue_place' => $this->issuePlace($employee->document_issue_place),
             'salary_mode' => (float) $employee->base_salary > 0 ? 'basic' : 'none',
             'salary' => null,
             'salary_note' => null,
@@ -152,7 +158,7 @@ class CertificateWordService
                 return htmlspecialchars((string) $values[$match[1]], ENT_XML1 | ENT_QUOTES, 'UTF-8');
             }, $xml);
 
-            $zip->addFromString('word/document.xml', (string) $xml);
+            $zip->addFromString('word/document.xml', $this->withCheckboxFont((string) $xml));
             $zip->close();
 
             return (string) file_get_contents($work);
@@ -198,7 +204,7 @@ class CertificateWordService
     {
         $code = $type->code().($employee->employee_code ? '-'.$employee->employee_code : '');
 
-        return str_replace(['/', '\\'], '-', $code.'. '.$type->fileLabel().' '.$employee->fullName()).'.docx';
+        return str_replace(['/', '\\'], '-', $code.'. '.$type->fileLabel().' '.Str::squish($employee->fullName())).'.docx';
     }
 
     /** Quien expide: el trabajador que la empresa tiene puesto, si sigue en Personal. */
@@ -301,9 +307,9 @@ class CertificateWordService
         $contract = $o['contract_type'];
 
         return [
-            'nombre' => $employee->fullName(),
+            'nombre' => Str::squish($employee->fullName()),
             'cedula' => $cc($employee->document_number),
-            'expedida_en' => $o['document_issue_place'] ?: '________________',
+            'expedida_en' => $this->issuePlace($o['document_issue_place']) ?: '________________',
             'cargo' => $o['position'] ?: '________________',
             'tratamiento' => match ($employee->sex) {
                 'F' => 'la señora', 'M' => 'el señor', default => 'el (la) señor(a)'
@@ -314,7 +320,7 @@ class CertificateWordService
             'genero' => match ($employee->sex) {
                 'F' => 'a', 'M' => 'o', default => 'o(a)'
             },
-            'firmante' => $signer?->fullName() ?? '',
+            'firmante' => Str::squish((string) $signer?->fullName()),
             'firmante_cargo' => $signer?->position ?? '',
             'firmante_cc' => $signer ? $cc($signer->document_number) : '',
             'x_indefinido' => $check($contract === 'indefinido'),
@@ -406,6 +412,34 @@ class CertificateWordService
         }
 
         return $options;
+    }
+
+    /** El lugar donde se expidió la cédula, si lo es: en algunas fichas está escrito el número. */
+    private function issuePlace(?string $place): ?string
+    {
+        $place = trim((string) $place);
+
+        return preg_match('/\p{L}/u', $place) ? $place : null;
+    }
+
+    /** Pone cada casilla en su propio trozo de texto, con una letra que sí la tiene. */
+    private function withCheckboxFont(string $xml): string
+    {
+        $font = self::CHECKBOX_FONT;
+        $fonts = "<w:rFonts w:ascii=\"{$font}\" w:hAnsi=\"{$font}\" w:eastAsia=\"{$font}\" w:cs=\"{$font}\"/>";
+
+        return (string) preg_replace_callback(
+            '/<w:r(?: [^>]*)?>(<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t(?: [^>]*)?>([^<]*[☐☒][^<]*)<\/w:t><\/w:r>/su',
+            function (array $run) use ($fonts): string {
+                $boxFormat = '<w:rPr>'.$fonts.preg_replace('/<\/?w:rPr>|<w:rFonts[^>]*\/>/', '', $run[1]).'</w:rPr>';
+                $pieces = preg_split('/([☐☒])/u', $run[2], -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+
+                return implode('', array_map(fn (string $piece): string => '<w:r>'
+                    .(in_array($piece, ['☐', '☒'], true) ? $boxFormat : $run[1])
+                    .'<w:t xml:space="preserve">'.$piece.'</w:t></w:r>', $pieces));
+            },
+            $xml,
+        );
     }
 
     /** La firma de quien expide en PNG, como la pide la plantilla (la de Word es PNG). */

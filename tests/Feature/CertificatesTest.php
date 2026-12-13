@@ -350,6 +350,69 @@ it('leaves the line to fill by hand, and no box checked, for what is not on the 
         ->and($texto)->not->toContain('☒');
 });
 
+it('writes numbers in Spanish without the language data of the server', function (int $number, string $words, string $pesos): void {
+    expect(SpanishWords::number($number))->toBe($words)
+        ->and(SpanishWords::amount($number))->toBe($pesos);
+})->with([
+    'acentos' => [26, 'veintiséis', 'veintiséis'],
+    'uno al final' => [31, 'treinta y uno', 'treinta y un'],
+    'cien exacto' => [100, 'cien', 'cien'],
+    'año' => [2027, 'dos mil veintisiete', 'dos mil veintisiete'],
+    'uno delante de mil' => [1_521_101, 'un millón quinientos veintiún mil ciento uno', 'un millón quinientos veintiún mil ciento un'],
+    'cien mil' => [100_000, 'cien mil', 'cien mil'],
+    'millón redondo' => [1_000_000, 'un millón', 'un millón de'],
+]);
+
+it('leaves the space to sign by hand when there is no scanned signature', function (CertificateType $type): void {
+    $word = $this->service->render($type, $this->carlos, $this->tenant, $this->service->defaults($type, $this->carlos, $this->tenant, Carbon::today()->toImmutable()));
+
+    $relleno = imagecreatefromstring(wordDe($word)['word/media/image1.png']);
+
+    // 127 es del todo transparente: antes era un punto azul que Word estiraba.
+    expect(imagecolorsforindex($relleno, imagecolorat($relleno, 0, 0))['alpha'])->toBe(127);
+})->with([CertificateType::ActiveEmployment, CertificateType::FormerEmployment, CertificateType::SeveranceWithdrawal, CertificateType::ExitExam]);
+
+it('prints every checkbox in a font that has it', function (CertificateType $type, int $boxes): void {
+    $xml = wordDe($this->service->render($type, $this->carlos, $this->tenant, $this->service->defaults($type, $this->carlos, $this->tenant, Carbon::today()->toImmutable())))['word/document.xml'];
+
+    expect(preg_match_all('/[☐☒]/u', $xml))->toBe($boxes)
+        ->and(preg_match_all('/<w:rFonts w:ascii="Segoe UI Symbol"[^>]*\/>(?:(?!<w:t[ >]).)*<w:t[^>]*>[☐☒]<\/w:t>/u', $xml))->toBe($boxes)
+        ->and((new DOMDocument)->loadXML($xml))->toBeTrue();
+})->with([
+    'activo' => [CertificateType::ActiveEmployment, 4],
+    'retirado' => [CertificateType::FormerEmployment, 4],
+    'paz y salvo' => [CertificateType::Clearance, 5],
+    'examen de egreso' => [CertificateType::ExitExam, 2],
+]);
+
+it('does not print the identity number as the place where it was issued, nor double spaces in the name', function (): void {
+    $this->carlos->update(['first_name' => 'Carlos Enrique ', 'document_issue_place' => '1058324674']);
+    $opciones = $this->service->defaults(CertificateType::FormerEmployment, $this->carlos, $this->tenant, Carbon::today()->toImmutable());
+
+    expect($opciones['document_issue_place'])->toBeNull()
+        ->and($this->service->filename(CertificateType::FormerEmployment, $this->carlos))->toBe('TH-EGR-F-001-068. Certificación laboral Carlos Enrique Arévalo Cano.docx')
+        ->and(textoDe($this->service->render(CertificateType::FormerEmployment, $this->carlos, $this->tenant, $opciones)))
+        ->toContain('Que el (la) señor(a) Carlos Enrique Arévalo Cano, identificado(a)')
+        ->toContain('expedida en ________________, laboró');
+});
+
+it('offers the active certificate to whoever still works with a retirement date ahead', function (): void {
+    $rrhh = User::factory()->create(['is_active' => true]);
+    $rrhh->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
+    $rrhh->assignRole('talento-humano');
+    $this->actingAs($rrhh);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Filament::setTenant($this->tenant);
+    $this->danna->update(['termination_date' => '2027-05-02']);
+
+    Livewire::test(Certificados::class)
+        ->fillForm(['employee_id' => $this->danna->id])
+        ->assertSee('Trabaja hasta el 02/05/2027')
+        ->fillForm(['type' => CertificateType::ActiveEmployment->value])
+        ->assertHasNoFormErrors()
+        ->assertFormFieldVisible('salary_mode');
+});
+
 it('stays closed to whoever cannot see salaries', function (): void {
     $porteria = User::factory()->create(['is_active' => true]);
     $porteria->tenants()->attach($this->tenant->id, ['joined_at' => now()]);
