@@ -60,7 +60,7 @@ it('guardar una celda registra la lectura y actualiza el dial del equipo', funct
         'current_meter_reading' => null,
         'accumulated_meter_reading' => 0,
     ]);
-    $today = today()->format('Y-m-d');
+    $today = plant_today()->format('Y-m-d');
 
     Livewire::test(ListMeterReadings::class)
         ->set("draft.{$eq->id}.{$today}", 1500)
@@ -81,8 +81,8 @@ it('la segunda lectura de la celda calcula las horas como la diferencia', functi
         'current_meter_reading' => null,
         'accumulated_meter_reading' => 0,
     ]);
-    $yesterday = today()->subDay()->format('Y-m-d');
-    $today = today()->format('Y-m-d');
+    $yesterday = plant_today()->subDay()->format('Y-m-d');
+    $today = plant_today()->format('Y-m-d');
 
     Livewire::test(ListMeterReadings::class)
         ->set("draft.{$eq->id}.{$yesterday}", 1000)
@@ -97,7 +97,7 @@ it('la segunda lectura de la celda calcula las horas como la diferencia', functi
 
 it('una celda vacía no registra nada', function (): void {
     $eq = Equipment::factory()->create(['tenant_id' => $this->tenant->id, 'reading_frequency' => 'daily']);
-    $today = today()->format('Y-m-d');
+    $today = plant_today()->format('Y-m-d');
 
     Livewire::test(ListMeterReadings::class)
         ->call('saveCell', $eq->id, $today);
@@ -114,8 +114,8 @@ it('corregir una celda actualiza la lectura y recalcula el acumulado', function 
         'current_meter_reading' => null,
         'accumulated_meter_reading' => 0,
     ]);
-    $yesterday = today()->subDay()->format('Y-m-d');
-    $today = today()->format('Y-m-d');
+    $yesterday = plant_today()->subDay()->format('Y-m-d');
+    $today = plant_today()->format('Y-m-d');
 
     Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -144,8 +144,8 @@ it('vaciar una celda elimina la lectura y recalcula la cadena', function (): voi
         'current_meter_reading' => null,
         'accumulated_meter_reading' => 0,
     ]);
-    $yesterday = today()->subDay()->format('Y-m-d');
-    $today = today()->format('Y-m-d');
+    $yesterday = plant_today()->subDay()->format('Y-m-d');
+    $today = plant_today()->format('Y-m-d');
 
     Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -175,9 +175,9 @@ it('corregir una lectura del medio arrastra el acumulado de las posteriores', fu
     $service = app(EquipmentMeterReadingService::class);
 
     // 1000 → 1050 → 1100 : deltas 0, 50, 50 ; acumulado 0, 50, 100.
-    $service->record($eq->fresh(), 1_000, $this->user, recordedAt: today()->subDays(2));
-    $mid = $service->record($eq->fresh(), 1_050, $this->user, recordedAt: today()->subDay());
-    $service->record($eq->fresh(), 1_100, $this->user, recordedAt: today());
+    $service->record($eq->fresh(), 1_000, $this->user, recordedAt: plant_today()->subDays(2));
+    $mid = $service->record($eq->fresh(), 1_050, $this->user, recordedAt: plant_today()->subDay());
+    $service->record($eq->fresh(), 1_100, $this->user, recordedAt: plant_today());
 
     // Corrijo la del medio a 1_060 : deltas 0, 60, 40 ; acumulado 0, 60, 100.
     $service->updateReading($mid->fresh(), 1_060);
@@ -212,7 +212,7 @@ it('la ronda muestra la referencia anterior y cuenta los pendientes del período
     ]);
 
     // A tiene lectura de ayer (referencia), ninguna de hoy → los dos quedan pendientes.
-    app(EquipmentMeterReadingService::class)->record($eqA, 1_000, $this->user, recordedAt: today()->subDay()->setTime(12, 0));
+    app(EquipmentMeterReadingService::class)->record($eqA, 1_000, $this->user, recordedAt: plant_today()->subDay()->setTime(12, 0));
 
     $data = Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -233,8 +233,8 @@ it('la ronda marca leído el equipo con lectura del período y calcula sus horas
         'accumulated_meter_reading' => 0, 'current_meter_reading' => null,
     ]);
     $service = app(EquipmentMeterReadingService::class);
-    $service->record($eq, 1_000, $this->user, recordedAt: today()->subDay()->setTime(12, 0));
-    $service->record($eq->fresh(), 1_020, $this->user, recordedAt: today()->setTime(12, 0));
+    $service->record($eq, 1_000, $this->user, recordedAt: plant_today()->subDay()->setTime(12, 0));
+    $service->record($eq->fresh(), 1_020, $this->user, recordedAt: plant_today()->setTime(12, 0));
 
     $data = Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -255,7 +255,7 @@ it('la primera lectura de un equipo se marca como línea base, no como 0 horas',
         'tenant_id' => $this->tenant->id, 'reading_frequency' => 'daily', 'code' => 'BASE-1',
         'accumulated_meter_reading' => 0, 'current_meter_reading' => null,
     ]);
-    app(EquipmentMeterReadingService::class)->record($eq, 24, $this->user, recordedAt: today()->setTime(12, 0));
+    app(EquipmentMeterReadingService::class)->record($eq, 24, $this->user, recordedAt: plant_today()->setTime(12, 0));
 
     $data = Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -279,7 +279,7 @@ it('el resumen de horas trabajadas suma los deltas del horómetro del período',
     $service = app(EquipmentMeterReadingService::class);
 
     // Del mes en curso: 1000 (delta 0), 1050 (delta 50), 1080 (delta 30) → 80 h.
-    $anchor = now()->startOfMonth();
+    $anchor = plant_today()->startOfMonth();
     $service->record($eq, 1_000, $this->user, recordedAt: $anchor->copy()->addDays(1)->setTime(12, 0));
     $service->record($eq->fresh(), 1_050, $this->user, recordedAt: $anchor->copy()->addDays(2)->setTime(12, 0));
     $service->record($eq->fresh(), 1_080, $this->user, recordedAt: $anchor->copy()->addDays(3)->setTime(12, 0));
@@ -287,8 +287,8 @@ it('el resumen de horas trabajadas suma los deltas del horómetro del período',
     $report = Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'horas')
         ->set('whMode', 'mensual')
-        ->set('whYear', (int) now()->year)
-        ->set('whMonth', (int) now()->month)
+        ->set('whYear', (int) plant_now()->year)
+        ->set('whMonth', (int) plant_now()->month)
         ->instance()
         ->workedHoursReport();
 
@@ -315,9 +315,9 @@ it('en modo horas por día cada valor son las horas del día y solo suman al acu
     $service = app(EquipmentMeterReadingService::class);
 
     // 20, 14, 11 (decrecientes): en modo horas no son reset, cada una es lo del día.
-    $r1 = $service->record($eq, 20, $this->user, recordedAt: today()->subDays(2));
-    $r2 = $service->record($eq->fresh(), 14, $this->user, recordedAt: today()->subDay());
-    $r3 = $service->record($eq->fresh(), 11, $this->user, recordedAt: today());
+    $r1 = $service->record($eq, 20, $this->user, recordedAt: plant_today()->subDays(2));
+    $r2 = $service->record($eq->fresh(), 14, $this->user, recordedAt: plant_today()->subDay());
+    $r3 = $service->record($eq->fresh(), 11, $this->user, recordedAt: plant_today());
 
     expect((float) $r1->delta)->toBe(20.0)
         ->and((float) $r2->delta)->toBe(14.0)
@@ -332,10 +332,10 @@ it('la cuadrícula en modo horas por día suma las horas del período (no las re
         'meter_capture_mode' => 'daily_hours', 'accumulated_meter_reading' => 0, 'current_meter_reading' => null,
     ]);
     $service = app(EquipmentMeterReadingService::class);
-    $service->record($eq, 20, $this->user, recordedAt: today()->subDays(3)->setTime(12, 0));
-    $service->record($eq->fresh(), 14, $this->user, recordedAt: today()->subDays(2)->setTime(12, 0));
-    $service->record($eq->fresh(), 11, $this->user, recordedAt: today()->subDay()->setTime(12, 0));
-    $service->record($eq->fresh(), 6, $this->user, recordedAt: today()->setTime(12, 0));
+    $service->record($eq, 20, $this->user, recordedAt: plant_today()->subDays(3)->setTime(12, 0));
+    $service->record($eq->fresh(), 14, $this->user, recordedAt: plant_today()->subDays(2)->setTime(12, 0));
+    $service->record($eq->fresh(), 11, $this->user, recordedAt: plant_today()->subDay()->setTime(12, 0));
+    $service->record($eq->fresh(), 6, $this->user, recordedAt: plant_today()->setTime(12, 0));
 
     $data = Livewire::test(ListMeterReadings::class)
         ->call('selectTab', 'diario')
@@ -354,8 +354,8 @@ it('corregir una hora en modo horas por día recalcula el acumulado', function (
         'accumulated_meter_reading' => 0, 'current_meter_reading' => null,
     ]);
     $service = app(EquipmentMeterReadingService::class);
-    $service->record($eq, 20, $this->user, recordedAt: today()->subDay());
-    $r2 = $service->record($eq->fresh(), 14, $this->user, recordedAt: today()); // acumulado 34
+    $service->record($eq, 20, $this->user, recordedAt: plant_today()->subDay());
+    $r2 = $service->record($eq->fresh(), 14, $this->user, recordedAt: plant_today()); // acumulado 34
 
     $service->updateReading($r2->fresh(), 10); // 14 → 10 ; acumulado 30
 
@@ -375,9 +375,9 @@ it('recomputeChain reinterpreta el historial cuando el equipo pasa de horas por 
     // Mientras estuvo (por error) en modo horas por día, el operador tecleó el
     // horómetro tal cual (629, 630, 631) y cada número se sumó completo al
     // acumulado: 629 + 630 + 631 = 1890. Mal — esos son lecturas de dial, no horas.
-    $service->record($eq, 629, $this->user, recordedAt: today()->subDays(2));
-    $service->record($eq->fresh(), 630, $this->user, recordedAt: today()->subDay());
-    $service->record($eq->fresh(), 631, $this->user, recordedAt: today());
+    $service->record($eq, 629, $this->user, recordedAt: plant_today()->subDays(2));
+    $service->record($eq->fresh(), 630, $this->user, recordedAt: plant_today()->subDay());
+    $service->record($eq->fresh(), 631, $this->user, recordedAt: plant_today());
 
     expect((float) $eq->refresh()->accumulated_meter_reading)->toBe(1890.0);
 

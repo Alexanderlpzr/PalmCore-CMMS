@@ -55,7 +55,7 @@
     </div>
 
     {{-- Las cifras del mes. --}}
-    <div class="grid gap-4 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <x-fronda.hero
             class="lg:col-span-2"
             :label="'Ventas facturadas · '.$mes"
@@ -81,7 +81,7 @@
             </x-slot>
         </x-fronda.hero>
 
-        <div class="grid gap-4">
+        <div class="grid grid-cols-1 gap-4">
             <x-fronda.kpi label="Costo de transformación por tonelada" :value="$pesos($c['cost_per_ton'])" icon="heroicon-o-scale"
                 :detail="$y['cost_per_ton'] === null ? 'Personal más mantenimiento, por tonelada procesada' : 'Año: $'.number_format($y['cost_per_ton'], 0, ',', '.').' por tonelada'"
                 role="button" tabindex="0" class="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" x-on:click="$dispatch('fronda-ver', 'composicion')" />
@@ -95,19 +95,20 @@
     </div>
 
     {{-- Comercial. --}}
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <x-filament::section>
             <x-slot name="heading">Aceite por cliente · en el año</x-slot>
             <x-slot name="description">Lo despachado hasta {{ mb_strtolower($mes) }} contra lo proyectado, por peso de llegada.</x-slot>
             @if ($g['customers'] === [])
                 <p class="text-sm text-gray-500 dark:text-gray-400">No hay plan ni despachos de aceite en el año.</p>
             @else
+                <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-gray-500 dark:text-gray-400">
                             <th class="py-1.5 text-left font-medium">Cliente</th>
-                            <th class="py-1.5 text-right font-medium">Proyectado</th>
-                            <th class="py-1.5 text-right font-medium">Despachado</th>
+                            <th class="py-1.5 pl-3 text-right font-medium">Proyectado</th>
+                            <th class="py-1.5 pl-3 text-right font-medium">Despachado</th>
                             <th class="w-32 py-1.5 pl-3 text-left font-medium">Cumplimiento</th>
                         </tr>
                     </thead>
@@ -140,6 +141,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
                 <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
                     Palmiste en el año: {{ $tn($s['pko_ytd_dispatched']) }} tn.
                     Aceite nacional: <span @class(['font-semibold', 'text-danger-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'danger', 'text-warning-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'warning', 'text-success-600' => \App\Domain\Commercial\Enums\Market::nationalShareTone($nacional) === 'success'])>{{ $nacional === null ? '—' : $pct($nacional * 100) }}</span> de lo despachado.
@@ -168,7 +170,8 @@
                         </span>
                     @endforeach
                 </div>
-                <table class="mt-4 w-full text-sm">
+                <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-sm">
                     <thead>
                         <tr class="text-gray-500 dark:text-gray-400">
                             <th class="py-1.5 text-left font-medium">Quién debe más</th>
@@ -188,11 +191,12 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </x-filament::section>
     </div>
 
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         @livewire(\App\Filament\Widgets\Executive\PlanVsRealChart::class, [
             'chartHeading' => 'Aceite despachado contra el plan',
             'chartDescription' => 'Toneladas por mes de cargue, por peso de llegada.',
@@ -212,7 +216,7 @@
         ], key('dir-fruta-'.$this->year))
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <x-filament::section>
             <x-slot name="heading">Quién más compra · en el año</x-slot>
             @if ($g['top_invoiced'] === [])
@@ -251,7 +255,7 @@
     </div>
 
     {{-- Planta, costos y personas. --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-fronda.kpi label="Costo de personal" :value="$millones($c['personnel'])" icon="heroicon-o-user-group"
             :detail="'Año: '.$millones($y['personnel']).($d['personnel_estimated'] ? ' · estimado: hay horas sin confirmar' : '')"
             role="button" tabindex="0" class="cursor-pointer transition hover:-translate-y-0.5 hover:shadow-md" x-on:click="$dispatch('fronda-ver', 'composicion')" />
@@ -353,7 +357,7 @@
     </x-fronda.pestana>
 
     <x-fronda.pestana nombre="composicion">
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         @livewire(\App\Filament\Widgets\HumanResources\LaborCostPieChart::class, [
             'chartHeading' => 'Personal por área · '.$mes,
             'chartDescription' => 'Lo que costó cada área, en pesos. Totales: ningún sueldo individual.',
@@ -404,7 +408,7 @@
                 Nada fuera de lo normal: cartera al día, ventas y fruta en el plan.
             </div>
         @else
-            <div class="grid gap-3 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 @foreach ($d['attention'] as $aviso)
                     @php $url = $this->attentionUrl($aviso['link']); @endphp
                     <{{ $url ? 'a' : 'div' }} @if ($url) href="{{ $url }}" @endif

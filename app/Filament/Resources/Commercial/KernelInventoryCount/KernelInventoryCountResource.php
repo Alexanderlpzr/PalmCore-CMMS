@@ -57,8 +57,8 @@ class KernelInventoryCountResource extends Resource
         return $schema->columns(['default' => 1, 'sm' => 3])->components([
             DatePicker::make('counted_on')
                 ->label('Fecha del corte')
-                ->default(now()->toDateString())
-                ->maxDate(now()->toDateString())
+                ->default(fn (): string => plant_today()->toDateString())
+                ->maxDate(fn (): string => plant_today()->toDateString())
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('tenant_id', filament()->getTenant()?->getKey()))
                 ->validationMessages(['unique' => 'Ya hay un corte de esa fecha. Si lo borró, recupérelo con el filtro «Borrados».'])
                 ->required(),

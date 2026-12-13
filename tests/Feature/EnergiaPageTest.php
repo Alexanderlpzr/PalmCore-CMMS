@@ -233,11 +233,11 @@ it('muestra el mes de la fecha elegida, no siempre el actual', function (): void
 it('no pinta días que todavía no han ocurrido', function (): void {
     // Un contador no se lee por adelantado: las filas futuras solo alargan la tabla.
     $datos = Livewire::test(Energia::class)
-        ->set('data.reading_date', now()->startOfMonth()->toDateString())
+        ->set('data.reading_date', plant_today()->startOfMonth()->toDateString())
         ->instance()
         ->monthTable();
 
-    expect(collect($datos['days'])->last()['date'])->toBe(now()->toDateString());
+    expect(collect($datos['days'])->last()['date'])->toBe(plant_today()->toDateString());
 });
 
 // ── El calendario del mes ────────────────────────────────────────────────────
@@ -285,7 +285,7 @@ it('cuenta cuántos días quedan por anotar', function (): void {
 });
 
 it('apaga los días que todavía no han ocurrido', function (): void {
-    $siguiente = Carbon::today()->addMonthNoOverflow()->startOfMonth();
+    $siguiente = plant_today()->addMonthNoOverflow()->startOfMonth();
 
     $cal = Livewire::test(Energia::class)
         ->set('data.reading_date', $siguiente->toDateString())

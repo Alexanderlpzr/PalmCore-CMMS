@@ -63,7 +63,7 @@ class MaintenanceCalendar extends Page
 
     public function mount(): void
     {
-        $this->month = now()->format('Y-m');
+        $this->month = plant_today()->format('Y-m');
     }
 
     // ── Navigation ──────────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ class MaintenanceCalendar extends Page
 
     public function goToToday(): void
     {
-        $this->month = now()->format('Y-m');
+        $this->month = plant_today()->format('Y-m');
     }
 
     /**
@@ -95,7 +95,7 @@ class MaintenanceCalendar extends Page
      */
     private function currentMonth(): CarbonImmutable
     {
-        return CarbonImmutable::createFromFormat('!Y-m', $this->month ?: now()->format('Y-m'));
+        return CarbonImmutable::createFromFormat('!Y-m', $this->month ?: plant_today()->format('Y-m'));
     }
 
     // ── View data ───────────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ class MaintenanceCalendar extends Page
         $wosByDay = $workOrders->groupBy(fn (WorkOrder $wo) => $wo->planned_start_at->format('Y-m-d'));
         $pmByDay = $preventives->groupBy(fn (MaintenanceSchedule $s) => $s->next_due_at->format('Y-m-d'));
 
-        $today = CarbonImmutable::today()->format('Y-m-d');
+        $today = plant_today()->format('Y-m-d');
         $weeks = [];
         $cursor = $gridStart;
 

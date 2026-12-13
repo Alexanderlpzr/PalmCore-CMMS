@@ -179,7 +179,8 @@ class Inicio extends Page
      */
     private function buildHero(mixed $user, mixed $tenant, array $attention, array $status): array
     {
-        $hour = (int) now()->format('H');
+        $now = plant_now();
+        $hour = $now->hour;
 
         $greeting = match (true) {
             $hour < 12 => 'Buenos días',
@@ -194,8 +195,8 @@ class Inicio extends Page
             'name' => $firstName,
             'role' => $user?->is_super_admin ? 'Superadministrador' : $this->humanizeRole($user?->getRoleNames()->first()),
             'company' => $tenant->name,
-            'date_human' => now()->translatedFormat('l, d \d\e F \d\e Y'),
-            'iso_time' => now()->toIso8601String(),
+            'date_human' => $now->translatedFormat('l, d \d\e F \d\e Y'),
+            'iso_time' => $now->toIso8601String(),
             'headline' => $this->heroHeadline($status['tone'], $attention),
             'tone' => $status['tone'],
         ];

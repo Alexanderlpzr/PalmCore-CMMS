@@ -99,7 +99,7 @@ class Energia extends Page
 
         $this->data = [
             'plant_id' => $this->defaultPlantId(),
-            'reading_date' => Carbon::today()->toDateString(),
+            'reading_date' => plant_today()->toDateString(),
             'readings' => [],
         ];
 
@@ -129,9 +129,9 @@ class Energia extends Page
                 ->label('Hoy')
                 ->icon(Heroicon::OutlinedCalendarDays)
                 ->color('gray')
-                ->visible(fn (): bool => ! $this->readingDate()->isToday())
+                ->visible(fn (): bool => ! $this->readingDate()->isSameDay(plant_today()))
                 ->action(function (): void {
-                    $this->data['reading_date'] = Carbon::today()->toDateString();
+                    $this->data['reading_date'] = plant_today()->toDateString();
                     $this->loadDay();
                 }),
 
@@ -141,7 +141,7 @@ class Energia extends Page
                 ->iconPosition('after')
                 ->color('gray')
                 // Un contador no se lee por adelantado.
-                ->visible(fn (): bool => $this->readingDate()->lt(Carbon::today()))
+                ->visible(fn (): bool => $this->readingDate()->lt(plant_today()))
                 ->action(fn () => $this->shiftDay(1)),
         ];
     }
@@ -178,7 +178,7 @@ class Energia extends Page
                     DatePicker::make('reading_date')
                         ->label('Fecha de lectura')
                         ->required()
-                        ->maxDate(Carbon::today())
+                        ->maxDate(plant_today())
                         ->live()
                         ->afterStateUpdated(fn () => $this->loadDay()),
                 ]),
@@ -752,7 +752,7 @@ class Energia extends Page
     {
         $raw = $this->data['reading_date'] ?? null;
 
-        return $raw ? Carbon::parse($raw)->startOfDay() : Carbon::today();
+        return $raw ? Carbon::parse($raw)->startOfDay() : plant_today();
     }
 
     /**

@@ -62,7 +62,7 @@ class ListProductionCalendarDays extends ListRecords
                         5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
                         9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
                     ])
-                    ->default((int) now()->month)
+                    ->default(fn (): int => plant_today()->month)
                     ->required()
                     ->native(false),
                 TextInput::make('year')
@@ -70,7 +70,7 @@ class ListProductionCalendarDays extends ListRecords
                     ->numeric()
                     ->minValue(2020)
                     ->maxValue(2100)
-                    ->default((int) now()->year)
+                    ->default(fn (): int => plant_today()->year)
                     ->required(),
                 TextInput::make('hours_per_day')
                     ->label('Horas de molienda por día')

@@ -19,6 +19,8 @@
 
 @php
     $etiqueta = $href ? 'a' : 'div';
+    // Una cifra no se parte; un texto como «Sin horas pagadas» sí puede bajar de línea.
+    $esCifra = mb_strlen((string) $value) <= 14;
 @endphp
 
 <{{ $etiqueta }}
@@ -56,15 +58,17 @@
         @endif
     </div>
 
-    <p @class([
-        'text-xl font-bold tabular-nums sm:text-2xl xl:text-3xl',
-        // Una cifra no se parte; un texto como «Sin horas pagadas» sí puede bajar de línea.
-        'whitespace-nowrap' => mb_strlen((string) $value) <= 14,
-        'leading-tight' => mb_strlen((string) $value) > 14,
+    {{-- La cifra se encoge hasta caber en su tarjeta: «$ 37.358.400» se salía del borde. --}}
+    <div class="@container">
+    <p @if ($esCifra) style="--cifra: {{ round(160 / max(1, mb_strlen((string) $value)), 1) }}cqi" @endif @class([
+        'font-bold leading-tight tabular-nums',
+        'whitespace-nowrap text-[length:min(1.25rem,var(--cifra))] sm:text-[length:min(1.5rem,var(--cifra))] xl:text-[length:min(1.875rem,var(--cifra))]' => $esCifra,
+        'text-xl sm:text-2xl xl:text-3xl' => ! $esCifra,
         'text-gray-950 dark:text-white' => in_array($tone, ['neutral', 'ok'], true),
         'text-warning-600 dark:text-warning-400' => $tone === 'warning',
         'text-danger-600 dark:text-danger-400' => $tone === 'danger',
     ])>{{ $value }}</p>
+    </div>
 
     @if ($percent !== null)
         <x-fronda.progress :percent="$percent" :color="$color" class="mt-1" />

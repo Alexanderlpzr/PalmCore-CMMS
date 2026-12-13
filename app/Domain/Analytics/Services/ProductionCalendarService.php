@@ -164,7 +164,7 @@ class ProductionCalendarService
     {
         $start = $anyDayOfMonth->copy()->startOfMonth();
         $end = $start->copy()->endOfMonth();
-        $last = $end->isFuture() ? Carbon::today() : $end;
+        $last = $end->greaterThan(plant_today()) ? plant_today() : $end;
 
         $existing = ProductionCalendarDay::withoutGlobalScopes()
             ->where('plant_id', $plant->id)

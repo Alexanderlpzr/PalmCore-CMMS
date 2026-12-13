@@ -13,7 +13,7 @@ class ProductionKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $month = CarbonImmutable::now()->startOfMonth();
+        $month = plant_today()->toImmutable()->startOfMonth();
         $days = ProductionCalendarDay::query()->whereBetween('calendar_date', [$month->toDateString(), $month->endOfMonth()->toDateString()]);
         $tons = (float) (clone $days)->sum('processed_tons');
         $hours = (float) (clone $days)->sum('programmed_hours');
@@ -47,7 +47,7 @@ class ProductionKpis extends ListKpis
                 'value' => $captured.' de '.$month->daysInMonth,
                 'detail' => 'Con toneladas capturadas',
                 'icon' => 'heroicon-o-calendar-days',
-                'percent' => $captured * 100 / max(1, now()->day),
+                'percent' => $captured * 100 / max(1, plant_today()->day),
                 'color' => FrondaPalette::Petrol[600],
             ],
         ];
@@ -55,7 +55,7 @@ class ProductionKpis extends ListKpis
 
     protected function bars(): ?array
     {
-        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($i));
+        $months = collect(range(5, 0))->map(fn (int $i): CarbonImmutable => plant_today()->toImmutable()->startOfMonth()->subMonthsNoOverflow($i));
 
         return [
             'title' => 'Toneladas por mes',

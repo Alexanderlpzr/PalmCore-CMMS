@@ -61,7 +61,7 @@ class KernelTollLoadResource extends Resource
             Section::make('El cargue')
                 ->columns(['default' => 1, 'sm' => 3])
                 ->schema([
-                    DatePicker::make('loaded_on')->label('Fecha de cargue')->default(now()->toDateString())->required(),
+                    DatePicker::make('loaded_on')->label('Fecha de cargue')->default(fn (): string => plant_today()->toDateString())->required(),
                     TextInput::make('plate')->label('Placa')->maxLength(12)
                         ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : strtoupper(str_replace([' ', '-'], '', $state))),
                     TextInput::make('remission_number')->label('Remisión')->maxLength(30),

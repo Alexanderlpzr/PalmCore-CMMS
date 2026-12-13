@@ -57,19 +57,19 @@ trait HasPeriodFilterForm
             Select::make('year')
                 ->label('Año')
                 ->options(DashboardPeriod::yearOptions())
-                ->default(now()->year)
+                ->default(fn (): int => plant_today()->year)
                 ->visible(fn (Get $get): bool => in_array($get('preset'), ['year', 'month'], strict: true)),
 
             Select::make('month')
                 ->label('Mes')
                 ->options(DashboardPeriod::monthOptions())
-                ->default(now()->month)
+                ->default(fn (): int => plant_today()->month)
                 ->visible(fn (Get $get): bool => $get('preset') === 'month'),
 
             Select::make('range_year')
                 ->label('Año')
                 ->options(DashboardPeriod::yearOptions())
-                ->default(now()->year)
+                ->default(fn (): int => plant_today()->year)
                 ->visible(fn (Get $get): bool => $get('preset') === 'range'),
 
             Select::make('range_from_month')
@@ -81,7 +81,7 @@ trait HasPeriodFilterForm
             Select::make('range_to_month')
                 ->label('Hasta')
                 ->options(DashboardPeriod::monthOptions())
-                ->default(now()->month)
+                ->default(fn (): int => plant_today()->month)
                 ->visible(fn (Get $get): bool => $get('preset') === 'range'),
         ];
     }

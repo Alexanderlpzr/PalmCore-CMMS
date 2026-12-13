@@ -53,7 +53,7 @@ trait InteractsWithMeterMatrix
 
     public function resetAnchor(): void
     {
-        $this->anchor = $this->alignAnchor(Carbon::today())->format('Y-m-d');
+        $this->anchor = $this->alignAnchor(plant_today())->format('Y-m-d');
     }
 
     // ── Navegación de la ventana ──────────────────────────────────────────────
@@ -66,7 +66,7 @@ trait InteractsWithMeterMatrix
     public function nextWindow(): void
     {
         $next = $this->step(Carbon::parse($this->anchor), $this->matrixColumnCount());
-        $today = $this->alignAnchor(Carbon::today());
+        $today = $this->alignAnchor(plant_today());
 
         $this->anchor = $next->greaterThan($today) ? $today->format('Y-m-d') : $next->format('Y-m-d');
     }
@@ -91,7 +91,7 @@ trait InteractsWithMeterMatrix
     public function nextPeriod(): void
     {
         $next = $this->step(Carbon::parse($this->anchor), 1);
-        $today = $this->alignAnchor(Carbon::today());
+        $today = $this->alignAnchor(plant_today());
 
         $this->anchor = $next->greaterThan($today) ? $today->format('Y-m-d') : $next->format('Y-m-d');
     }
@@ -204,7 +204,7 @@ trait InteractsWithMeterMatrix
             'grandTotal' => $matrix['grandTotal'],
             'rangeLabel' => reset($columns)->translatedFormat('d M Y').' — '.end($columns)->translatedFormat('d M Y'),
             'isDaily' => $this->matrixStepUnit() === 'day',
-            'canGoNext' => Carbon::parse($this->anchor)->lessThan($this->alignAnchor(Carbon::today())),
+            'canGoNext' => Carbon::parse($this->anchor)->lessThan($this->alignAnchor(plant_today())),
         ];
     }
 
@@ -275,7 +275,7 @@ trait InteractsWithMeterMatrix
             'pending' => $pending,
             'total' => count($rows),
             'isDaily' => $this->matrixStepUnit() === 'day',
-            'canGoNext' => Carbon::parse($this->anchor)->lessThan($this->alignAnchor(Carbon::today())),
+            'canGoNext' => Carbon::parse($this->anchor)->lessThan($this->alignAnchor(plant_today())),
         ];
     }
 

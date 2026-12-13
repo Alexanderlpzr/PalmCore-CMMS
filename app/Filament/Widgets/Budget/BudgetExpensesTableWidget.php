@@ -80,8 +80,8 @@ class BudgetExpensesTableWidget extends BaseWidget
             DatePicker::make('expense_date')
                 ->label('Fecha')
                 ->native(false)
-                ->default(now())
-                ->maxDate(now())
+                ->default(fn (): string => plant_today()->toDateString())
+                ->maxDate(fn (): string => plant_today()->toDateString())
                 ->required(),
             Select::make('category')
                 ->label('Concepto')

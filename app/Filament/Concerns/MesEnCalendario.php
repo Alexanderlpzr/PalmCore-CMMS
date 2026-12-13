@@ -30,7 +30,7 @@ trait MesEnCalendario
     {
         $inicio = $seleccionado->copy()->startOfMonth();
         $fin = $inicio->copy()->endOfMonth();
-        $hoy = Carbon::today();
+        $hoy = plant_today();
         $elegido = $seleccionado->toDateString();
 
         $days = [];

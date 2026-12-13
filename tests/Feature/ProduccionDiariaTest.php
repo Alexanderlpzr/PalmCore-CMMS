@@ -112,9 +112,9 @@ it('deja en null los días sin cargar, sin arrastrar el acumulado', function ():
 });
 
 it('no pinta días que todavía no han ocurrido', function (): void {
-    $mes = $this->service->month($this->plant, Carbon::today()->startOfMonth());
+    $mes = $this->service->month($this->plant, plant_today()->startOfMonth());
 
-    expect(collect($mes['days'])->last()['date'])->toBe(Carbon::today()->toDateString());
+    expect(collect($mes['days'])->last()['date'])->toBe(plant_today()->toDateString());
 });
 
 it('solo cuenta los días de la planta elegida', function (): void {
@@ -235,7 +235,7 @@ it('cuenta como anotado el día de aseo, aunque no haya producido fruta', functi
 });
 
 it('apaga los días que todavía no han ocurrido', function (): void {
-    $siguiente = Carbon::today()->addMonthNoOverflow()->startOfMonth();
+    $siguiente = plant_today()->addMonthNoOverflow()->startOfMonth();
 
     $cal = Livewire::test(CapturaDiaria::class)
         ->set('data.calendar_date', $siguiente->toDateString())

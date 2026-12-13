@@ -140,9 +140,9 @@
 
         .mcal-scroll { overflow-x:auto; }
         .mcal-inner { min-width:52rem; }
-        .mcal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); }
+        .mcal-weekdays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
         .mcal-weekday { padding:.5rem 0; text-align:center; font-size:.7rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:#6b7280; }
-        .mcal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:#e5e7eb; border:1px solid #e5e7eb; border-radius:.75rem; overflow:hidden; }
+        .mcal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:#e5e7eb; border:1px solid #e5e7eb; border-radius:.75rem; overflow:hidden; }
         .mcal-cell { min-height:7rem; background:#fff; padding:.4rem; display:flex; flex-direction:column; gap:.25rem; }
         .mcal-cell--out { opacity:.45; }
         .mcal-daynum { align-self:flex-start; display:grid; place-items:center; height:1.5rem; min-width:1.5rem; padding:0 .3rem; border-radius:9999px; font-size:.72rem; font-weight:600; color:#6b7280; }
@@ -167,8 +167,8 @@
         .mcal-legend-item { display:inline-flex; align-items:center; gap:.3rem; }
         .mcal-dot { width:.65rem; height:.65rem; border-radius:9999px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
 
-        .mcal-panels { display:grid; gap:1rem; }
-        @media (min-width:1024px){ .mcal-panels{ grid-template-columns:1fr 1fr; } }
+        .mcal-panels { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+        @media (min-width:1024px){ .mcal-panels{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
         .mcal-empty { font-size:.85rem; color:#6b7280; }
         .mcal-load-row, .mcal-unsched-row { display:flex; align-items:center; justify-content:space-between; }
         .mcal-load-row { padding:.5rem 0; border-top:1px solid #f0f1ee; }
@@ -179,7 +179,7 @@
         .mcal-unsched { display:flex; flex-direction:column; gap:.4rem; }
         .mcal-unsched-row { gap:.5rem; padding:.5rem .75rem; border:1px solid #f0f1ee; border-radius:.5rem; text-decoration:none; }
         .mcal-unsched-row:hover { background:#f9fafb; }
-        .mcal-unsched-title { font-size:.85rem; color:#374151; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .mcal-unsched-title { min-width:0; font-size:.85rem; color:#374151; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
         /* Dark theme (Filament toggles .dark on <html>) */
         .dark .mcal-month { color:#fff; }

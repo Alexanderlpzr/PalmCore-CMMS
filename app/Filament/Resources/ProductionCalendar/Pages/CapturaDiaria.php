@@ -77,7 +77,7 @@ class CapturaDiaria extends Page
 
         $this->data = [
             'plant_id' => $this->defaultPlantId(),
-            'calendar_date' => Carbon::today()->toDateString(),
+            'calendar_date' => plant_today()->toDateString(),
         ];
 
         $this->loadDay();
@@ -106,9 +106,9 @@ class CapturaDiaria extends Page
                 ->label('Hoy')
                 ->icon(Heroicon::OutlinedCalendarDays)
                 ->color('gray')
-                ->visible(fn (): bool => ! $this->currentDate()->isToday())
+                ->visible(fn (): bool => ! $this->currentDate()->isSameDay(plant_today()))
                 ->action(function (): void {
-                    $this->data['calendar_date'] = Carbon::today()->toDateString();
+                    $this->data['calendar_date'] = plant_today()->toDateString();
                     $this->loadDay();
                 }),
 
@@ -118,7 +118,7 @@ class CapturaDiaria extends Page
                 ->iconPosition('after')
                 ->color('gray')
                 // Una jornada que no ha ocurrido no tiene fruta que anotar.
-                ->visible(fn (): bool => $this->currentDate()->lt(Carbon::today()))
+                ->visible(fn (): bool => $this->currentDate()->lt(plant_today()))
                 ->action(fn () => $this->shiftDay(1)),
         ];
     }
@@ -155,7 +155,7 @@ class CapturaDiaria extends Page
                     DatePicker::make('calendar_date')
                         ->label('Fecha')
                         ->required()
-                        ->maxDate(Carbon::today())
+                        ->maxDate(plant_today())
                         ->live()
                         ->afterStateUpdated(fn () => $this->loadDay()),
                 ]),
@@ -434,7 +434,7 @@ class CapturaDiaria extends Page
     {
         $raw = $this->data['calendar_date'] ?? null;
 
-        return $raw ? Carbon::parse($raw)->startOfDay() : Carbon::today();
+        return $raw ? Carbon::parse($raw)->startOfDay() : plant_today();
     }
 
     /**

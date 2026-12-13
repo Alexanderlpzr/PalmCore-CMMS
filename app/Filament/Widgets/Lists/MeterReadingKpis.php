@@ -5,14 +5,13 @@ namespace App\Filament\Widgets\Lists;
 use App\Filament\Resources\MeterReadings\MeterReadingResource;
 use App\Filament\Widgets\ListKpis;
 use App\Models\EquipmentMeterReading;
-use Carbon\CarbonImmutable;
 
 /** Encima de los horómetros: lo leído hoy, los equipos que faltan y los cambios de horómetro. */
 class MeterReadingKpis extends ListKpis
 {
     protected function kpis(): array
     {
-        $today = CarbonImmutable::now()->startOfDay();
+        $today = plant_today()->toImmutable();
         $month = $today->startOfMonth();
         $readToday = EquipmentMeterReading::query()->where('recorded_at', '>=', $today)->distinct()->count('equipment_id');
         $withMeter = EquipmentMeterReading::query()->where('recorded_at', '>=', $today->subDays(30))->distinct()->count('equipment_id');

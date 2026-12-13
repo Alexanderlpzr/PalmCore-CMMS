@@ -217,7 +217,7 @@ class EnergyMeterReadingService
 
         // Sin días futuros: un contador no se lee por adelantado, y pintarlos vacíos
         // alarga la tabla con filas que nunca van a tener nada.
-        $last = $end->isFuture() ? Carbon::today() : $end;
+        $last = $end->greaterThan(plant_today()) ? plant_today() : $end;
 
         $ids = $meters->pluck('id')->all();
 

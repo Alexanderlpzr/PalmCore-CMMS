@@ -23,8 +23,8 @@ trait InteractsWithWorkedHoursReport
 
     public function initWorkedHoursReport(): void
     {
-        $this->whYear = (int) now()->year;
-        $this->whMonth = (int) now()->month;
+        $this->whYear = (int) plant_today()->year;
+        $this->whMonth = (int) plant_today()->month;
     }
 
     /**
@@ -45,7 +45,7 @@ trait InteractsWithWorkedHoursReport
             'periodLabel' => $this->whMode === 'anual'
                 ? (string) $this->whYear
                 : Carbon::create($this->whYear, $this->whMonth, 1)->translatedFormat('F Y'),
-            'years' => range((int) now()->year, (int) now()->year - 4),
+            'years' => range((int) plant_today()->year, (int) plant_today()->year - 4),
             'months' => collect(range(1, 12))
                 ->mapWithKeys(fn (int $m): array => [$m => Carbon::create(2000, $m, 1)->translatedFormat('F')])
                 ->all(),

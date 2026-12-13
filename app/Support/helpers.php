@@ -1,6 +1,8 @@
 <?php
 
 use App\Infrastructure\Tenancy\CurrentTenant;
+use App\Models\Tenant;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 if (! function_exists('current_tenant_id')) {
@@ -14,6 +16,31 @@ if (! function_exists('current_tenant')) {
     function current_tenant(): mixed
     {
         return CurrentTenant::get();
+    }
+}
+
+if (! function_exists('plant_now')) {
+    /**
+     * La hora de la planta: la de la empresa a la vista, o la de Colombia si no hay ninguna.
+     */
+    function plant_now(): Carbon
+    {
+        $tenant = filament()->getTenant() ?? CurrentTenant::get();
+
+        return Carbon::now($tenant instanceof Tenant ? $tenant->plantTimezone() : 'America/Bogota');
+    }
+}
+
+if (! function_exists('plant_today')) {
+    /**
+     * Hoy en la planta, como fecha. El servidor corre en UTC y desde las 7 de la noche de
+     * Bogotá `today()` ya es mañana: lo que se anota «hoy» quedaba en el día siguiente.
+     *
+     * Es la medianoche de esa fecha sin zona, para compararla con las fechas guardadas.
+     */
+    function plant_today(): Carbon
+    {
+        return Carbon::parse(plant_now()->toDateString());
     }
 }
 
