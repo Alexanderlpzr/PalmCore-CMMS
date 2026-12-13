@@ -22,15 +22,15 @@ class AuditLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static ?string $modelLabel = 'registro de auditoría';
+    protected static ?string $modelLabel = 'cambio';
 
-    protected static ?string $pluralModelLabel = 'Registros de auditoría';
+    protected static ?string $pluralModelLabel = 'Historial de cambios';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistema';
+    protected static string|UnitEnum|null $navigationGroup = 'Administración';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 7;
 
     protected static bool $isScopedToTenant = false;
 

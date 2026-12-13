@@ -24,7 +24,7 @@ class ReportesAlmacen extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 
-    protected static ?string $navigationLabel = 'Reportes';
+    protected static ?string $navigationLabel = 'Reportes de almacén';
 
     protected static ?string $title = 'Reportes de almacén';
 

@@ -60,11 +60,11 @@ class SalesDispatchResource extends Resource
 
     protected static ?string $modelLabel = 'despacho';
 
-    protected static ?string $pluralModelLabel = 'Despachos';
+    protected static ?string $pluralModelLabel = 'Despachos de venta';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $navigationLabel = 'Despachos';
+    protected static ?string $navigationLabel = 'Despachos de venta';
 
     protected static string|UnitEnum|null $navigationGroup = 'Comercial';
 

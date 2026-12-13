@@ -25,7 +25,7 @@ class TableroSst extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Seguridad y Salud en el Trabajo';
 
-    protected static ?string $navigationLabel = 'Tablero';
+    protected static ?string $navigationLabel = 'Tablero SST';
 
     protected static ?string $title = 'Seguridad y Salud en el Trabajo';
 

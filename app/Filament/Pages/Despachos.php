@@ -43,7 +43,7 @@ class Despachos extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 
-    protected static ?string $navigationLabel = 'Despachos';
+    protected static ?string $navigationLabel = 'Despachos a OT';
 
     protected static ?string $title = 'Despachos a órdenes de trabajo';
 

@@ -82,3 +82,23 @@
 .fi-resource-list-records-page .fi-page-content {
     row-gap: 1rem;
 }
+
+/*
+ * Un grupo plegado avisa si adentro hay algo contado (alertas, horas por confirmar): sin el
+ * punto, plegar el menú escondería lo que espera respuesta (2026-12-12).
+ */
+.fi-sidebar-group.fi-collapsed:has(.fi-sidebar-item .fi-badge) .fi-sidebar-group-label::after {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-start: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--danger-500);
+    vertical-align: middle;
+}
+
+/* Plegados, los títulos de los grupos caben casi todos en una pantalla. */
+.fi-sidebar-nav-groups {
+    row-gap: 0.75rem;
+}

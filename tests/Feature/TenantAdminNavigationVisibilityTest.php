@@ -14,7 +14,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 /**
  * El menú del admin de tenant esconde Inventario, Gestión de Activos (menos
- * Equipos), Plantas, Webhooks y API Tokens — pero el superadministrador de
+ * Equipos), Plantas, Webhooks y Claves de API — pero el superadministrador de
  * plataforma sí los ve. La distinción es is_super_admin, no un permiso: el
  * tenant admin tiene otro rol.
  */

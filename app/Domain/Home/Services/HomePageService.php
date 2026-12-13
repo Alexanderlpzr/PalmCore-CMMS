@@ -455,7 +455,7 @@ class HomePageService
                 'tone' => 'brand',
             ],
             [
-                'label' => 'Dashboard',
+                'label' => 'Tablero de planta',
                 'description' => 'MTTR, MTBF, disponibilidad y gráficas.',
                 'icon' => 'heroicon-o-chart-bar',
                 'route' => "/admin/{$tenantSlug}/dashboard",

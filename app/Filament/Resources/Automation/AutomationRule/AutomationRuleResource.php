@@ -29,9 +29,9 @@ class AutomationRuleResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Automatizaciones';
+    protected static string|UnitEnum|null $navigationGroup = 'Administración';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 4;
 
     protected static bool $isScopedToTenant = true;
 

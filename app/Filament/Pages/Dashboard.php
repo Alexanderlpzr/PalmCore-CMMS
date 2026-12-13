@@ -56,9 +56,9 @@ class Dashboard extends BaseDashboard
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
-    protected static ?string $navigationLabel = 'Dashboard';
+    protected static ?string $navigationLabel = 'Tablero de planta';
 
-    protected static ?string $title = 'Dashboard';
+    protected static ?string $title = 'Tablero de planta';
 
     protected static ?int $navigationSort = 1;
 

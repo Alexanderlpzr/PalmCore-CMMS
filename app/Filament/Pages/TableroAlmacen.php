@@ -51,9 +51,9 @@ class TableroAlmacen extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 
-    protected static ?string $navigationLabel = 'Tablero';
+    protected static ?string $navigationLabel = 'Tablero de almacén';
 
-    protected static ?string $title = 'Almacén';
+    protected static ?string $title = 'Tablero de almacén';
 
     protected static ?int $navigationSort = 0;
 
@@ -391,7 +391,7 @@ class TableroAlmacen extends Page
         $shortcuts = array_values(array_filter([
             // Sin almacén no se puede levantar ni registrar nada: es lo primero.
             WarehouseResource::canCreate() && ! Warehouse::query()->exists() ? ['label' => 'Crear el primer almacén', 'icon' => 'heroicon-o-plus-circle', 'url' => WarehouseResource::getUrl('create')] : null,
-            Despachos::canAccess() ? ['label' => 'Despachos', 'icon' => 'heroicon-o-clipboard-document-check', 'url' => Despachos::getUrl()] : null,
+            Despachos::canAccess() ? ['label' => 'Despachos a OT', 'icon' => 'heroicon-o-clipboard-document-check', 'url' => Despachos::getUrl()] : null,
             SparePartResource::canViewAny() ? ['label' => 'Repuestos', 'icon' => 'heroicon-o-wrench-screwdriver', 'url' => SparePartResource::getUrl('index')] : null,
             WarehouseResource::canViewAny() ? ['label' => 'Almacenes', 'icon' => 'heroicon-o-building-storefront', 'url' => WarehouseResource::getUrl('index')] : null,
             PurchaseOrderResource::canViewAny() ? ['label' => 'Órdenes de compra', 'icon' => 'heroicon-o-truck', 'url' => PurchaseOrderResource::getUrl('index')] : null,

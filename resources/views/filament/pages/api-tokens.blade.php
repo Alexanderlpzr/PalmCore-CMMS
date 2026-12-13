@@ -1,12 +1,12 @@
 <x-filament-panels::page>
     {{-- Modal to display new token one time --}}
     <x-filament::modal id="show-new-token" width="lg">
-        <x-slot name="heading">Token generado</x-slot>
+        <x-slot name="heading">Clave generada</x-slot>
 
         <div class="space-y-4">
             <x-filament::section>
                 <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Copia este token ahora. <strong>No se volverá a mostrar.</strong>
+                    Copie esta clave ahora. <strong>No se volverá a mostrar.</strong>
                 </p>
                 @if ($newPlainTextToken)
                     <div class="mt-3 rounded-lg bg-gray-100 dark:bg-gray-800 p-3 font-mono text-xs break-all select-all">
@@ -29,9 +29,9 @@
 
     {{-- Token list --}}
     <x-filament::section>
-        <x-slot name="heading">Tokens activos</x-slot>
+        <x-slot name="heading">Claves activas</x-slot>
         <x-slot name="description">
-            Tokens de acceso para esta organización. Úsalos en el header <code class="text-xs">Authorization: Bearer {token}</code>.
+            Claves de acceso para esta organización. Úselas en el header <code class="text-xs">Authorization: Bearer {token}</code>.
         </x-slot>
 
         @php
@@ -40,7 +40,7 @@
 
         @if (empty($tokens))
             <p class="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">
-                No hay tokens activos. Crea uno con el botón "Crear Token".
+                No hay claves activas. Cree una con «Crear clave».
             </p>
         @else
             <div class="overflow-x-auto">
@@ -97,7 +97,7 @@
                                         color="danger"
                                         size="sm"
                                         wire:click="revokeToken({{ $token->id }})"
-                                        wire:confirm="¿Revocar este token? Las integraciones que lo usen dejarán de funcionar."
+                                        wire:confirm="¿Revocar esta clave? Las integraciones que la usen dejarán de funcionar."
                                     >
                                         Revocar
                                     </x-filament::button>

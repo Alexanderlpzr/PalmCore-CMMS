@@ -33,6 +33,8 @@ class OilTankResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Tanques';
 
+    protected static ?string $navigationLabel = 'Configurar tanques';
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static string|UnitEnum|null $navigationGroup = 'Producción';

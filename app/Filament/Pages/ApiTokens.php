@@ -20,13 +20,13 @@ class ApiTokens extends Page
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static ?string $navigationLabel = 'API Tokens';
+    protected static ?string $navigationLabel = 'Claves de API';
 
-    protected static ?string $title = 'API Tokens';
+    protected static ?string $title = 'Claves de API';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Configuración';
+    protected static string|\UnitEnum|null $navigationGroup = 'Administración';
 
-    protected static ?int $navigationSort = 90;
+    protected static ?int $navigationSort = 6;
 
     protected string $view = 'filament.pages.api-tokens';
 
@@ -54,11 +54,11 @@ class ApiTokens extends Page
     {
         return [
             Action::make('createToken')
-                ->label('Crear token')
+                ->label('Crear clave')
                 ->icon('heroicon-o-plus')
                 ->form([
                     TextInput::make('token_name')
-                        ->label('Nombre del token')
+                        ->label('Nombre de la clave')
                         ->placeholder('Power BI - Producción')
                         ->required()
                         ->maxLength(255),
@@ -83,7 +83,7 @@ class ApiTokens extends Page
                         ->helperText('Sin selección = acceso a todo (equivalente a *)'),
                     DateTimePicker::make('expires_at')
                         ->label('Fecha de expiración')
-                        ->helperText('Dejar vacío para tokens sin expiración')
+                        ->helperText('Déjelo vacío para una clave que no vence')
                         ->nullable()
                         ->minDate(now()->addMinute()),
                 ])
@@ -105,7 +105,7 @@ class ApiTokens extends Page
 
                     $this->dispatch('open-modal', id: 'show-new-token');
                 })
-                ->modalSubmitActionLabel('Generar token'),
+                ->modalSubmitActionLabel('Generar clave'),
         ];
     }
 
@@ -120,7 +120,7 @@ class ApiTokens extends Page
             $token->delete();
 
             Notification::make()
-                ->title('Token revocado')
+                ->title('Clave revocada')
                 ->success()
                 ->send();
         }

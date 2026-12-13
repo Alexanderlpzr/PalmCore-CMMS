@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Tenant;
+use App\Models\User;
 use Filament\Facades\Filament;
 
 /**
@@ -84,5 +86,23 @@ it('pone el ciclo diario de mantenimiento antes que los catálogos', function ()
     expect($declarados->search('Mantenimiento'))
         ->toBeLessThan($declarados->search('Gestión de Activos'))
         ->and($declarados->search('Indicadores'))
-        ->toBeLessThan($declarados->search('Usuarios & Acceso'));
+        ->toBeLessThan($declarados->search('Administración'));
+});
+
+it('no repite ningún nombre en el menú', function (): void {
+    // Había cuatro «Tablero» y dos «Despachos»: con los grupos plegados, y en el botón
+    // «Volver a…», el nombre va solo y tiene que decir de qué área es (2026-12-12).
+    $tenant = Tenant::factory()->create();
+    $this->actingAs(User::factory()->create(['is_active' => true, 'is_super_admin' => true]));
+
+    $panel = Filament::getPanel('admin');
+    Filament::setCurrentPanel($panel);
+    Filament::setTenant($tenant);
+
+    $nombres = collect([...$panel->getResources(), ...$panel->getPages()])
+        ->filter(fn (string $clase): bool => method_exists($clase, 'shouldRegisterNavigation') && $clase::shouldRegisterNavigation())
+        ->map(fn (string $clase): string => $clase::getNavigationLabel());
+
+    expect($nombres->count())->toBeGreaterThan(40)
+        ->and($nombres->duplicates()->values()->all())->toBe([]);
 });

@@ -33,9 +33,9 @@ class TableroTalentoHumano extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
 
-    protected static ?string $navigationLabel = 'Tablero';
+    protected static ?string $navigationLabel = 'Tablero de personal';
 
-    protected static ?string $title = 'Talento Humano';
+    protected static ?string $title = 'Tablero de personal';
 
     protected static ?int $navigationSort = 1;
 

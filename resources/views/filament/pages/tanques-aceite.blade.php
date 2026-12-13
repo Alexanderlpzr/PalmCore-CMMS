@@ -33,7 +33,7 @@
 
     @if ($tanques->isEmpty())
         <x-fronda.empty-state icon="heroicon-o-beaker" heading="Todavía no hay tanques">
-            Créelos en «Tanques» con su nombre y capacidad: Tanque 1, Tanque 2…
+            Créelos en «Configurar tanques» con su nombre y capacidad: Tanque 1, Tanque 2…
         </x-fronda.empty-state>
     @elseif ($this->canRecord())
         <x-filament::section>

@@ -33,7 +33,7 @@ class UserResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Usuarios & Acceso';
+    protected static string|UnitEnum|null $navigationGroup = 'Administración';
 
     protected static ?int $navigationSort = 1;
 
