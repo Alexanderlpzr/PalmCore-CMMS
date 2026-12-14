@@ -23,11 +23,11 @@ class AnnouncementResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
-    protected static ?string $navigationLabel = 'Contenido de la portada';
+    protected static ?string $navigationLabel = 'Contenido';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Administración';
+    protected static string|UnitEnum|null $navigationGroup = 'Portal de Inicio';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'contenido';
 
@@ -37,7 +37,7 @@ class AnnouncementResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        // La portada: oculto para los roles de tenant; solo el superadministrador de plataforma lo ve.
+        // Portal de Inicio: oculto para los roles de tenant; solo el superadministrador de plataforma lo ve.
         return auth()->user()?->is_super_admin ?? false;
     }
 

@@ -94,15 +94,15 @@ it('talento humano sí entra a sus once pantallas', function (): void {
     // La decimocuarta, «Costo de personal»: el costo del día y del corte en tortas.
     // La decimoquinta, «Certificados»: la certificación laboral y los documentos del egreso.
     expect($hr)->toHaveCount(15)
-        ->and($hr)->toContain('Talento Humano / Certificados')
-        ->and($hr)->toContain('Talento Humano / CostoDePersonal')
-        ->and($hr)->toContain('Talento Humano / RevisarHoras')
-        ->and($hr)->toContain('Talento Humano / TableroTalentoHumano')
-        ->and($hr)->toContain('Talento Humano / AttendanceScanResource')
-        ->and($hr)->toContain('Talento Humano / FactorDeHoras')
-        ->and($hr)->toContain('Talento Humano / HorasExtras')
-        ->and($hr)->toContain('Talento Humano / Alimentacion')
-        ->and($hr)->toContain('Talento Humano / HorasConfirmadas');
+        ->and($hr)->toContain('Talento Humano · Personal y ajustes / Certificados')
+        ->and($hr)->toContain('Talento Humano · Día a día / CostoDePersonal')
+        ->and($hr)->toContain('Talento Humano · Día a día / RevisarHoras')
+        ->and($hr)->toContain('Talento Humano · Día a día / TableroTalentoHumano')
+        ->and($hr)->toContain('Talento Humano · Día a día / AttendanceScanResource')
+        ->and($hr)->toContain('Talento Humano · Cierre del corte / FactorDeHoras')
+        ->and($hr)->toContain('Talento Humano · Cierre del corte / HorasExtras')
+        ->and($hr)->toContain('Talento Humano · Cierre del corte / Alimentacion')
+        ->and($hr)->toContain('Talento Humano · Día a día / HorasConfirmadas');
 });
 
 it('el administrador no entra a ninguna pantalla de Talento Humano', function (): void {
@@ -117,7 +117,7 @@ it('el administrador sigue entrando a lo de mantenimiento', function (): void {
     actingWithTenantRole('administrador-general', $this->tenant);
 
     expect(accessibleNavigationGroups())
-        ->toContain('Equipos y planta / EquipmentResource')
+        ->toContain('Gestión de Activos / EquipmentResource')
         ->toContain('Indicadores / Dashboard');
 });
 

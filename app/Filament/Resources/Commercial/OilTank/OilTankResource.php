@@ -39,7 +39,7 @@ class OilTankResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Producción';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 4;
 
     protected static bool $isScopedToTenant = true;
 

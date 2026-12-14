@@ -87,7 +87,7 @@ it('pone el ciclo diario de mantenimiento antes que los catálogos', function ()
     // El principio que el propio archivo declara: lo que se usa a diario primero, la
     // administración esporádica al final.
     expect($declarados->search('Mantenimiento'))
-        ->toBeLessThan($declarados->search('Equipos y planta'))
+        ->toBeLessThan($declarados->search('Gestión de Activos'))
         ->and($declarados->search('Indicadores'))
         ->toBeLessThan($declarados->search('Administración'));
 });

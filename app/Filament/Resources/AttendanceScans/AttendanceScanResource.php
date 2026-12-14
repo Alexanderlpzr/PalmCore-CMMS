@@ -31,7 +31,7 @@ class AttendanceScanResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
 
     protected static ?string $navigationLabel = 'Marcas de portería';
 

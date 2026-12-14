@@ -23,7 +23,7 @@ class TableroSst extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Seguridad y salud';
+    protected static string|UnitEnum|null $navigationGroup = 'Seguridad y Salud en el Trabajo';
 
     protected static ?string $navigationLabel = 'Tablero SST';
 

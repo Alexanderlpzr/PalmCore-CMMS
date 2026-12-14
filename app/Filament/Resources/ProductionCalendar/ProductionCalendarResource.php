@@ -39,11 +39,9 @@ class ProductionCalendarResource extends Resource
 
     protected static bool $hasTitleCaseModelLabel = false;
 
-    protected static ?string $navigationLabel = 'Producción diaria';
+    protected static string|UnitEnum|null $navigationGroup = 'Mantenimiento';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Producción';
-
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 7;
 
     protected static bool $isScopedToTenant = true;
 

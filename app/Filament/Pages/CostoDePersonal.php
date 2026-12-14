@@ -28,14 +28,14 @@ class CostoDePersonal extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartPie;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano';
+    protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Día a día';
 
     protected static ?string $navigationLabel = 'Costo de personal';
 
     protected static ?string $title = 'Costo de personal';
 
     /** Justo después del tablero. */
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'costo-de-personal';
 
