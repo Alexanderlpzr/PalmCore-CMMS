@@ -58,7 +58,7 @@ class HorasExtras extends Page implements HasTable
     use InteractsWithTable;
     use PeriodoDeCorte;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlusCircle;
 
     protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Cierre del corte';
 

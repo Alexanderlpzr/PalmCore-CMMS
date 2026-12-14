@@ -38,7 +38,7 @@ class InventoryCountResource extends Resource
 {
     protected static ?string $model = InventoryCount::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 
     protected static ?string $modelLabel = 'conteo';
 

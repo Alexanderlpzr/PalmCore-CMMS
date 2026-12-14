@@ -34,7 +34,7 @@ class KernelTollLoadResource extends Resource
 {
     protected static ?string $model = KernelTollLoad::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPathRoundedSquare;
 
     protected static ?string $modelLabel = 'cargue a maquila';
 

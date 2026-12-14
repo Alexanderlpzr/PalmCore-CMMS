@@ -23,7 +23,7 @@ class MaintenancePlanResource extends Resource
 {
     protected static ?string $model = MaintenancePlan::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPath;
 
     protected static ?string $modelLabel = 'plan de mantenimiento';
 

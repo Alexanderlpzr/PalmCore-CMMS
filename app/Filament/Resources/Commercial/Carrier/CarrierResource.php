@@ -28,7 +28,7 @@ class CarrierResource extends Resource
 {
     protected static ?string $model = Carrier::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     protected static ?string $modelLabel = 'transportadora';
 

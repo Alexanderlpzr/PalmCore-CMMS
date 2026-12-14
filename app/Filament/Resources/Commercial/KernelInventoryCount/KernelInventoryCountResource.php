@@ -31,7 +31,7 @@ class KernelInventoryCountResource extends Resource
 {
     protected static ?string $model = KernelInventoryCount::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
     protected static ?string $modelLabel = 'corte de inventario';
 

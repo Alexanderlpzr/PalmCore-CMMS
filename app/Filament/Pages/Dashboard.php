@@ -52,7 +52,7 @@ class Dashboard extends BaseDashboard
 
     protected static string $routePath = '/dashboard';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 

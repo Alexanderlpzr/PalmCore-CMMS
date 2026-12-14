@@ -29,7 +29,7 @@ class TableroDireccion extends Page
 {
     use DownloadsManagementReport;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static string|UnitEnum|null $navigationGroup = 'Dirección';
 

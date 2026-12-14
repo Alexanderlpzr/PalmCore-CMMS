@@ -46,7 +46,7 @@ class SalesOfferResource extends Resource
 {
     protected static ?string $model = SalesOffer::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?string $modelLabel = 'oferta mercantil';
 

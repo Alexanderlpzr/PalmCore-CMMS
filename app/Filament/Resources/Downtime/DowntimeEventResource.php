@@ -27,7 +27,7 @@ class DowntimeEventResource extends Resource
 {
     protected static ?string $model = EquipmentDowntimeEvent::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPauseCircle;
 
     protected static ?string $modelLabel = 'parada de planta';
 

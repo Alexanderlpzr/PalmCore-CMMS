@@ -20,7 +20,7 @@ use UnitEnum;
  */
 class ReportesAlmacen extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'Inventario';
 

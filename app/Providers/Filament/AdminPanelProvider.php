@@ -14,6 +14,7 @@ use App\Http\Middleware\SyncSpatieTeamId;
 use App\Livewire\Notifications\Campana;
 use App\Models\Tenant;
 use App\Support\FrondaPalette;
+use App\Support\MenuSearch;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
@@ -154,6 +155,11 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Talento Humano · Personal y ajustes')->icon(Heroicon::OutlinedUsers),
                 NavigationGroup::make('Administración')->icon(Heroicon::OutlinedKey),
             ])
+            // El buscador del menú, debajo de la empresa.
+            ->renderHook(
+                PanelsRenderHook::TENANT_MENU_AFTER,
+                fn (): View => view('filament.menu-buscador', ['palabras' => MenuSearch::keywords()]),
+            )
             // Acceso rápido a la puerta, arriba del menú, para quien marca entradas y
             // salidas. El superadministrador ya tiene «Portería» en el menú.
             ->renderHook(

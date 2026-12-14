@@ -31,7 +31,7 @@ class ProductionCalendarResource extends Resource
 {
     protected static ?string $model = ProductionCalendarDay::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog8Tooth;
 
     protected static ?string $modelLabel = 'día de producción';
 

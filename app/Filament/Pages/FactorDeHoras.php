@@ -31,7 +31,7 @@ use UnitEnum;
  */
 class FactorDeHoras extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
     protected static string|UnitEnum|null $navigationGroup = 'Talento Humano · Cierre del corte';
 

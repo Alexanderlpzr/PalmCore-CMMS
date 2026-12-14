@@ -40,7 +40,7 @@ class CuadroCruce extends Page
 {
     use DownloadsManagementReport;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartBar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
 
     protected static string|UnitEnum|null $navigationGroup = 'Comercial';
 

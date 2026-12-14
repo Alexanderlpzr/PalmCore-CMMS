@@ -18,7 +18,7 @@ class ApiTokens extends Page
 {
     use RequiresMaintenanceAccess;
 
-    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCodeBracket;
 
     protected static ?string $navigationLabel = 'Claves de API';
 

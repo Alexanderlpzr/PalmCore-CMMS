@@ -16,7 +16,7 @@ use UnitEnum;
  */
 class DataAudit extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckCircle;
 
     protected static ?string $navigationLabel = 'Calidad de datos';
 

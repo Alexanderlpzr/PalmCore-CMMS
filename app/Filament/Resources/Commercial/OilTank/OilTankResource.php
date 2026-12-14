@@ -27,7 +27,7 @@ class OilTankResource extends Resource
 {
     protected static ?string $model = OilTank::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCircleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsVertical;
 
     protected static ?string $modelLabel = 'tanque';
 

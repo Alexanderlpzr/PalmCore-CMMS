@@ -57,7 +57,7 @@ class SstFindingResource extends Resource
 {
     protected static ?string $model = SstFinding::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldExclamation;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
 
     protected static ?string $modelLabel = 'hallazgo';
 

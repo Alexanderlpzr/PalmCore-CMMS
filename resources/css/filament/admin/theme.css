@@ -12,6 +12,7 @@
 @import '../compact-table-filters.css';
 @import '../boton-volver.css';
 @import '../listas-en-el-celular.css';
+@import '../menu-buscador.css';
 
 @source '../../../../app/Filament/**/*.php';
 @source '../../../../resources/views/filament/**/*.blade.php';

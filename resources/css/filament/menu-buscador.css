@@ -1,0 +1,281 @@
+/*
+ * El buscador del menú y el botón que lo pliega (resources/views/filament/menu-buscador.blade.php),
+ * debajo de la empresa.
+ */
+.fronda-buscador {
+    margin: 0.5rem 1rem 0;
+}
+
+/* Plegar es del menú: va en el menú, no al lado del logo. */
+.fi-topbar-collapse-sidebar-btn-ctn {
+    display: none;
+}
+
+.fronda-buscador-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/*
+ * El botón es el menú en miniatura: un marco y, adentro, una barrita que se encoge y se estira
+ * junto con la barra de verdad. Al pasar el mouse se asoma a lo que va a pasar.
+ */
+.fronda-plegar {
+    display: none;
+    height: 2.375rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    border-radius: 0.5rem;
+    outline: none;
+    transition: background-color 0.15s;
+}
+
+.fronda-plegar:hover {
+    background-color: var(--gray-100);
+}
+
+.fronda-plegar:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary-600);
+}
+
+.fronda-plegar-marco {
+    display: flex;
+    width: 1.375rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--gray-400);
+    border-radius: 0.375rem;
+    padding: 2px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.fronda-plegar-barra {
+    width: 3px;
+    border-radius: 2px;
+    background-color: var(--primary-600);
+    transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fi-sidebar-open .fronda-plegar-barra {
+    width: 9px;
+}
+
+.fronda-plegar:hover .fronda-plegar-marco {
+    border-color: var(--gray-600);
+}
+
+.fronda-plegar:hover .fronda-plegar-barra {
+    width: 5px;
+}
+
+.fi-sidebar-open .fronda-plegar:hover .fronda-plegar-barra {
+    width: 6px;
+}
+
+.fronda-plegar:active .fronda-plegar-marco {
+    transform: scale(0.88);
+}
+
+@media (width >= 64rem) {
+    .fronda-plegar {
+        display: flex;
+    }
+
+    /*
+     * La barra se cierra como una cortina: cambia el ancho y los iconos no se mueven de su
+     * sitio. Filament los centraba en lo que quedara de barra y se deslizaban con ella.
+     */
+    .fi-sidebar.fi-main-sidebar {
+        transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fi-main-sidebar .fi-tenant-menu-trigger {
+        justify-content: flex-start;
+        padding-inline: 0.25rem 0.5rem;
+    }
+
+    .fi-sidebar.fi-main-sidebar:not(.fi-sidebar-open) .fi-tenant-menu-trigger {
+        padding-inline: 0.25rem;
+    }
+
+    /*
+     * Mientras se abre o se cierra, la lista ya tiene su ancho final y la barra la va
+     * descubriendo: así ningún nombre cambia de renglón a mitad de camino.
+     */
+    .fi-sidebar-open .fi-sidebar-nav-groups {
+        min-width: 17rem;
+    }
+
+    .fi-main-sidebar :is(.fi-tenant-menu-trigger-text, .fi-tenant-menu-trigger-tenant-name, .fronda-menu-acceso > a) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .fi-sidebar.fi-main-sidebar:not(.fi-sidebar-open) {
+        .fi-sidebar-nav {
+            scrollbar-gutter: auto;
+            padding-inline: 1rem 0;
+        }
+
+        .fi-sidebar-nav-groups,
+        .fronda-menu-acceso {
+            width: 2.5rem;
+            max-width: none;
+            margin-inline: 0;
+        }
+
+        .fronda-menu-acceso {
+            padding-inline: 0;
+        }
+    }
+
+    .fronda-buscador-icono {
+        width: 2.5rem;
+    }
+}
+
+/* El icono de cada opción, más pequeño que el de su módulo y en la misma columna. */
+.fi-sidebar-group[data-group-label]:not([data-group-label='']) .fi-sidebar-item-btn > .fi-sidebar-item-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-inline: 0.1875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-sidebar.fi-main-sidebar,
+    .fronda-plegar-marco,
+    .fronda-plegar-barra {
+        transition: none;
+    }
+}
+
+.fronda-buscador-caja {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.5rem;
+    background-color: white;
+    padding-inline: 0.625rem;
+    color: var(--gray-500);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.fronda-buscador-caja:focus-within {
+    border-color: var(--primary-600);
+    box-shadow: 0 0 0 1px var(--primary-600);
+}
+
+.fronda-buscador-caja input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--gray-950);
+    outline: none;
+    box-shadow: none;
+}
+
+.fronda-buscador-caja input::placeholder {
+    color: var(--gray-500);
+}
+
+/* Por debajo de 16 px, el iPhone acerca toda la página al tocar el campo. */
+@media (hover: none) {
+    .fronda-buscador-caja input {
+        font-size: 1rem;
+    }
+}
+
+.fronda-buscador-icono {
+    padding-inline: 0;
+}
+
+/* Mientras se busca, los resultados ocupan el lugar de los módulos. */
+.fi-sidebar:has(.fronda-buscando) .fi-sidebar-nav {
+    display: none;
+}
+
+.fi-sidebar-header-controls:has(.fronda-buscando) {
+    min-height: 0;
+    flex: 1;
+
+    &::after {
+        display: none;
+    }
+}
+
+.fronda-buscando {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.fronda-resultados {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding-block: 0.75rem;
+}
+
+.fronda-resultados .fi-sidebar-item-label {
+    white-space: normal;
+}
+
+.fronda-resultados small {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 400;
+    color: var(--gray-500);
+}
+
+.fronda-resultados p {
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+:where(.dark) {
+    .fronda-plegar:hover {
+        background-color: rgb(255 255 255 / 0.05);
+    }
+
+    .fronda-plegar-marco {
+        border-color: var(--gray-500);
+    }
+
+    .fronda-plegar:hover .fronda-plegar-marco {
+        border-color: var(--gray-300);
+    }
+
+    .fronda-plegar-barra {
+        background-color: var(--primary-400);
+    }
+
+    .fronda-buscador-caja {
+        border-color: rgb(255 255 255 / 0.1);
+        background-color: rgb(255 255 255 / 0.05);
+        color: var(--gray-400);
+    }
+
+    .fronda-buscador-caja input {
+        color: white;
+    }
+
+    .fronda-buscador-caja input::placeholder,
+    .fronda-resultados :is(small, p) {
+        color: var(--gray-400);
+    }
+}
