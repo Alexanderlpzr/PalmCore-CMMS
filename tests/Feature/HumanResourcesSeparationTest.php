@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\ConsumoDeEnergia;
+use App\Filament\Pages\GastosDeMantenimiento;
 use App\Filament\Pages\Inicio;
 use App\Filament\Pages\Presupuesto;
 use App\Filament\Pages\ProductividadYEficiencia;
@@ -124,10 +125,11 @@ it('el administrador sigue entrando a lo de mantenimiento', function (): void {
         ->toContain('Indicadores / Dashboard');
 });
 
-it('mantenimiento ve Presupuesto, Productividad y Consumo de energía en el menú', function (): void {
+it('mantenimiento ve Presupuesto, Gastos, Productividad y Consumo de energía en el menú', function (): void {
     actingWithTenantRole('mantenimiento', $this->tenant);
 
     expect(Presupuesto::shouldRegisterNavigation())->toBeTrue()
+        ->and(GastosDeMantenimiento::shouldRegisterNavigation())->toBeTrue()
         ->and(ProductividadYEficiencia::shouldRegisterNavigation())->toBeTrue()
         ->and(ConsumoDeEnergia::shouldRegisterNavigation())->toBeTrue();
 });
@@ -136,6 +138,7 @@ it('talento humano no ve en el menú los indicadores de la planta', function ():
     actingWithTenantRole('talento-humano', $this->tenant);
 
     expect(Presupuesto::shouldRegisterNavigation())->toBeFalse()
+        ->and(GastosDeMantenimiento::shouldRegisterNavigation())->toBeFalse()
         ->and(ProductividadYEficiencia::shouldRegisterNavigation())->toBeFalse()
         ->and(ConsumoDeEnergia::shouldRegisterNavigation())->toBeFalse();
 });

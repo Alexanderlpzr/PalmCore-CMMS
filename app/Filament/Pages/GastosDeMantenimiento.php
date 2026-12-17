@@ -46,10 +46,13 @@ class GastosDeMantenimiento extends BaseDashboard
 
     protected static ?int $navigationSort = 4;
 
-    // Consolidado dentro del Dashboard. La ruta sigue viva; se saca del menú.
+    /**
+     * En el menú, dentro de Indicadores, para quien puede abrirla. Había salido el
+     * 2026-07-24 al consolidarse en el Dashboard y volvió el 2026-12-17.
+     */
     public static function shouldRegisterNavigation(): bool
     {
-        return false;
+        return static::canAccess();
     }
 
     /**
