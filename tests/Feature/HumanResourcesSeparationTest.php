@@ -1,6 +1,9 @@
 <?php
 
+use App\Filament\Pages\ConsumoDeEnergia;
 use App\Filament\Pages\Inicio;
+use App\Filament\Pages\Presupuesto;
+use App\Filament\Pages\ProductividadYEficiencia;
 use App\Filament\Pages\TableroTalentoHumano;
 use App\Filament\Resources\PayrollConcepts\PayrollConceptResource;
 use App\Filament\Resources\Roles\RoleResource;
@@ -119,6 +122,22 @@ it('el administrador sigue entrando a lo de mantenimiento', function (): void {
     expect(accessibleNavigationGroups())
         ->toContain('Gestión de Activos / EquipmentResource')
         ->toContain('Indicadores / Dashboard');
+});
+
+it('mantenimiento ve Presupuesto, Productividad y Consumo de energía en el menú', function (): void {
+    actingWithTenantRole('mantenimiento', $this->tenant);
+
+    expect(Presupuesto::shouldRegisterNavigation())->toBeTrue()
+        ->and(ProductividadYEficiencia::shouldRegisterNavigation())->toBeTrue()
+        ->and(ConsumoDeEnergia::shouldRegisterNavigation())->toBeTrue();
+});
+
+it('talento humano no ve en el menú los indicadores de la planta', function (): void {
+    actingWithTenantRole('talento-humano', $this->tenant);
+
+    expect(Presupuesto::shouldRegisterNavigation())->toBeFalse()
+        ->and(ProductividadYEficiencia::shouldRegisterNavigation())->toBeFalse()
+        ->and(ConsumoDeEnergia::shouldRegisterNavigation())->toBeFalse();
 });
 
 it('el administrador no puede asignarse el rol de talento humano', function (): void {

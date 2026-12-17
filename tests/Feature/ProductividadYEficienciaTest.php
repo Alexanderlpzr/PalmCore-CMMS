@@ -57,9 +57,8 @@ it('renders with no plants at all', function (): void {
     Livewire::test(ProductividadYEficiencia::class)->assertOk();
 });
 
-it('is reachable from the indicators tab bar, not from the side menu', function (): void {
-    // Salió del menú: se abre desde la barra de los indicadores (2026-11-19).
-    expect(ProductividadYEficiencia::shouldRegisterNavigation())->toBeFalse()
+it('is reachable from the side menu and from the indicators tab bar', function (): void {
+    expect(ProductividadYEficiencia::shouldRegisterNavigation())->toBeTrue()
         ->and(IndicadoresNavWidget::extras())->toHaveKey('eficiencia')
         ->and(IndicadoresNavWidget::extras()['eficiencia']['url'])->toBe(ProductividadYEficiencia::getUrl());
 });

@@ -50,12 +50,12 @@ class Presupuesto extends BaseDashboard
     protected static ?int $navigationSort = 3;
 
     /**
-     * Fuera del menú: se abre desde la barra de los indicadores, en el Dashboard y arriba de
-     * esta misma pantalla (2026-11-19).
+     * En el menú, dentro de Indicadores, para quien puede abrirla; también sigue en la barra
+     * de los indicadores. Había salido del menú el 2026-11-19 y volvió el 2026-12-16.
      */
     public static function shouldRegisterNavigation(): bool
     {
-        return false;
+        return static::canAccess();
     }
 
     public function getColumns(): array|int
