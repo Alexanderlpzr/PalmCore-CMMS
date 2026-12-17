@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Employees\Pages;
 
 use App\Domain\Reports\Excel\PersonalExcelExport;
+use App\Domain\Reports\Excel\PersonalPorAreaExcel;
 use App\Filament\Resources\Employees\EmployeeResource;
 use App\Filament\Widgets\Lists\EmployeeKpis;
 use App\Models\Employee;
+use App\Models\Tenant;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Facades\Filament;
@@ -45,9 +47,30 @@ class ListEmployees extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            $this->personalPorAreaAction(),
             $this->exportarExcelAction(),
             CreateAction::make(),
         ];
+    }
+
+    /**
+     * Salario, contrato, auxilio y bonos del personal activo, en bloques por área específica.
+     * Solo para el superadministrador: junta los salarios de toda la empresa en un archivo.
+     */
+    private function personalPorAreaAction(): Action
+    {
+        return Action::make('personalPorArea')
+            ->label('Personal por área')
+            ->tooltip('Solo superadministrador: salario, contrato, auxilio de transporte y bonos de cada trabajador activo, agrupados por área')
+            ->icon(Heroicon::OutlinedRectangleGroup)
+            ->color('gray')
+            ->visible(fn (): bool => (bool) auth()->user()?->is_super_admin)
+            ->authorize(fn (): bool => (bool) auth()->user()?->is_super_admin)
+            ->action(function (PersonalPorAreaExcel $export): ?StreamedResponse {
+                $tenant = Filament::getTenant();
+
+                return $tenant instanceof Tenant ? $export->download($tenant, plant_today()) : null;
+            });
     }
 
     /**
