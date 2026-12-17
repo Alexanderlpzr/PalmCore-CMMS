@@ -53,6 +53,7 @@ use App\Models\WorkOrderPart;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\TenantRolesSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
@@ -476,6 +477,10 @@ it('counts blind from the screen and applies it', function (): void {
 });
 
 it('shows the warehouse kardex and downloads it as filtered', function (): void {
+    // Las 9 de la noche en Colombia ya son el día siguiente en UTC: el archivo lleva la
+    // fecha de la planta.
+    $this->travelTo(Carbon::parse('2026-12-16 21:00', 'America/Bogota'));
+
     $parte = repuestoConExistencia($this->tenant, $this->almacen, ['name' => 'Grasa EP2'], 0);
     $servicio = app(InventoryService::class);
     $entrada = $servicio->receiveEntry($this->almacen, $parte, 5, 12_000, $this->bodeguero, 'FAC-77');
@@ -494,7 +499,7 @@ it('shows the warehouse kardex and downloads it as filtered', function (): void 
         ->assertCanSeeTableRecords([$salida])
         ->assertCanNotSeeTableRecords([$entrada])
         ->callTableAction('excel')
-        ->assertFileDownloaded('KARDEX-'.now()->format('Ymd').'.xlsx');
+        ->assertFileDownloaded('KARDEX-20261216.xlsx');
 });
 
 // ── Fase 4: reportes, dónde se usa y etiquetas ───────────────────────────────
@@ -569,6 +574,10 @@ it('links a part on the equipment list to the warehouse and shows where it is us
 });
 
 it('prints shelf labels with a QR for the selected parts', function (): void {
+    // Las 9 de la noche en Colombia ya son el día siguiente en UTC: el archivo lleva la
+    // fecha de la planta.
+    $this->travelTo(Carbon::parse('2026-12-16 21:00', 'America/Bogota'));
+
     $parte = repuestoConExistencia($this->tenant, $this->almacen, ['name' => 'Rodamiento 6205'], 4);
     WarehouseSparePart::query()->where('spare_part_id', $parte->id)->update(['bin_location' => 'Estante A-2']);
 
@@ -578,7 +587,7 @@ it('prints shelf labels with a QR for the selected parts', function (): void {
 
     Livewire::test(ListSpareParts::class)
         ->callTableBulkAction('etiquetas', [$parte])
-        ->assertFileDownloaded('ETIQUETAS-REPUESTOS-'.now()->format('Ymd').'.pdf');
+        ->assertFileDownloaded('ETIQUETAS-REPUESTOS-20261216.pdf');
 
     $pdf = app(SparePartLabelsPdfService::class)->generate(collect([$parte]), $this->tenant);
 
