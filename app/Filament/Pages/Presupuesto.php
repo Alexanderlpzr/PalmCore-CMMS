@@ -47,7 +47,7 @@ class Presupuesto extends BaseDashboard
 
     protected static ?string $title = 'Presupuesto';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /**
      * En el menú, dentro de Indicadores, para quien puede abrirla; también sigue en la barra

@@ -58,7 +58,7 @@ class ProductividadYEficiencia extends BaseDashboard
 
     protected static ?string $title = 'Productividad y eficiencia de planta';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     /**
      * En el menú, dentro de Indicadores, para quien puede abrirla; también sigue en la barra

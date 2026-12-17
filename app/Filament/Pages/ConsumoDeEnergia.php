@@ -49,7 +49,7 @@ class ConsumoDeEnergia extends BaseDashboard
 
     protected static ?string $title = 'Consumo de energía de planta';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 6;
 
     public static function canAccess(): bool
     {

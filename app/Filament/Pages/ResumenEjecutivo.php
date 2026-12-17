@@ -38,7 +38,7 @@ class ResumenEjecutivo extends BaseDashboard
 
     protected static string $routePath = '/resumen-ejecutivo';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartLine;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPresentationChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'Indicadores';
 
@@ -48,10 +48,13 @@ class ResumenEjecutivo extends BaseDashboard
 
     protected static ?int $navigationSort = 2;
 
-    // Consolidado dentro del Dashboard. La ruta sigue viva; se saca del menú.
+    /**
+     * En el menú, dentro de Indicadores, para quien puede abrirla. Había salido el
+     * 2026-07-24 al consolidarse en el Dashboard y volvió el 2026-12-17.
+     */
     public static function shouldRegisterNavigation(): bool
     {
-        return false;
+        return static::canAccess();
     }
 
     /**
